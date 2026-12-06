@@ -114,7 +114,7 @@ for f in src:
     elif p['project'] == 'Windmuehlen-Tor':
         n = int(p['name'].split()[-1]); x, y = f['geometry']['coordinates']
         assert [x, y, p['wind_power_w_m2']] == S['wind_standorte'][n - 1], (p, S['wind_standorte'][n - 1])
-        mast = to_deg(to_m(Point(x, y)).buffer(5, quad_segs=4))
+        mast = to_deg(to_m(Point(x, y)).buffer(2.2, quad_segs=6))   # tower about 4.4 m wide (drawing)
         out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'wind', 'project': 'Energy',
                     'name': f'Windmill Gate · turbine {n}', 'wind_power_W_m2': p['wind_power_w_m2'], 'height_m': 100, 'hub_height_m': 100,  # hub height = height of the wind data (wind_power_100m), own choice, log
                     'call_id': p['call_id'], 'list': 1 if n == 1 else 0}, 'geometry': geo(mast, 7)})

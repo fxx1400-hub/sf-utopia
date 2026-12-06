@@ -426,36 +426,54 @@
     map.addImage(id, g.getImageData(0, 0, size, size), { pixelRatio: 2 });
   }
   const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
-  // rotors: three blades per turbine, perpendicular to the view, turning slowly (illustrative; 100 m rotor = annahmen.wind_rotor_d_m)
+  // rotors: three blades per turbine in a fixed vertical plane facing west (into the sea wind), drawn on a 2D canvas.
+  // Each 3D point (metres east, north, up) is projected with the map's local scale vectors, so the rotor is seen
+  // edge-on from the north or south and face-on from the west or east (illustrative; 100 m rotor = annahmen.wind_rotor_d_m).
   function rotorCanvas(turb) {
     const cv = document.createElement('canvas'); cv.id = 'rotor-fx';
     cv.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2';
     map.getCanvasContainer().appendChild(cv);
     const g = cv.getContext('2d'), D = (window.PLAN_META && window.PLAN_META.rotor_d_m) || 100;
+    const HUB_FWD = -8;                        // hub 8 m west of the tower axis, at the front of the nacelle
     let ang = 0, last = performance.now(), drawn = false;
     const frame = (now) => {
       requestAnimationFrame(frame);
-      const dt = (now - last) / 1000; last = now;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
       const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
-      const vis = ready && mode === 'plan' && smartOn.has('energy') && turb.some((t) => { const q = map.project(t.c); return q.x > -200 && q.x < w + 200 && q.y > -400 && q.y < h + 200; });
+      const vis = ready && mode === 'plan' && smartOn.has('energy') && turb.some((t) => { const q = map.project(t.c); return q.x > -300 && q.x < w + 300 && q.y > -600 && q.y < h + 300; });
       if (!vis) { if (drawn) { g.clearRect(0, 0, cv.width, cv.height); drawn = false; } return; }
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       g.clearRect(0, 0, w, h); drawn = true;
-      ang += dt * 0.9;
-      const pitch = map.getPitch() * Math.PI / 180;
+      ang += dt * 0.7;                           // slow turn
+      const sinP = Math.sin(map.getPitch() * Math.PI / 180);
+      const items = [];
       for (const t of turb) {
-        const p0 = map.project(t.c); if (p0.x < -200 || p0.y < -400 || p0.x > w + 200 || p0.y > h + 200) continue;
-        const p1 = map.project([t.c[0] + 100 / (111320 * Math.cos(t.c[1] * Math.PI / 180)), t.c[1]]);
-        const s = Math.hypot(p1.x - p0.x, p1.y - p0.y) / 100;            // screen px per metre at this place
-        if (s < 0.02) continue;
-        const hx = p0.x, hy = p0.y - t.hub * s * Math.sin(pitch), L = D / 2 * s;
-        g.lineCap = 'round';
-        for (let k = 0; k < 3; k++) {
-          const a = ang + k * 2 * Math.PI / 3, ex = hx + Math.cos(a) * L, ey = hy + Math.sin(a) * L;
-          g.strokeStyle = 'rgba(80,80,80,.55)'; g.lineWidth = Math.max(2, 3.2 * s + 1.5); g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
-          g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1.2, 3.2 * s); g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
+        const p0 = map.project(t.c); if (p0.x < -300 || p0.y < -600 || p0.x > w + 300 || p0.y > h + 300) continue;
+        const mx = 1 / (111320 * Math.cos(t.c[1] * Math.PI / 180)), my = 1 / 110540;
+        const pe = map.project([t.c[0] + 10 * mx, t.c[1]]), pn = map.project([t.c[0], t.c[1] + 10 * my]);
+        const E = [(pe.x - p0.x) / 10, (pe.y - p0.y) / 10], N = [(pn.x - p0.x) / 10, (pn.y - p0.y) / 10];
+        // px per metre across the view = largest singular value of [E N]; vertical metres shrink with sin(pitch)
+        const a2 = E[0] * E[0] + E[1] * E[1] + N[0] * N[0] + N[1] * N[1], det = E[0] * N[1] - E[1] * N[0];
+        const k = Math.sqrt((a2 + Math.sqrt(Math.max(0, a2 * a2 - 4 * det * det))) / 2);
+        if (k < 0.01) continue;
+        const P = (x, y, z) => [p0.x + E[0] * x + N[0] * y, p0.y + E[1] * x + N[1] * y - k * sinP * z];
+        const hub = P(HUB_FWD, 0, t.hub), L = D / 2;
+        const blades = [0, 1, 2].map((i) => {
+          const phi = ang + i * 2 * Math.PI / 3, c = Math.cos(phi), s_ = Math.sin(phi);
+          // blade along (north, up) in the rotor plane; root wide, tip narrow
+          const tip = P(HUB_FWD, c * L, t.hub + s_ * L), r1 = P(HUB_FWD, c * 3 - s_ * 1.6, t.hub + s_ * 3 + c * 1.6), r2 = P(HUB_FWD, c * 3 + s_ * 1.6, t.hub + s_ * 3 - c * 1.6);
+          const m1 = P(HUB_FWD, c * L * 0.35 - s_ * 1.4, t.hub + s_ * L * 0.35 + c * 1.4);
+          return [r1, m1, tip, r2];
+        });
+        items.push({ depth: p0.y, hub, blades, k });
+      }
+      items.sort((x, y) => x.depth - y.depth);   // far turbines first
+      for (const it of items) {
+        for (const bl of it.blades) {
+          g.beginPath(); g.moveTo(bl[0][0], bl[0][1]); for (let i = 1; i < bl.length; i++) g.lineTo(bl[i][0], bl[i][1]); g.closePath();
+          g.fillStyle = '#ffffff'; g.fill(); g.strokeStyle = 'rgba(70,70,70,.6)'; g.lineWidth = 1; g.stroke();
         }
-        g.fillStyle = '#ffffff'; g.strokeStyle = '#777'; g.lineWidth = 1; g.beginPath(); g.arc(hx, hy, Math.max(2, 2.5 * s), 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.arc(it.hub[0], it.hub[1], Math.max(1.5, 2.2 * it.k), 0, Math.PI * 2); g.fillStyle = '#f2f2f2'; g.fill(); g.strokeStyle = '#666'; g.stroke();
       }
     };
     requestAnimationFrame(frame);
