@@ -64,6 +64,10 @@ Today vs plan per hazard (from [`data/plan_balance.json`](data/plan_balance.json
 
 Earthquake shaking covers the whole city in both cases; PangeAI scores earthquake through liquefaction (see below). The plan's built footprint counts only the new home shapes.
 
+Cross-check: the same plan merged into 32 areas (ref da223b52afb5bd66) also shows 0 residents and 0 m² in every zone (call_ids in the log).
+
+Not used: refs `a4dceab039de29b0` and `69fd83cb373e95a2` (earlier, incomplete attempts to save the single district cells).
+
 ## How to check our numbers
 
 Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with its PangeAI receipt (`call_id`) or, for our own numbers, its source and calculation step. Receipts for the bonus model are in [`bonus/calls.md`](bonus/calls.md).

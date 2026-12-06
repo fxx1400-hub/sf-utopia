@@ -247,6 +247,28 @@ for x_, y_, a_ in zip(bx[c], by[c], area[c]):
 for p, s_ in zip(sp, ssafe):
     if s_: feats.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [round(p.x, 6), round(p.y, 6)]},
                          'properties': {'kind': 'project', 'project': 'Umspannwerk sicher', 'call_id': 'd5a7c75a859c2084'}})
+
+# --- Zusammengefasste Wohnflächen für save_shapes (2-km-Kacheln, ganze Zellen je Kachel nach Zellmitte)
+TILE = 0.02
+dist = [f for f in feats if f['properties']['kind'] == 'district']
+groups = {}
+for f in dist:
+    gm = shape(f['geometry']); cpt = gm.centroid
+    key = (int((cpt.x - x0) // TILE), int((y0 - cpt.y) // TILE))
+    groups.setdefault(key, []).append((gm, f['properties']))
+save = []
+for n, (key, items) in enumerate(sorted(groups.items())):
+    u = shapely.union_all([g for g, _ in items]).simplify(0)
+    res_ = sum(p['residents'] for _, p in items); b_ = sum(p['built_m2'] for _, p in items); fa_ = sum(p['floor_area_m2'] for _, p in items)
+    save.append({'type': 'Feature', 'geometry': shapely.geometry.mapping(shapely.set_precision(u, 1e-7)),
+                 'properties': {'id': f'plan_{n+1:03d}', 'residents': int(res_), 'built_m2': int(b_), 'floor_area_m2': int(fa_),
+                                'floors': round(fa_ / max(b_, 1), 1), 'residents_today': int(sum(p['residents_today'] for _, p in items)),
+                                'cells': len(items)}})
+sv = os.path.splitext(OUT)[0] + '_save_shapes.geojson'
+json.dump({'type': 'FeatureCollection', 'features': save}, open(sv, 'w'))
+nverts = sum(shapely.get_num_coordinates(shape(f['geometry'])) for f in save)
+print('save_shapes features:', len(save), 'vertices:', nverts, 'residents:', sum(f['properties']['residents'] for f in save), '->', sv)
+
 gj = os.path.splitext(OUT)[0] + '_plan.geojson'
 json.dump({'type': 'FeatureCollection', 'features': feats}, open(gj, 'w'))
 print(json.dumps(R_, indent=1, ensure_ascii=False))
