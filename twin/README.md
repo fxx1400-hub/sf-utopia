@@ -14,7 +14,7 @@
 
 ## Files and where they come from
 
-All data comes from `../exports/` (call_ids in `../exports/call-ids.md`). City boundary: ref `1300ada288c22594`.
+All data comes from [`../data/exports/`](../data/exports/) (call_ids in [`../data/README.md`](../data/README.md)). City boundary: ref `1300ada288c22594`.
 
 | File / item | Content | Source | call_id |
 |---|---|---|---|
@@ -28,7 +28,7 @@ All data comes from `../exports/` (call_ids in `../exports/call-ids.md`). City b
 | Panel: people and built footprint in each zone | `residents_in_zone`, `built_m2_in_zone` per hazard | `check_city` | `61215bd196d80e46` |
 | Panel: heat | 0.1–0.5 days a year above 35 °C (2041–2060, SSP5-8.5) | `read_sites` | `6c4e93c33164c8b9` |
 
-Built with `../tools/build_twin.py` (`python -I build_twin.py ../exports ../twin`).
+Built with [`../tools/build_twin.py`](../tools/build_twin.py) (`python -I tools/build_twin.py data/exports twin`, run from the repo root).
 
 ## Earthquake and heat
 
@@ -77,7 +77,7 @@ What is drawn in Plan view:
 
 | `layer` | Drawn as | Click shows |
 |---|---|---|
-| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable). Illustrative massing ([docs/06](../docs/06-new-elements.md#cool-blocks-how-the-twin-draws-the-new-districts-illustrative-massing)): today's footprints at max(height_m, 5 × 3.2 m), 6 floors where the cell needs it (`PLAN_HEIGHT`), anthracite with gold roof edge; **Cool Blocks** (`cb_ring`, `cb_court`, `cb_trees`) only in 3 showcase districts (Mission, SoMa, Sunset); towers stay. Streets stay free. | residents, floors, built_m2; Cool Block text; raised building text |
+| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable). Illustrative massing ([docs/06](../docs/06-new-elements.md#how-the-twin-draws-the-new-districts-illustrative-massing)): today's footprints at max(height_m, 5 × 3.2 m), 6 floors where the cell needs it (`PLAN_HEIGHT`), anthracite with gold roof edge; **Cool Blocks** (`cb_ring`, `cb_court`, `cb_trees`) only in 3 showcase districts (Mission, SoMa, Sunset); towers stay. Streets stay free. | residents, floors, built_m2; Cool Block text; raised building text |
 | `district`, project `bestand` (1,798 cells) | faint flat outline; the real buildings unchanged (`height_m`, neutral grey; without `height_m` flat as in Today) | residents, floors, built_m2 |
 | `nature` | tidal marsh (A) with water patches, reeds and a slow glint, forest canopy (C) with tree crowns, fire-edge mosaic (B) as three covers (see below); under the hazard zones | residents_today, area_km2, new_nature_ha |
 | `boardwalk` | the 877 km of roads in the marsh as narrow wooden boardwalks; outlines of the 20,694 removed marsh buildings, with 1.5 m posts at their corners near the camera (zoom ≥ 15, at most 6,000 posts) | length, number of buildings |

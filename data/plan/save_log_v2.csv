@@ -1,0 +1,7 @@
+batch,call_id,ref,features,note
+batch_00-02,(reused),58d6ffb180818536,150,prefix from first save
+batch_03v2,adbc2f64b33349f9,4ae055e110d130a6,200,D-191/D-192 clipped to boundary
+batch_04,dba4f36ef379e7fa,8f0e98502ebb9db9,250,
+batch_05,fcce8df8b270e566,916083f00246737c,300,
+batch_06,d7da591d380086b0,33cab0bf25f0cc94,350,
+batch_07,705f6521781488b2,01a4c78cefa7cece,369,final

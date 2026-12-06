@@ -4,31 +4,55 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 
 **Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
 
-**Digital twin online:** https://fxx1400-hub.github.io/sf-utopia/twin/index.html (starts in Today, switch to Plan; live twin: https://fxx1400-hub.github.io/sf-utopia/twin/live.html)
+**The idea:** every one of San Francisco's 831,816 residents stays in the city, but nobody lives in a scored hazard zone (landslide, liquefaction, wildfire, coastal and river flood): homes move onto safe ground near the trains, and the hazard land becomes marsh, forest, solar and wind.
 
-We take San Francisco, keep its icons, and move people out of harm's way: every resident stays in the city, but far fewer of them live where the worst-case Earth hits.
-
-> Work in progress.
+1. **Digital twin:** https://fxx1400-hub.github.io/sf-utopia/twin/live.html (start in Today, press "Trigger the worst case", then switch to Plan). *Note for the jury: the twin needs about 30 s to load its 162,801 buildings.* A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400-hub.github.io/sf-utopia/twin/index.html).
+2. **Film (1 min):** https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v1.zip`](film/rsi-city-film-v1.zip) · [`film/README.md`](film/README.md)
+3. **Submitted plan:** `save_shapes` final ref **`01a4c78cefa7cece`**, 369 shapes, 831,816 residents, 0 in every scored hazard zone: [Submitted plan](#submitted-plan), [`data/plan_shapes.geojson`](data/plan_shapes.geojson)
 
 ## What is in this repo
 
 | Part | Where | Status |
 |---|---|---|
-| Code | [`twin/`](twin/), [`tools/`](tools/) | started |
-| Data, city boundary | [`data/`](data/) | started |
-| Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | started |
+| Code | [`twin/`](twin/), [`tools/`](tools/) | done |
+| Data, city boundary, raw PangeAI exports | [`data/`](data/), [`data/exports/`](data/exports/) | done |
+| Plan batches and read_sites rows behind the plan balance | [`data/plan/`](data/plan/) | done |
+| Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | done |
 | Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
-| Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | ongoing |
-| Digital twin | [`twin/`](twin/) | plan layer done (Plan view with the submitted plan) |
+| Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | done |
+| Digital twin | [`twin/`](twin/) | done (Today and Plan, all hazards, worst case, highlights) |
 | New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
 | Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
-| Film (1 min) | [`film/`](film/) | coming |
-| Sources and expert input | [`docs/`](docs/) | started |
+| Film (1 min) | [`film/`](film/), https://youtu.be/vyfMqz5YiTQ | done |
+| Sources and expert input | [`docs/`](docs/), call log | done |
 
 ## Digital twin
 
 - [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button. **Plan view** shows our submitted plan: the districts (new districts drawn as today's footprints at 5 storeys or more, with Cool Blocks (perimeter blocks around green courtyards) in 3 showcase districts, as illustrative massing; towers keep their height), nature on cleared land with boardwalks and a fire-edge mosaic, a warning chain (concept), early-warning automation in the earthquake scenario, solar marsh, Windmill Gate, safe harbours, substations on safe ground, the Ferry Building dike and the transit band, with today vs plan per hazard and "Everyone stays: 831,816 of 831,816". In the worst case none of the plan's 4,565 district cells is in a zone. Why each new element is there: [`docs/06-new-elements.md`](docs/06-new-elements.md). Details: [`twin/README.md`](twin/README.md).
 - [`twin/live.html`](twin/live.html) is the live twin: it plays the three biggest worst cases (earthquake + liquefaction, landslide, wildfire) with a live feed and a simulated drone view, clearly marked as scenario playback.
+
+## Why RSI City stays liveable
+
+Moving 460,032 people is only worth it if the new city is a good place to live. Only numbers from the call log:
+
+- **Trains at the door:** 81.4 % of residents live within 800 m of metro or light rail, about a 10-minute walk (today 64.1 %; [L58–59](data/call-log.csv?plain=1#L58-L59), wording [L284](data/call-log.csv?plain=1#L284)).
+- **A shelter close by:** 94.3 % live within 500 m of a safe harbour ([L83](data/call-log.csv?plain=1#L83)); from cleared land, safe ground is a median 442 m away in a straight line ([L86](data/call-log.csv?plain=1#L86)).
+- **Green courtyards:** Cool Blocks: perimeter blocks around green courtyards, after Barcelona's superblocks (shown in 3 showcase districts of the twin, illustrative massing).
+- **Shade:** 535 ha of new tree canopy are needed to reach 30 % canopy in the receiving districts (**assumption**: 3-30-300 rule; [L79](data/call-log.csv?plain=1#L79), [L41](data/call-log.csv?plain=1#L41)).
+- **More nature, not less:** 0 ha of green land built over, 5,366 ha of new nature ([L115](data/call-log.csv?plain=1#L115), [L119](data/call-log.csv?plain=1#L119)).
+- **The city keeps its face:** towers and streets stay; new homes go up 5–6 storeys instead of high-rises, so streets stay bright (design choice).
+- **Warnings with a destination:** every alert names the nearest safe harbour (warning chain, concept; [docs/06](docs/06-new-elements.md#warning-chain-concept)).
+
+## Highlights
+
+![Plan view](docs/img/still_plan.jpg)
+Plan view: everyone stays, 831,816 of 831,816, and nobody lives in a scored hazard zone.
+
+![Cool Blocks, Mission](docs/img/still_cool.jpg)
+Cool Blocks in the Mission: perimeter blocks around green courtyards near the trains (illustrative massing).
+
+![Worst case in the plan](docs/img/still_worstplan.jpg)
+Every hazard on, in the plan: the homes stand outside every scored zone.
 
 ## Bonus: our own model
 
@@ -53,7 +77,7 @@ The plan we submitted with `save_shapes` is in [`data/plan_shapes.geojson`](data
 | save_shapes (append) | 301–350 | `d7da591d380086b0` | `33cab0bf25f0cc94` |
 | save_shapes (append) | 351–369 | `705f6521781488b2` | **`01a4c78cefa7cece`** |
 
-Today vs plan per hazard (from [`data/plan_balance.json`](data/plan_balance.json); today = `check_city` call_id `61215bd196d80e46`, plan = `read_sites` on the final ref, residents × share of each shape in the zone; all `read_sites` call_ids are in the JSON):
+Today vs plan per hazard (from [`data/plan_balance.json`](data/plan_balance.json); today = `check_city` call_id `61215bd196d80e46`; plan = `read_sites`, residents × share of each shape in the zone. 367 shapes were read on the earlier ref `b5004541117ea9ef` (identical geometry), plan-D-191/192 on the final ref `01a4c78cefa7cece`. All `read_sites` call_ids are in the JSON and in the call log, L170–L232; the rows are in [`data/plan/`](data/plan/)):
 
 | Hazard | Residents today | Residents plan | Built footprint today (m²) | Built footprint plan (m²) |
 |---|---|---|---|---|
@@ -92,7 +116,7 @@ All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run 
 | Wildfire zone: residents in the zone | 86,057 | 0 | [L11](data/call-log.csv?plain=1#L11), [L50](data/call-log.csv?plain=1#L50) |
 | Coastal flood zone: residents in the zone | 2,034 | 0 | [L12](data/call-log.csv?plain=1#L12), [L51](data/call-log.csv?plain=1#L51) |
 | River flood zone: residents in the zone | 40 | 0 | [L13](data/call-log.csv?plain=1#L13), [L52](data/call-log.csv?plain=1#L52) |
-| New homes: floors needed in receiving districts (median / max) | – | 4.16 / 4.99 (**assumption**: 53 m² floor area per person, 40 % site coverage, up to 5 floors) | [L56–57](data/call-log.csv?plain=1#L56-L57) |
+| New homes: floors needed in receiving districts (median / max) | – | 4.16 / 4.99 (**assumption**: 53 m² floor area per person, 40 % site coverage, up to 5 floors). The twin draws 5–6 floors on today's footprints, and Cool Blocks in 3 showcases, as illustrative massing; the scored numbers come from the saved shapes | [L56–57](data/call-log.csv?plain=1#L56-L57) |
 | **Smart: transport** – residents within 800 m of subway or light rail | 64.1 % | 81.4 % (**assumption**: new homes only within 800 m) | [L58–59](data/call-log.csv?plain=1#L58-L59) |
 | **Smart: shelters** – plan residents within 500 m of a shelter candidate (building on safe ground, footprint ≥ 1,000 m²) | – | 94.3 % | [L83](data/call-log.csv?plain=1#L83) |
 | Shelter candidates: footprint vs space needed | – | 3,658,158 m² in 1,507 buildings vs 2,911,356 m² needed (**assumption**: 3.5 m² per person, Sphere 2018) | [L80–82](data/call-log.csv?plain=1#L80-L82), [L42](data/call-log.csv?plain=1#L42) |
@@ -105,7 +129,7 @@ All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run 
 | Solar + wind, total | – | 851 GWh/yr = 28.4 % of CleanPowerSF (**assumption**: about 3,000 GWh/yr, CPUC filing) | [L143–144](data/call-log.csv?plain=1#L143-L144), [L38](data/call-log.csv?plain=1#L38) |
 | Residents within 1 km of a substation on safe ground | 41.6 % | 73.2 % | [L111–112](data/call-log.csv?plain=1#L111-L112) |
 | **Sustainable** – new nature (built-up land returned to forest, marsh and fire-edge mosaic) | – | 5,366 ha | [L119](data/call-log.csv?plain=1#L119) |
-| New carbon uptake on that land | – | 11,266 t C/yr = 41,307 t CO₂/yr (**assumption**: forest 2.7 t C/ha/yr, Project Drawdown; marsh 0.79 t C/ha/yr, Callaway et al. 2012) | [L122–123](data/call-log.csv?plain=1#L122-L123), [L39–40](data/call-log.csv?plain=1#L39-L40) |
+| New carbon uptake on that land | – | 11,266 t C/yr = 41,307 t CO₂/yr (**assumption**: forest 2.7 t C/ha/yr, Project Drawdown; marsh 0.79 t C/ha/yr, Callaway et al. 2012; fire-edge mosaic counted at the forest rate, 2.7 t C/ha/yr) | [L122–123](data/call-log.csv?plain=1#L122-L123), [L39–40](data/call-log.csv?plain=1#L39-L40) |
 | Green land built over | – | 0 ha (by design: new floor area only on built-up land) | [L115](data/call-log.csv?plain=1#L115) |
 | Receiving districts inside protected areas | – | 0 cells | [L124](data/call-log.csv?plain=1#L124) |
 
@@ -118,7 +142,7 @@ How to read this:
 
 ### Smart: heat and the grid
 
-San Francisco's highest projected cooling demand is low: at most 0.5 hot days a year and 725 cooling degree days (2041–2060; `read_sites` `6c4e93c33164c8b9`, [L16](data/call-log.csv?plain=1#L16), [L70](data/call-log.csv?plain=1#L70)). The plan moves some residents into warmer cells (500,474 → 547,961 residents in the cells with the most cooling degree days, [L73–74](data/call-log.csv?plain=1#L73-L74)), so the resident-weighted cooling demand rises only slightly (680.6 → 685.1 cooling degree days a year, [L71–72](data/call-log.csv?plain=1#L71-L72)). Heat is therefore not the main risk for the city's grid; losing power after an earthquake or flood is. That is why the plan keeps the grid on safe ground: 73.2 % of residents live within 1 km of a substation on safe ground (today 41.6 %, [L111–112](data/call-log.csv?plain=1#L111-L112)).
+San Francisco's highest projected cooling demand is low: at most 0.5 hot days a year and 725 cooling degree days (2041–2060; `read_sites` `6c4e93c33164c8b9`, [L16](data/call-log.csv?plain=1#L16), [L70](data/call-log.csv?plain=1#L70)). The plan moves some residents into warmer cells (500,474 → 547,961 residents in the cells with the most cooling degree days, [L73–74](data/call-log.csv?plain=1#L73-L74)), so the resident-weighted cooling demand rises only slightly (680.6 → 685.1 cooling degree days a year, [L71–72](data/call-log.csv?plain=1#L71-L72)). Heat is therefore not the main risk for the city's grid; losing power after an earthquake or flood is. That is why the homes move next to the grid on safe ground: 73.2 % of residents live within 1 km of a substation on safe ground (today 41.6 %, [L111–112](data/call-log.csv?plain=1#L111-L112)). Rooftop solar (698 GWh/yr) sits on the new and kept districts on safe ground. Marsh solar and the wind turbines stand on cleared land inside hazard zones, by design and with nobody living there; the solar panels' lower edge is 3.0 m, above the 2.83 m worst-case water level ([L283](data/call-log.csv?plain=1#L283)).
 
 ## Where our plan hits the data's limits
 
@@ -130,4 +154,8 @@ We say openly where the data limits what a plan can prove.
 - **Coastal flood ignores existing defences.** The toolkit's coastal flood (2.83 m: 1-in-1000-year storm tide 1.80 m plus 2100 sea level 1.03 m) does not include seawalls or levees.
 - **Heat is city-wide.** Hot days and cooling demand come in cells of about 28 km. They describe San Francisco's climate, not single streets. Today the city has 0 residents in the hot-days zone.
 - **Our boundary vs the toolkit's.** We built our city boundary from the US Census Bureau file (cb_2023_us_county_500k, GEOID 06075, land only, incl. Treasure Island and Yerba Buena Island; 121.4 km2). It matches 99.95 % of the boundary PangeAI returns for San Francisco. Where our own data and the toolkit differ, we show both and say why. Marsh solar and wind sites only use 100 m cells whose centre lies inside this boundary ([L135–144](data/call-log.csv?plain=1#L135-L144)).
+- **Cooling demand only as degree days.** The toolkit gives cooling degree days and hot days, not electricity demand; we did not convert them into kWh. The plan has no separate water element (no new reservoirs or cooling water).
+- **Three numbers for missing liquefaction data, three different things.** 1.8 % of today's residents (`check_city`, 1.76 % unmodelled); 11,843 residents in 978 cells of our own 100 m grid ([L45–46](data/call-log.csv?plain=1#L45-L46)); 6,762 residents in 17 of the plan's saved shapes ([plan balance](data/plan_balance.json)). For these, 0 in the liquefaction zone is a lower bound.
+- **`floors` in the saved shapes is not a building height.** It is 53 m² × residents ÷ built footprint. Kept districts with many large buildings and few residents therefore show values below 1; the twin draws real buildings instead.
+- **Edge cells count whole.** Cleared land (marsh 30.04 + forest 46.0 + fire edge 9.21 km²) plus safe ground (38.94 km²) add up to more than the city's 121.4 km², because grid cells on the boundary are counted whole. Safe built-up land is 34.4 km² in `tools/safe_ground.py` (docs/04) and 34.48 km² in `tools/konzept_zahlen.py`: two scripts, same cells, rounding and cell area differ slightly.
 - **Missing layers.** The soil carbon layer is not available in the toolkit (`list_layers`, call_id `e4ed8844b6adfe00`, [L131](data/call-log.csv?plain=1#L131)). There are no layers for schools, clinics, fire stations, transit stops or precipitation. Shelters therefore use large buildings on safe ground (footprint ≥ 1,000 m²) as a proxy.

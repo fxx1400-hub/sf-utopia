@@ -1,10 +1,10 @@
-"""konzept_zahlen.py - rechnet alle Zahlen fuer Smart und Sustainable (claude/konzept.md) aus den PangeAI-Exporten nach.
+"""konzept_zahlen.py - rechnet alle Zahlen fuer Smart und Sustainable aus den PangeAI-Exporten nach (computes all Smart and Sustainable numbers from the PangeAI exports).
 
 Aufruf:  python -I konzept_zahlen.py <pfad/zu/exports>  [ausgabe.json]  [stadtgrenze.geojson]
 Stadtgrenze: ref 1300ada288c22594 (save_shapes 14b31253187638bf), Standard ../data/sf-boundary.geojson
-Braucht: numpy, shapely, tifffile (alle im tools/venv vorhanden).
+Braucht / needs: numpy, shapely, tifffile. Run: python -I tools/konzept_zahlen.py data/exports data/konzept_zahlen.json data/sf-boundary.geojson
 
-Quellen (call_ids, siehe exports/call-ids.md):
+Quellen / sources (call_ids, see data/README.md; files in data/exports/):
   0142b4843f63cc58  grid_100m_3f421a52.tif  Gefahren, population, built_surface, land_cover
   bc307c3712cc0f6a  grid_100m_8fb0553d.tif  flood_coast, flood_river:in_zone
   dd21d19ef6c0875b  grid_100m_0df77938.tif  solar_pvout, wind_power_100m, cooling_degree_days, biomass

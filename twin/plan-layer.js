@@ -146,7 +146,7 @@
   document.getElementById('balance').innerHTML =
     `<table><tr><th>Hazard</th><th>People today</th><th>People plan</th><th>m² today</th><th>m² plan</th></tr>` +
     HZ.filter((h) => B[h.key]).map((h) => `<tr><td>${h.label}</td><td>${fmt(B[h.key].today_residents)}</td>${z(B[h.key].residents)}<td>${fmt(B[h.key].today_built_m2)}</td>${z(B[h.key].built_m2)}</tr>`).join('') +
-    `</table><div class="plan-note">Today: check_city ${esc(META.today_call_id)}. Plan: read_sites on our ${fmt(META.shapes)} saved shapes (final ref ${esc(META.final_ref)}; ` +
+    `</table><div class="plan-note">Today: check_city ${esc(META.today_call_id)}. Plan: read_sites on our ${fmt(META.shapes)} saved shapes: 367 read on the earlier ref b5004541117ea9ef (identical geometry), plan-D-191/192 on the final ref ${esc(META.final_ref)} (` +
     `${META.save_shapes_calls} save_shapes and ${META.read_sites_calls} read_sites calls, all in data/call-log.csv). People plan = our residents × share of the shape in the zone; m² = built footprint. ` +
     (B.quake ? `Earthquake shaking (≥ 0.1 g) covers the whole city today and in the plan (${fmt(B.quake.residents)} residents); it is scored through liquefaction. ` : '') +
     (B.q && B.q.not_modelled ? `Liquefaction: ${B.q.not_modelled} shapes have no liquefaction data, so their 0 is a lower bound.` : '') + `</div>`;
