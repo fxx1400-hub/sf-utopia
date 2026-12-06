@@ -5,10 +5,10 @@
 - **Start:** double-click `index.html`. It runs without a server but needs internet for MapLibre GL and the base map.
 - **Map library:** MapLibre GL JS 5.6.0 via unpkg
 - **Base map:** OpenFreeMap "positron", data © OpenMapTiles and OpenStreetMap
-- **Today / Plan:** "Today" shows San Francisco as it is. "Plan" shows our plan once `data/plan.js` exists (see below).
+- **Today / Plan:** "Today" shows San Francisco as it is. "Plan" shows our submitted plan from `data/plan.js` (see below) and opens by default.
 - **Every hazard at its worst:** one switch per hazard, in the order of the organisers' slide: river flood, storm tide + sea level 2100, heat 2041–2060, earthquake + liquefaction, landslide, plus wildfire (scored in our city). "Trigger the worst case" switches all of them on.
-- **What still stands:** buildings in a switched-on zone turn red. In Plan view, buildings on land we return to nature turn green and flat; new districts stand in green.
-- **Click:** a building shows its id, height and zones. A project in the plan shows every number it carries, with its receipt.
+- **What still stands:** buildings in a switched-on zone turn red. In Plan view the plan's districts replace the buildings in their cells, buildings on land we return to nature are gone, and a district turns red if its cell touches a switched-on zone (none does).
+- **Click:** a building shows its id, height and zones. A plan element shows the numbers it carries in `data/plan.js`, with its receipt.
 
 ## Files and where they come from
 
@@ -58,15 +58,34 @@ This is a **number of buildings**, not the same measure as `check_city`. The sco
 
 ## Plan layer (`data/plan.js`)
 
-`window.PLAN` is a GeoJSON FeatureCollection. Each feature has a `kind`:
+Built with `../tools/build_plan_js.py` (`python -I tools/build_plan_js.py <exports> twin/data/plan.js`, run from the repo root). Every number is read from `../data/konzept_zahlen_plan.geojson`, `../data/konzept_zahlen.json` and `../data/plan_balance.json`; the script stops if they disagree (residents, areas, wind sites, safe harbours, substations).
 
-- `district`: people live here. Carries `residents`, `built_m2` (footprint), `floors`, `floor_area_m2`, `height_m` (display height), `call_id` or `source`.
-- `cleared`: land returned to nature (marsh, forest). Buildings on it are hidden in Plan view.
-- `project`: anything else (shelters, solar, wind, sensors …), as a point or polygon.
+| Global | Content |
+|---|---|
+| `window.PLAN` | GeoJSON FeatureCollection, 6,116 features. `kind` = `district` / `cleared` / `project`, `layer` says how it is drawn. |
+| `window.PLAN_TRANSIT` | Transit band: 800 m around `subway` and `light_rail` lines of `railways_e44ba23d.geojson` (export_features `09280b262dec4755`), clipped to the city boundary. |
+| `window.PLAN_BALANCE` | Per hazard: people and built footprint today (`check_city` `61215bd196d80e46`) and in the plan (`read_sites` on the 369 saved shapes, final ref `01a4c78cefa7cece`), from `data/plan_balance.json`. |
+| `window.PLAN_META`, `window.PLAN_GLANCE` | Refs, counts, and the "At a glance" lines (values from `data/konzept_zahlen.json`). |
+| `window.PLAN_HIDE` | One digit per building of `data/buildings.js`: 0 kept, 1 on cleared land, 2 in a district cell. The page checks count, first and last id. |
 
-Optional: `name`, `project` (e.g. "A", "Smart: power"), `note`, `color`. A click shows every property of the feature; nothing is added by the page.
-Optional `window.PLAN_BALANCE = { l: { residents, built_m2, call_id }, q: …, w: …, c: …, r: … }`: plan numbers per hazard from `read_sites`, shown next to today's numbers.
-The panel adds up `residents` over all features and checks it against 831,816 ("Everyone stays").
+What is drawn in Plan view:
+
+| `layer` | Drawn as | Click shows |
+|---|---|---|
+| `district`, project `D` (2,767 cells) | light grey block, height = floors × 3.2 m, blue solar roof on top | residents, floors, built_m2 |
+| `district`, project `bestand` (1,798 cells) | neutral grey block, height = floors × 3.2 m | residents, floors, built_m2 |
+| `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) light green; under the hazard zones | residents_today, area_km2, new_nature_ha |
+| `solar` | solar marsh, blue, raised 0.5–2 m, shimmering | MW, GWh/year, call_id |
+| `wind` | Windmill Gate: 8 white columns, 120 m | wind power W/m², call_id |
+| `harbour` | 1,507 small green glowing points, drawn on top so they stay visible in the worst case | footprint_m2, places at 3.5 m² |
+| `substation` | 31 yellow points | call_id |
+| `dike` | ring 12–16 m around the Ferry Building, 3.5 m high, no homes | the worst-case water level note |
+
+- **Districts in a zone:** each district cell carries `zones`, the hazards whose 100 m cells (and 20 m wildfire cells) have their centre inside it with a share above 0. All 4,565 cells: none. This is our own check; the score comes from `read_sites` (all 0, table in the panel).
+- **Old buildings in Plan view:** only buildings outside every plan shape stay (1,206). With all hazards on, 102 of them are red; 101 have their centre outside the city boundary (piers, the county line), 1 stands inside the city on a cell that holds no plan shape (Presidio shore, coastal flood). The Ferry Building is one of them: it is in the coastal flood zone, which a dike does not change.
+- **Panel in Plan view:** "Everyone stays" adds up `residents` over all features and checks it against 831,816. "Smart & Sustainable" switches the transit band, safe harbours, energy (solar marsh, wind, substations) and nature. "Today vs plan, per hazard" and "At a glance" come from the two JSON files.
+- **Plan cells vs submitted shapes:** the twin draws the 4,565 district cells of `data/konzept_zahlen_plan.geojson`. The 369 shapes saved with `save_shapes` (`data/plan_shapes.geojson`) are the same cells merged; two shapes (plan-D-191, plan-D-192) were clipped to the city boundary.
+- `live.html` loads the same `data/plan.js` with its own simpler drawing (no transit band, no hidden buildings in district cells).
 
 ## Limits
 

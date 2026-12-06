@@ -227,7 +227,7 @@ map.on('load', () => {
   // plan: cleared land (flat) under the buildings
   map.addSource('plan', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'plan-cleared', type: 'fill', source: 'plan', filter: ['==', ['get', 'kind'], 'cleared'],
-    layout: { visibility: 'none' }, paint: { 'fill-color': CLEARED, 'fill-opacity': 0.75 } });
+    layout: { visibility: 'none' }, paint: { 'fill-color': ['coalesce', ['get', 'color'], CLEARED], 'fill-opacity': 0.75 } });
 
   // buildings today
   map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id' });
@@ -241,12 +241,15 @@ map.on('load', () => {
   map.addLayer({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan',
     filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'kind'], 'cleared']],
     layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], '#34c759'], 'fill-extrusion-opacity': 0.85,
+    // colours of data/plan.js (same as index.html): D light grey, kept districts neutral, solar marsh blue, wind white, dike pale
+    paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], ['match', ['get', 'layer'], 'solar', '#40a9ff', 'wind', '#ffffff', 'dike', '#cfd8dc',
+               ['match', ['get', 'project'], 'D', '#dfe4ea', 'bestand', '#8f99a6', '#34c759']]], 'fill-extrusion-opacity': 0.85,
              'fill-extrusion-height': ['coalesce', ['get', 'height_m'], 0] } });
   map.addLayer({ id: 'plan-points', type: 'circle', source: 'plan', filter: ['==', ['geometry-type'], 'Point'],
     layout: { visibility: 'none' },
-    paint: { 'circle-radius': 7, 'circle-color': ['coalesce', ['get', 'color'], '#34c759'],
-             'circle-stroke-color': '#05070d', 'circle-stroke-width': 2, 'circle-blur': 0.15 } });
+    paint: { 'circle-radius': ['match', ['get', 'layer'], 'harbour', 3, 'substation', 4.5, 7],
+             'circle-color': ['coalesce', ['get', 'color'], ['match', ['get', 'layer'], 'harbour', '#00c853', 'substation', '#ffd600', '#34c759']],
+             'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1, 'circle-blur': 0.15 } });
 
   for (const l of ['bld-3d', 'bld-flat']) map.on('click', l, buildingPopup);
   for (const l of ['plan-districts', 'plan-points', 'plan-cleared']) map.on('click', l, (e) => projectPopup(e.features[0], e.lngLat));
