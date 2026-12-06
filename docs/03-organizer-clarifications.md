@@ -24,6 +24,7 @@ Answers by Marek Miltner (organizer) and brittanyperera (PangeAI).
 - For hazards with little or no warning (e.g. flash floods), the **infrastructure itself must already be prepared**.
 
 ## Implications for SF Utopia
-- Baseline San Francisco satisfies the lock via `check_city` (see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)); the plan is free to move people out of hazard zones.
-- Earthquake (no warning, seconds at best) → design for passive structural resilience, not evacuation.
-- Where warning exists (e.g. storm surge, wildfire smoke, heat), document the early-warning chain and the lockdown/evacuation playbook in the repo.
+- Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
+- All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
+- Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
+- Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
