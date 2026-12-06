@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 03:54 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 04:23 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -70,6 +70,16 @@ Answers:
 2. **Defences (e.g. flood barriers) don't change the re-run numbers**, because the zones are fixed. But we can **make the case with data**, e.g. show a barrier is taller than the worst-case water level in the toolkit, or a defence that changes where water goes. This is guidance only; creativity is welcome.
 3. **Flair is not an upgrade mechanic.** It is our own spin on the challenge: creativity, going beyond the bare minimum, presentation, out-of-the-box ideas.
 
+## Adding new elements to the plan (asked by another team, 6 Dec 2026 04:02; answered by brittanyperera, PangeAI, 04:08)
+
+Question: if the built-in tools only move buildings/people, can flair only come from urban redesign, or can we add new things? Is there a tool for it, or can Claude add it to the video?
+
+Answers:
+1. **Don't feel restricted** – as long as we **stick to the locks and meet the overall goals**, we're fine.
+2. **New elements are allowed; urban redesign is encouraged.** The toolkit doesn't build them for us: its tools read the data, save our shapes (`save_shapes`) and check where they sit (`read_sites`).
+3. **Claude may build new elements into the 3D twin.** We must **justify them** (in the code or the video): they make sense, don't cause excessive hazard exposure, and add benefit or are simply a cool addition.
+4. **The video is a recording of the twin** → add things **to the twin**, not just to the video.
+
 ## Video style (asked by another team, 6 Dec 2026 03:13; answered by brittanyperera, PangeAI, 03:44)
 
 - **Free to change the video's look** (e.g. full-screen city rendering instead of the small centered window).
@@ -81,6 +91,9 @@ Answers:
 2. **Checking:** PangeAI picks **10 finds at random from everything the model finds in the zone**; **1 point per correct find**. → Precision matters: every weak find lowers the expected score.
 3. **Repo:** they want to see in the GitHub repo **how the model was built**.
 4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
+
+## Open questions (no answer yet)
+- **Submitting the plan** (asked by another team, 04:23): should the final plan be saved with `save_shapes` (whole city, `residents` + `built_m2` per shape) so Geoffrey can re-score it? And where do we put the shapes ref for judging – in the GitHub README or elsewhere?
 
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
@@ -95,6 +108,7 @@ Answers:
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
 - Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
+- **New elements** (parks, barriers, transit, landmarks, …) go **into the 3D twin** (`twin/`), each with a short justification in code or docs: why it makes sense, hazard exposure check via `read_sites`, benefit.
 - **Flair** = creativity and presentation beyond the minimum → this is where SF-specific ideas (landmarks, new street grid, expert input from the architect interview) pay off.
-- **Video:** free styling (e.g. full-screen rendering), but keep the PangeAI logo and intro.
+- **Video:** recorded from the twin; free styling (e.g. full-screen rendering), but keep the PangeAI logo and intro.
 - Vision bonus: if we attempt it, output only high-confidence finds (random sample of 10 → precision over recall) and document the pipeline in the repo. Aerial orthophotos of SF are allowed as input.
