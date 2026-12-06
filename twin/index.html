@@ -246,7 +246,7 @@ for (const hz of HZ) {
   row.className = 'row';
   row.id = 'row-' + hz.key;
   row.style.setProperty('--c', hz.color);
-  const n = S[hz.key] !== undefined ? ` · ${fmt(S[hz.key])} buildings red` : '';
+  const n = S[hz.key] !== undefined ? ` · ${fmt(S[hz.key])} buildings in the zone today` : '';
   row.innerHTML = `<input type="checkbox" id="t-${hz.key}">
     <span class="sw" style="background:${hz.color}"></span>
     <label for="t-${hz.key}">${hz.label}<small>${hz.detail}${n}</small></label>`;

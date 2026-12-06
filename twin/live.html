@@ -82,8 +82,8 @@
   </div>
   <div class="card kpis">
     <div class="kpi"><label>Buildings hit</label><b id="k-bld">0</b><small id="k-bld-of">of —</small></div>
-    <div class="kpi"><label>People in zone</label><b id="k-res">—</b><small>check_city</small></div>
-    <div class="kpi"><label>Footprint m²</label><b id="k-m2">—</b><small>check_city</small></div>
+    <div class="kpi"><label>People in zone today</label><b id="k-res">—</b><small>check_city</small></div>
+    <div class="kpi"><label>Footprint m² today</label><b id="k-m2">—</b><small>check_city</small></div>
   </div>
   <div class="card spark"><label>Buildings hit over playback</label><canvas id="f-spark" width="640" height="110"></canvas></div>
   <div class="card log"><label>Event log</label><ol id="f-log"></ol></div>
@@ -158,7 +158,7 @@ for (const hz of HZ) {
   row.className = 'row';
   row.id = 'row-' + hz.key;
   row.style.setProperty('--c', hz.color);
-  const n = S[hz.key] !== undefined ? ` · ${fmt(S[hz.key])} buildings red` : '';
+  const n = S[hz.key] !== undefined ? ` · ${fmt(S[hz.key])} buildings in the zone today` : '';
   row.innerHTML = `<input type="checkbox" id="t-${hz.key}">
     <span class="sw" style="background:${hz.color}"></span>
     <label for="t-${hz.key}">${hz.label}<small>${hz.detail}${n}</small></label>`;

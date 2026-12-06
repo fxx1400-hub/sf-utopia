@@ -433,7 +433,7 @@ meta = {'rotor_d_m': A['wind_rotor_d_m'], 'today_call_id': PB['today']['call_id'
 pct = lambda v: f'{v * 100:.1f} %'
 n = lambda v: f'{v:,}'
 glance = [
-    ['Residents in a scored hazard zone', f"{n(KZ['kontrolle']['umzug'])} move → {n(sum(KZ['plan']['in_zonen'].values()))} in a zone"],
+    ['Residents in cells touching a scored hazard zone', f"{n(KZ['kontrolle']['umzug'])} today → {n(sum(KZ['plan']['in_zonen'].values()))} in the plan (all moved to safe ground)"],
     ['New homes near rail', f"{n(KZ['plan']['aufnahme_zellen'])} cells, ≤ {A['bahn_radius_m']} m from metro / light rail, median {KZ['plan']['geschosse_aufnahmezellen_median']} floors"],
     ['Within 800 m of metro / light rail', f"{pct(KZ['verkehr']['heute_800m_ubahn_stadtbahn'])} today → {pct(KZ['verkehr']['plan_800m_ubahn_stadtbahn'])}"],
     ['Within 500 m of a safe harbour', f"{pct(SR['plan_einw_500m_anteil'])} ({n(SR['kandidaten_gebaeude'])} buildings, {n(SR['kandidaten_grundflaeche_m2'])} m²)"],
