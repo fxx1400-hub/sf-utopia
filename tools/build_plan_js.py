@@ -184,6 +184,12 @@ left_red = (mask == 0) & ((flags & 31) > 0)
 left_red_outside = int((left_red & ~shapely.contains(CITY, P)).sum())
 hide = ''.join(map(str, mask.tolist()))
 
+# --- no new element may overlap a home (district cell) ---
+DU = to_m(shapely.union_all([d[0] for d in districts]))
+overlap = {l: round(to_m(shapely.union_all([shape(f['geometry']) for f in out if f['properties']['layer'] == l])).intersection(DU).area)
+           for l in ('nature', 'solar', 'wind', 'dike')}
+assert not any(overlap.values()), overlap
+
 # --- balance and glance ---
 HK = {'r': 'flood_river', 'c': 'flood_coast', 'q': 'liquefaction', 'l': 'landslide', 'w': 'wildfire'}
 balance = {k: {'residents': PB['plan']['hazards'][v]['residents'], 'built_m2': PB['plan']['hazards'][v]['built_m2'],
@@ -198,7 +204,8 @@ meta = {'today_call_id': PB['today']['call_id'], 'final_ref': PB['plan']['final_
         'read_sites_calls': len(PB['plan']['read_sites_call_ids']), 'save_shapes_calls': len(PB['plan']['save_shapes_calls']),
         'residents_total': PB['plan']['residents_total'], 'notes': PB['plan']['notes'],
         'district_cells': len(districts), 'district_cells_touching_a_zone': dist_flagged,
-        'buildings_left_red_outside_plan': int(left_red.sum()), 'of_these_outside_city': left_red_outside}
+        'buildings_left_red_outside_plan': int(left_red.sum()), 'of_these_outside_city': left_red_outside,
+        'overlap_with_districts_m2': overlap}
 pct = lambda v: f'{v * 100:.1f} %'
 n = lambda v: f'{v:,}'
 glance = [

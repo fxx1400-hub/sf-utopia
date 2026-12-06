@@ -17,14 +17,15 @@ We take San Francisco, keep its icons, and move people out of harm's way: every 
 | Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | started |
 | Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
 | Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | ongoing |
-| Digital twin | [`twin/`](twin/) | snapshot |
+| Digital twin | [`twin/`](twin/) | plan layer done (Plan view with the submitted plan) |
+| New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
 | Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
 | Film (1 min) | [`film/`](film/) | coming |
 | Sources and expert input | [`docs/`](docs/) | started |
 
-## Digital twin (snapshot)
+## Digital twin
 
-- [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button.
+- [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button. **Plan view** shows our submitted plan: districts (height = floors × 3.2 m), nature on cleared land, solar marsh, Windmill Gate, safe harbours, substations on safe ground, the Ferry Building dike and the transit band, with today vs plan per hazard and "Everyone stays: 831,816 of 831,816". In the worst case none of the plan's 4,565 district cells is in a zone. Why each new element is there: [`docs/06-new-elements.md`](docs/06-new-elements.md). Details: [`twin/README.md`](twin/README.md).
 - [`twin/live.html`](twin/live.html) is the live twin: it plays the three biggest worst cases (earthquake + liquefaction, landslide, wildfire) with a live feed and a simulated drone view, clearly marked as scenario playback.
 
 ## Bonus: our own model
@@ -119,7 +120,7 @@ We say openly where the data limits what a plan can prove.
 
 - **Earthquake is scored through liquefaction.** `quake_pga` (≥ 0.1 g, 5 km cells) covers all 831,816 residents of San Francisco (`check_city`, call_id `61215bd196d80e46`). PangeAI scores earthquake through liquefaction (susceptibility class 4–5 and ≥ 0.1 g), so moving people off liquefiable ground is our earthquake answer in the score. On top of that we build for shaking everywhere: stiff structures, concrete over timber, no gas mains in hazard ground (after-quake fire, as in 1906), and shelters on safe ground.
 - **Landslide and liquefaction are coarse.** Both are 1 km classes, and San Francisco covers only a few of these cells. Numbers for these two hazards are approximate. Liquefaction has no data for 1.8 % of residents, so its count is a lower bound.
-- **Construction does not count, location does.** Residents in a zone are counted from the 2025 population layer at 100 m, inside both our shapes and the hazard zone. A flood-proofed ground floor or a seismic retrofit does not move anyone out of a zone in the toolkit's count.
+- **Construction does not count, location does.** **Today** comes from `check_city` (call_id `61215bd196d80e46`): residents of the 2025 population layer (100 m) inside each hazard zone. **The plan** is counted from our own `residents` field on each saved shape, scaled by the share of the shape's area that lies inside the zone (organisers, Discord 02:55, see [clarifications](docs/03-organizer-clarifications.md)). A flood-proofed ground floor or a seismic retrofit does not move a shape out of a zone, so it changes neither count.
 - **Coastal flood ignores existing defences.** The toolkit's coastal flood (2.83 m: 1-in-1000-year storm tide 1.80 m plus 2100 sea level 1.03 m) does not include seawalls or levees.
 - **Heat is city-wide.** Hot days and cooling demand come in cells of about 28 km. They describe San Francisco's climate, not single streets. Today the city has 0 residents in the hot-days zone.
 - **Our boundary vs the toolkit's.** We built our city boundary from the US Census Bureau file (cb_2023_us_county_500k, GEOID 06075, land only, incl. Treasure Island and Yerba Buena Island; 121.4 km2). It matches 99.95 % of the boundary PangeAI returns for San Francisco. Where our own data and the toolkit differ, we show both and say why. Marsh solar and wind sites only use 100 m cells whose centre lies inside this boundary ([L135–144](data/call-log.csv?plain=1#L135-L144)).
