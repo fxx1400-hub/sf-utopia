@@ -32,12 +32,13 @@
   const DARK = !!window.TWIN_DARK;
   const C = {
     dBlock: DARK ? '#dfe4ea' : '#d4d8de', roofRim: '#d4a017', roofPanel: '#2f343b',
-    kept: DARK ? '#a9b4c2' : '#c4c9d1', keptCell: DARK ? '#8f99a6' : '#9aa3ae',
+    kept: DARK ? '#a9b4c2' : '#c4c9d1', keptCell: DARK ? '#8f99a6' : '#9aa3ae', keptBlock: DARK ? '#9aa6b4' : '#b9bfc8',
     solar: '#3d7bd9', wind: '#ffffff', dike: DARK ? '#cfd8dc' : '#90a4ae', harbour: '#00e676', substation: '#ffc400',
     transit: DARK ? '#e1f5fe' : '#0a84ff',
   };
   const NATURE = { 'Tidal marsh': '#1de9b6', 'Forest canopy': '#1b5e20', 'Fire-edge mosaic': '#9ccc65' };
   const META = window.PLAN_META || {};
+  const DISTC = ['match', ['get', 'project'], 'D', C.dBlock, C.keptBlock];
 
   // --- buildings: tag each with its plan role (pm), used to filter them in Plan view ---
   const H = window.PLAN_HIDE, n = buildings.features.length;
@@ -77,7 +78,7 @@
     const sw = (bg, extra = '') => `<span class="${legend.querySelector('.dot') ? 'dot' : 'sw'}" style="background:${bg};border:0;${extra}"></span>`;
     legend.insertAdjacentHTML('beforeend', [
       [sw(C.dBlock, `box-shadow:inset 0 0 0 2px ${C.roofRim}`), 'Plan: new district (D), solar roof (anthracite, gold rim); height = floors × 3.2 m'],
-      [sw(C.kept), 'Plan: kept district on safe ground (its buildings, cell outlined)'],
+      [sw(C.keptBlock), 'Plan: kept district on safe ground; height = floors × 3.2 m (blocks stand 8 m inside their cell)'],
       [sw(NATURE['Tidal marsh']), 'Plan: tidal marsh (A)'], [sw(NATURE['Forest canopy']), 'Plan: forest canopy (C)'],
       [sw(NATURE['Fire-edge mosaic']), 'Plan: fire-edge mosaic (B)'], [sw(C.solar), 'Plan: solar marsh'],
       [sw(C.wind, 'outline:1px solid #999'), 'Plan: Windmill Gate, 8 turbines, 120 m'],
@@ -163,13 +164,14 @@
       paint: { 'fill-color': ['match', ['get', 'name'], ...Object.entries(NATURE).flat(), '#2e7d32'], 'fill-opacity': 0.6 } }, below);
     add({ id: 'plan-transit', type: 'fill', source: 'transit', paint: { 'fill-color': C.transit, 'fill-opacity': DARK ? 0.12 : 0.07 } });
     add({ id: 'plan-transit-line', type: 'line', source: 'transit', paint: { 'line-color': C.transit, 'line-width': 1.4, 'line-opacity': 0.6, 'line-dasharray': [3, 2] } });
-    add({ id: 'plan-kept-cells', type: 'line', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'district'], ['!=', ['get', 'project'], 'D']],
-      paint: { 'line-color': C.keptCell, 'line-width': 0.6, 'line-opacity': 0.5 } });
+    // district cells (the saved shapes) as a light ground fill; the 3D blocks stand 8 m inside them
+    add({ id: 'plan-kept-cells', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
+      paint: { 'fill-color': C.keptCell, 'fill-opacity': 0.18 } });
     add({ id: 'plan-solar', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'],
       paint: { 'fill-extrusion-color': C.solar, 'fill-extrusion-base': 0.5, 'fill-extrusion-height': 2, 'fill-extrusion-opacity': 0.85 } });
-    add({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'district'], ['==', ['get', 'project'], 'D']],
-      paint: { 'fill-extrusion-color': C.dBlock, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': true } });
-    add({ id: 'plan-roof-rim', type: 'fill-extrusion', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'district'], ['==', ['get', 'project'], 'D']],
+    add({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'block'],
+      paint: { 'fill-extrusion-color': DISTC, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': true } });
+    add({ id: 'plan-roof-rim', type: 'fill-extrusion', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'block'], ['==', ['get', 'project'], 'D']],
       paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-opacity': 0.95 } });
     add({ id: 'plan-roof', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'roof'],
       paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.9], 'fill-extrusion-opacity': 0.95 } });
@@ -212,13 +214,19 @@
     wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)', footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²',
     radius_m: 'Radius (m)', residents_within_today: 'Residents within, today', residents_within_plan: 'Residents within, plan',
     call_id: 'Receipt (call_id)', source: 'Source / step' };
-  const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], roof: [], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
+  const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], roof: [], block: [], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
     solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
     substation: ['call_id'], dike: ['height_m', 'residents', 'source'], transit: ['radius_m', 'residents_within_today', 'residents_within_plan', 'source'] };
   const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
+  const inRing = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const inCell = (ll, g) => { const pt = [ll.lng !== undefined ? ll.lng : ll[0], ll.lat !== undefined ? ll.lat : ll[1]]; const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polys.some((p) => inRing(pt, p[0])); };
   function popup(f, lngLat) {
     let p = f.properties;
-    if (p.layer === 'roof') { const d = map.queryRenderedFeatures(map.project(lngLat), { layers: ['plan-districts'] })[0]; if (d) p = d.properties; else return; }
+    if (['roof', 'block'].includes(p.layer)) {
+      // blocks and roofs are drawing only: show the district cell (the saved shape) under the click
+      const d = window.PLAN.features.find((x) => x.properties.layer === 'district' && inCell(lngLat, x.geometry));
+      if (d) p = d.properties; else return;
+    }
     const keys = FIELDS[p.layer] || [];
     const rows = keys.filter((k) => p[k] !== undefined && p[k] !== null)
       .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td>${k === 'source' ? `<small>${esc(p[k])}</small>` : `<b>${fmtv(k, p[k])}</b>`}</td></tr>`).join('');
@@ -257,7 +265,7 @@
     const p = mode === 'plan';
     stays.style.display = box.style.display = p ? '' : 'none';
     layerVis();
-    const hidden = ['in', ['get', 'pm'], ['literal', [1, 2]]];
+    const hidden = ['in', ['get', 'pm'], ['literal', [1, 2, 3]]]; // cleared land, new and kept district cells: the plan draws these
     map.setFilter('bld-3d', p ? ['all', ['has', 'h'], ['!', hidden]] : ['has', 'h']);
     map.setFilter('bld-flat', p ? ['all', ['!', ['has', 'h']], ['!', hidden]] : ['!', ['has', 'h']]);
     const on = (k) => active.has(k) || (typeof animKey !== 'undefined' && animKey === k);
@@ -266,11 +274,12 @@
       vis('hzp-' + h.key, p && on(h.key));
       if (p) vis('hz-' + h.key, false);
     }
+    scenarioCards(p);
     if (!p) return;
     // kept districts: their buildings stand for the district; they take its colour (the district cell is the scored shape)
     const keys = [...active].filter((k) => 'lqwcr'.includes(k));
     const cellHit = keys.length ? ['any', ...keys.map((k) => ['in', k, ['get', 'zones']])] : false;
-    map.setPaintProperty('plan-districts', 'fill-extrusion-color', cellHit ? ['case', cellHit, RED, C.dBlock] : C.dBlock);
+    map.setPaintProperty('plan-districts', 'fill-extrusion-color', cellHit ? ['case', cellHit, RED, DISTC] : DISTC);
     for (const [l, prop] of [['bld-3d', 'fill-extrusion-color'], ['bld-flat', 'fill-color']]) {
       const cur = map.getPaintProperty(l, prop);
       map.setPaintProperty(l, prop, ['case', ['==', ['get', 'pm'], 3], C.kept, cur]);
@@ -286,6 +295,16 @@
     const housed = window.PLAN.features.reduce((s, f) => s + (typeof f.properties.residents === 'number' ? f.properties.residents : 0), 0);
     stays.classList.toggle('bad', housed !== TOTAL_RESIDENTS);
     stays.textContent = `Everyone stays: ${fmt(housed)} of ${fmt(TOTAL_RESIDENTS)}`;
+  }
+  // live.html: the scenario cards show the plan's numbers in Plan view (data/plan_balance.json via PLAN_BALANCE)
+  function scenarioCards(p) {
+    for (const el of document.querySelectorAll('.scn[id^="scn-"] small')) {
+      const k = el.closest('.scn').id.slice(4), b = B[k];
+      if (!b) continue;
+      if (el.dataset.today === undefined) el.dataset.today = el.innerHTML;
+      el.innerHTML = p ? `${fmt(b.residents)} people · ${fmt(b.built_m2)} m² in zone (plan)<br><span style="opacity:.65">today: ${fmt(b.today_residents)} people · ${fmt(b.today_built_m2)} m²</span>`
+                       : el.dataset.today;
+    }
   }
   window.planRefresh = refresh;
   window.markCleared = () => {}; // live.js calls this after a scenario; buildings are filtered by their plan role instead
