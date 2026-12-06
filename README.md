@@ -129,6 +129,12 @@ In our planned shapes (`save_shapes`), `built_m2` is the **building footprint**,
 
 All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run on the PangeAI exports (`python -I tools/konzept_zahlen.py data/exports data/konzept_zahlen.json data/sf-boundary.geojson`). Results are in [`data/konzept_zahlen.json`](data/konzept_zahlen.json). The plan shapes for `save_shapes` and the twin are in [`data/konzept_zahlen_plan.geojson`](data/konzept_zahlen_plan.geojson). Each number links to its rows in the call log (call_ids, step, assumption keys). **assumption** marks a number that depends on a value we chose or took from an outside source. These values are listed under `annahmen` in `konzept_zahlen.json`, and with their source in the log.
 
+### Where the ground holds
+
+![Where the ground holds: safe ground vs the scored hazard zones](docs/img/sf-safe-ground.png)
+
+Safe ground (no share in any scored zone) is 39.0 km², where 371,784 residents live today ([L25](data/call-log.csv?plain=1#L25)); the plan houses all 831,816 there. How the zones take the city apart step by step: [`docs/04-safe-ground.md`](docs/04-safe-ground.md) ([L286](data/call-log.csv?plain=1#L286)).
+
 ### At a glance
 
 | Topic | Today | Plan | Log |

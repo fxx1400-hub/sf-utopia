@@ -15,6 +15,22 @@ Safe ground = no share in **any** scored zone (landslide, liquefaction - which a
 | Residents on safe ground today | 371,784 |
 | Safe built-up land (ESA WorldCover built-up share) | 34.4 km2 |
 
+### Step by step: what each hazard takes away
+
+The zones taken out one after another, cumulative ([L286](../data/call-log.csv?plain=1#L286); flood residents [L287](../data/call-log.csv?plain=1#L287)):
+
+| Step | Remaining safe ground |
+|---|---:|
+| 1. Coastal and river flood (2,074 residents in the zone today) | 111.1 km2 |
+| 2. + Landslide | 59.0 km2 |
+| 3. + Wildfire | 48.9 km2 |
+| 4. + Liquefaction (also carries earthquake) | 39.0 km2 |
+
+![1 of 4: after coastal and river flood](img/sf-hazards-1-of-4.png)
+![2 of 4: after landslide](img/sf-hazards-2-of-4.png)
+![3 of 4: after wildfire](img/sf-hazards-3-of-4.png)
+![4 of 4: after liquefaction](img/sf-hazards-4-of-4.png)
+
 ## Does everyone fit?
 
 If all 831,816 residents lived on the 34.4 km2 of safe built-up land, that is **242 persons per hectare**.
