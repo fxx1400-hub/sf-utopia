@@ -1,0 +1,171 @@
+{
+  "train_cells": 150000,
+  "test_cells": 72901,
+  "label_counts_all": {
+    "built-up": 268299,
+    "green / park": 80595,
+    "bare (sand / building site)": 6649,
+    "water": 8203
+  },
+  "test_report": {
+    "built-up": {
+      "precision": 0.9615091530950398,
+      "recall": 0.965495764823119,
+      "f1-score": 0.9634983351831299,
+      "support": 56196.0
+    },
+    "green / park": {
+      "precision": 0.8638250214111601,
+      "recall": 0.8945896158831957,
+      "f1-score": 0.8789381954685614,
+      "support": 14657.0
+    },
+    "bare (sand / building site)": {
+      "precision": 0.6616465863453815,
+      "recall": 0.4355584930601454,
+      "f1-score": 0.5253088880031885,
+      "support": 1513.0
+    },
+    "water": {
+      "precision": 0.8484848484848485,
+      "recall": 0.47102803738317756,
+      "f1-score": 0.6057692307692307,
+      "support": 535.0
+    },
+    "accuracy": 0.9366126664929151,
+    "macro avg": {
+      "precision": 0.8338664023341076,
+      "recall": 0.6916679777874094,
+      "f1-score": 0.7433786623560277,
+      "support": 72901.0
+    },
+    "weighted avg": {
+      "precision": 0.9348165647279487,
+      "recall": 0.9366126664929151,
+      "f1-score": 0.9347776911283004,
+      "support": 72901.0
+    }
+  },
+  "confusion_matrix_rows_true_cols_pred": [
+    [
+      54257,
+      1702,
+      221,
+      16
+    ],
+    [
+      1405,
+      13112,
+      113,
+      27
+    ],
+    [
+      702,
+      150,
+      659,
+      2
+    ],
+    [
+      65,
+      215,
+      3,
+      252
+    ]
+  ],
+  "classes": [
+    "built-up",
+    "green / park",
+    "bare (sand / building site)",
+    "water"
+  ],
+  "top_features": [
+    [
+      "grad_mean11",
+      0.0581
+    ],
+    [
+      "b_mean2",
+      0.0534
+    ],
+    [
+      "b_mean5",
+      0.0501
+    ],
+    [
+      "b_r_mean11",
+      0.0499
+    ],
+    [
+      "b_r_mean5",
+      0.0492
+    ],
+    [
+      "grad_mean5",
+      0.0462
+    ],
+    [
+      "r_mean2",
+      0.045
+    ],
+    [
+      "bright_std2",
+      0.039
+    ],
+    [
+      "r_mean5",
+      0.0363
+    ],
+    [
+      "grad_mean2",
+      0.0358
+    ]
+  ],
+  "hazard_stats": {
+    "flood_coast": {
+      "zone_cells": 22188,
+      "zone_km2": 8.875,
+      "built-up_km2": 2.972,
+      "green / park_km2": 1.52,
+      "bare (sand / building site)_km2": 1.45,
+      "water_km2": 2.934
+    },
+    "wildfire": {
+      "zone_cells": 60472,
+      "zone_km2": 24.189,
+      "built-up_km2": 10.418,
+      "green / park_km2": 13.708,
+      "bare (sand / building site)_km2": 0.048,
+      "water_km2": 0.014
+    },
+    "liquefaction": {
+      "zone_cells": 61697,
+      "zone_km2": 24.679,
+      "built-up_km2": 16.665,
+      "green / park_km2": 6.704,
+      "bare (sand / building site)_km2": 0.749,
+      "water_km2": 0.562
+    },
+    "landslide": {
+      "zone_cells": 161546,
+      "zone_km2": 64.618,
+      "built-up_km2": 43.881,
+      "green / park_km2": 19.362,
+      "bare (sand / building site)_km2": 0.508,
+      "water_km2": 0.868
+    }
+  },
+  "n_finds": 4589,
+  "finds_by_hazard_class": {
+    "wildfire / green / park": 508,
+    "landslide / green / park": 858,
+    "landslide / built-up": 1554,
+    "liquefaction / built-up": 590,
+    "wildfire / built-up": 381,
+    "liquefaction / green / park": 313,
+    "liquefaction / bare (sand / building site)": 34,
+    "flood_coast / green / park": 83,
+    "flood_coast / bare (sand / building site)": 72,
+    "flood_coast / built-up": 175,
+    "landslide / bare (sand / building site)": 21
+  }
+}

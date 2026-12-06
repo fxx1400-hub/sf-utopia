@@ -15,9 +15,16 @@ We take San Francisco, keep its icons, and move people out of harm's way: every 
 | Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | started |
 | Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
 | Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | ongoing |
-| Digital twin | [`twin/`](twin/) | coming |
+| Digital twin | [`twin/`](twin/) | snapshot |
+| Bonus model | [`bonus/`](bonus/) | snapshot |
 | Film (1 min) | [`film/`](film/) | coming |
 | Sources and expert input | [`docs/`](docs/) | started |
+
+## Digital twin and bonus model (snapshot)
+
+- [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button.
+- [`twin/live.html`](twin/live.html) is the live twin: it plays the three biggest worst cases (earthquake + liquefaction, landslide, wildfire) with a live feed and a simulated drone view, clearly marked as scenario playback.
+- [`bonus/README.md`](bonus/README.md) describes our bonus model: a random-forest classifier on one Sentinel-2 image that finds what already stands in San Francisco's hazard zones.
 
 ## How to check our numbers
 

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SF Utopia – Live Twin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<div id="map"></div>
+<div id="hud"></div>
+<div id="topbar">
+  <span>San Francisco · 37.77°N 122.44°W</span>
+  <span>PangeAI data 2026-12-02b</span>
+  <span class="live" id="status">SYSTEM NOMINAL</span>
+</div>
+<div id="breaking"><span class="b1">BREAKING</span><span class="b2">SCENARIO PLAYBACK</span><b id="breaking-text"></b></div>
+<div id="loading">Loading 162,801 buildings</div>
+<div id="panel">
+  <h1>SF Utopia <span class="tag">LIVE TWIN</span></h1>
+  <div class="sub">San Francisco vs the Earth · buildings in 3D (Overture) · hazards from PangeAI</div>
+
+  <div class="seg">
+    <button id="m-today" class="on">Today</button>
+    <button id="m-plan" disabled title="No plan loaded yet">Plan</button>
+  </div>
+  <div class="hint" id="mode-hint">Today's city. The plan layer is not loaded yet.</div>
+
+  <h2>Live scenarios</h2>
+  <div id="scenarios"></div>
+
+  <button id="worst">Trigger the worst case</button>
+  <div class="hint center">Plays the three scenarios, then switches every hazard on.</div>
+
+  <h2>Every hazard at its worst</h2>
+  <div id="toggles"></div>
+  <button id="reset">All hazards off</button>
+
+  <div id="stats"></div>
+
+  <div id="projects-box" style="display:none">
+    <h2>Projects</h2>
+    <div id="projects"></div>
+  </div>
+
+  <h2>Legend</h2>
+  <div class="legend">
+    <div><span class="dot" style="background:#ff375f"></span> Building in a hazard zone that is switched on</div>
+    <div><span class="dot" style="background:#ffcc00"></span> Building being hit right now (scenario playback)</div>
+    <div><span class="dot" style="background:#e3e5ea;outline:1px solid #c5c9d1"></span> Building (height from Overture)</div>
+    <div><span class="dot" style="background:#d5d8de;outline:1px dashed #9aa0ab"></span> Building without height data (shown flat)</div>
+    <div><span class="dot" style="background:#34c759"></span> Plan: new or kept district</div>
+    <div><span class="dot" style="background:#34c759;opacity:.55"></span> Plan: cleared land returned to nature</div>
+  </div>
+  <div class="note">
+    People and built footprint in each zone are PangeAI <code>check_city</code> numbers (call_id 61215bd196d80e46).
+    The red building count is our own count: a building is red when a point inside it lies in a grid cell that is partly in the zone.
+    Sources and call_ids: README.md.
+  </div>
+</div>
+
+<!-- Live feed (opens while a scenario plays) -->
+<aside id="feed" aria-live="polite">
+  <div class="card feed-head">
+    <div class="feed-title"><span class="rec"></span><span id="f-title">Scenario</span></div>
+    <div class="feed-meta"><span id="f-clock">T+00:00.0</span><button id="f-skip" title="Jump to the end">Skip ›</button><button id="f-close" title="Close">✕</button></div>
+    <div class="progress"><i id="f-bar"></i></div>
+  </div>
+  <div class="card cam">
+    <div id="drone"></div>
+    <canvas id="drone-fx"></canvas>
+    <div class="cam-ui">
+      <div class="cam-tl"><span class="rec"></span>DRONE-01 · 3D model view</div>
+      <div class="cam-tr" id="cam-clock">T+00:00</div>
+      <div class="cam-bl" id="cam-pos">—</div>
+      <div class="cam-br">simulated camera, not real footage</div>
+      <div class="news"><span class="nb">BREAKING · SCENARIO</span><div class="tick"><span id="tick-text">Waiting for a scenario</span></div></div>
+      <svg class="cross" viewBox="0 0 100 100"><circle cx="50" cy="50" r="13"/><path d="M50 26v12M50 62v12M26 50h12M62 50h12"/></svg>
+    </div>
+  </div>
+  <div class="card kpis">
+    <div class="kpi"><label>Buildings hit</label><b id="k-bld">0</b><small id="k-bld-of">of —</small></div>
+    <div class="kpi"><label>People in zone</label><b id="k-res">—</b><small>check_city</small></div>
+    <div class="kpi"><label>Footprint m²</label><b id="k-m2">—</b><small>check_city</small></div>
+  </div>
+  <div class="card spark"><label>Buildings hit over playback</label><canvas id="f-spark" width="640" height="110"></canvas></div>
+  <div class="card log"><label>Event log</label><ol id="f-log"></ol></div>
+  <div class="feed-foot">Scenario playback of PangeAI zones. Order and timing are illustrative;
+    zones, building counts and totals are data (call_ids in README.md).</div>
+</aside>
+
+<script src="data/hazards.js"></script>
+<script src="data/boundary.js"></script>
+<script src="data/buildings.js"></script>
+<script>
+// ---------------------------------------------------------------------------
+// Hazards, in the order of the organisers' slide "Every hazard at its worst".
+// Numbers: check_city, call_id 61215bd196d80e46 (residents and built footprint m2 in zone).
+// Heat values: read_sites, call_id 6c4e93c33164c8b9. No numbers are estimated here.
+// ---------------------------------------------------------------------------
+const CC = '61215bd196d80e46';
+const HZ = [
+  { key: 'r', label: 'River flood', detail: '1-in-500-year flood', raster: 'r', residents: 40, built: 30746, color: '#00e5ff' },
+  { key: 'c', label: 'Storm tide + sea level 2100', detail: '1-in-1000-year tide 1.80 m + sea level 1.03 m = 2.83 m', raster: 'c', residents: 2034, built: 732337, color: '#2962ff' },
+  { key: 'heat', label: 'Heat 2041–2060', detail: 'High emissions. City-wide (~28 km cells): 0.1–0.5 days a year above 35 °C, 0 residents in the zone', tint: 'rgba(255,214,0,0.10)', residents: 0, built: 0, color: '#ffd600', src: '6c4e93c33164c8b9' },
+  { key: 'q', label: 'Earthquake + liquefaction', detail: 'Shaking ≥ 0.1 g covers the whole city; scored through liquefaction (class 4–5)', raster: 'q', tint: 'rgba(213,0,249,0.09)', residents: 92572, built: 4792112, color: '#d500f9' },
+  { key: 'l', label: 'Landslide', detail: 'Landslide map (1 km classes)', raster: 'l', residents: 318356, built: 13366160, color: '#c6ff00' },
+  { key: 'w', label: 'Wildfire', detail: 'Where homes meet wildland (2020) + burns 2017–2024', raster: 'w', residents: 86057, built: 3152002, color: '#ff6d00' },
+];
+const TOTAL_RESIDENTS = 831816; // check_city, call_id 61215bd196d80e46
+const RED = '#ff375f', GREY = '#e3e5ea', FLAT = '#d5d8de', CLEARED = '#34c759', FLASH = '#ffcc00';
+let animKey = null; // hazard whose scenario is playing (live.js)
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// --- unpack buildings from the compact format ---
+function unpack(P) {
+  const [bx, by] = P.base, keys = P.keys, feats = [];
+  const ring = (a) => {
+    const out = []; let x = 0, y = 0;
+    for (let i = 0; i < a.length; i += 2) {
+      if (i === 0) { x = a[0]; y = a[1]; } else { x += a[i]; y += a[i + 1]; }
+      out.push([bx + x / 1e6, by + y / 1e6]);
+    }
+    out.push(out[0]);
+    return out;
+  };
+  for (const [id, h, flags, polys] of P.records) {
+    const props = { id };
+    if (h !== null) props.h = h;
+    keys.forEach((k, bit) => { if (flags & (1 << bit)) props[k] = 1; });
+    const coords = polys.map((p) => p.map(ring));
+    feats.push({ type: 'Feature', properties: props,
+      geometry: coords.length === 1 ? { type: 'Polygon', coordinates: coords[0] }
+                                    : { type: 'MultiPolygon', coordinates: coords } });
+  }
+  return { type: 'FeatureCollection', features: feats };
+}
+const buildings = unpack(window.BUILDINGS_PACKED);
+const S = window.BUILDING_STATS;
+const flagsList = window.BUILDINGS_PACKED.records.map((r) => r[2]);
+const bitOf = Object.fromEntries(window.BUILDINGS_PACKED.keys.map((k, i) => [k, 1 << i]));
+const rasterOf = Object.fromEntries(window.HAZARDS.map((h) => [h.key, h]));
+
+// --- state ---
+const active = new Set();
+let mode = 'today';
+let plan = null;            // GeoJSON FeatureCollection of the plan
+let cleared = new Uint8Array(buildings.features.length); // 1 = building stands on cleared land in the plan
+
+// --- hazard switches ---
+const toggles = document.getElementById('toggles');
+for (const hz of HZ) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.id = 'row-' + hz.key;
+  row.style.setProperty('--c', hz.color);
+  const n = S[hz.key] !== undefined ? ` · ${fmt(S[hz.key])} buildings red` : '';
+  row.innerHTML = `<input type="checkbox" id="t-${hz.key}">
+    <span class="sw" style="background:${hz.color}"></span>
+    <label for="t-${hz.key}">${hz.label}<small>${hz.detail}${n}</small></label>`;
+  toggles.appendChild(row);
+  row.querySelector('input').addEventListener('change', (e) => {
+    e.target.checked ? active.add(hz.key) : active.delete(hz.key);
+    update();
+  });
+}
+
+// --- map ---
+const map = new maplibregl.Map({
+  container: 'map',
+  style: 'https://tiles.openfreemap.org/styles/positron',
+  center: [-122.435, 37.765], zoom: 12.6, pitch: 55, bearing: -20, antialias: true,
+});
+// Light base map in the spirit of Apple Maps: recolour the OpenFreeMap "positron" layers.
+function appleLook(m) {
+  const set = (id, prop, v) => { if (m.getLayer(id)) m.setPaintProperty(id, prop, v); };
+  for (const l of m.getStyle().layers) {
+    const id = l.id;
+    if (l.type === 'background') set(id, 'background-color', '#f4f2ee');
+    else if (id === 'water') { set(id, 'fill-color', '#a3d1f5'); }
+    else if (id === 'waterway') set(id, 'line-color', '#a3d1f5');
+    else if (id === 'park') { set(id, 'fill-color', '#cfe8bf'); set(id, 'fill-opacity', 1); }
+    else if (id === 'landcover_wood') { set(id, 'fill-color', '#c3e1b0'); set(id, 'fill-opacity', 0.9); }
+    else if (id === 'landuse_residential') set(id, 'fill-color', '#eeebe5');
+    else if (id === 'building') m.setLayoutProperty(id, 'visibility', 'none');
+    else if (id.startsWith('aeroway')) set(id, l.type === 'fill' ? 'fill-color' : 'line-color', '#e4e1da');
+    else if (l.type === 'line' && id.includes('motorway')) set(id, 'line-color', id.includes('casing') ? '#e6a94e' : '#ffd27a');
+    else if (l.type === 'line' && id.includes('casing')) set(id, 'line-color', '#dcd7cc');
+    else if (l.type === 'line' && (id.startsWith('highway') || id.startsWith('road'))) set(id, 'line-color', '#ffffff');
+    else if (l.type === 'line' && id.startsWith('railway')) set(id, 'line-color', '#c8c3ba');
+    else if (l.type === 'symbol') {
+      set(id, 'text-color', id.startsWith('water') ? '#3d7fc4' : '#4b4e57');
+      set(id, 'text-halo-color', 'rgba(255,255,255,0.9)');
+    }
+  }
+  m.setSky({ 'sky-color': '#bcdcff', 'horizon-color': '#eef5ff', 'fog-color': '#f1f3f6',
+    'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0 });
+  m.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.45, position: [1.3, 210, 35] });
+}
+map.on('style.load', () => appleLook(map));
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+map.addControl(new maplibregl.ScaleControl(), 'bottom-right');
+
+map.on('load', () => {
+  // city-wide tints (earthquake shaking, heat)
+  map.addSource('boundary', { type: 'geojson', data: window.BOUNDARY });
+  for (const hz of HZ.filter((h) => h.tint)) {
+    map.addLayer({ id: 'tint-' + hz.key, type: 'fill', source: 'boundary', layout: { visibility: 'none' },
+      paint: { 'fill-color': hz.tint } });
+  }
+  map.addLayer({ id: 'boundary-glow', type: 'line', source: 'boundary',
+    paint: { 'line-color': '#0a84ff', 'line-width': 8, 'line-blur': 6, 'line-opacity': 0.18 } });
+  map.addLayer({ id: 'boundary-line', type: 'line', source: 'boundary',
+    paint: { 'line-color': '#0a84ff', 'line-width': 1.4, 'line-opacity': 0.8 } });
+
+  // hazard zones (grid exports)
+  for (const hz of HZ.filter((h) => h.raster)) {
+    const R = rasterOf[hz.raster];
+    map.addSource('hz-' + hz.key, { type: 'image', url: R.image, coordinates: R.coordinates });
+    map.addLayer({ id: 'hz-' + hz.key, type: 'raster', source: 'hz-' + hz.key, layout: { visibility: 'none' },
+      paint: { 'raster-opacity': 0.38, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } });
+  }
+
+  // plan: cleared land (flat) under the buildings
+  map.addSource('plan', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'plan-cleared', type: 'fill', source: 'plan', filter: ['==', ['get', 'kind'], 'cleared'],
+    layout: { visibility: 'none' }, paint: { 'fill-color': CLEARED, 'fill-opacity': 0.75 } });
+
+  // buildings today
+  map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id' });
+  map.addLayer({ id: 'bld-flat', type: 'fill', source: 'buildings', filter: ['!', ['has', 'h']],
+    paint: { 'fill-color': FLAT, 'fill-outline-color': '#b9bdc6' } });
+  map.addLayer({ id: 'bld-3d', type: 'fill-extrusion', source: 'buildings', filter: ['has', 'h'],
+    paint: { 'fill-extrusion-color': GREY, 'fill-extrusion-height': ['get', 'h'],
+             'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } });
+
+  // plan: districts (3D) and point projects (shelters, solar, wind, sensors …)
+  map.addLayer({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan',
+    filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'kind'], 'cleared']],
+    layout: { visibility: 'none' },
+    paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], '#34c759'], 'fill-extrusion-opacity': 0.85,
+             'fill-extrusion-height': ['coalesce', ['get', 'height_m'], 0] } });
+  map.addLayer({ id: 'plan-points', type: 'circle', source: 'plan', filter: ['==', ['geometry-type'], 'Point'],
+    layout: { visibility: 'none' },
+    paint: { 'circle-radius': 7, 'circle-color': ['coalesce', ['get', 'color'], '#34c759'],
+             'circle-stroke-color': '#05070d', 'circle-stroke-width': 2, 'circle-blur': 0.15 } });
+
+  for (const l of ['bld-3d', 'bld-flat']) map.on('click', l, buildingPopup);
+  for (const l of ['plan-districts', 'plan-points', 'plan-cleared']) map.on('click', l, (e) => projectPopup(e.features[0], e.lngLat));
+  for (const l of ['bld-3d', 'bld-flat', 'plan-districts', 'plan-points', 'plan-cleared']) {
+    map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', l, () => map.getCanvas().style.cursor = '');
+  }
+  update();
+  document.getElementById('loading').remove();
+  loadPlanFile();
+});
+
+// --- popups ---
+function buildingPopup(e) {
+  if (mode === 'plan' && map.queryRenderedFeatures(e.point, { layers: ['plan-districts', 'plan-points'] }).length) return;
+  const p = e.features[0].properties;
+  const zones = HZ.filter((h) => p[h.key] === 1).map((h) => h.label);
+  new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
+    `<b>Building</b><br><small>${esc(p.id)}</small><br>Height: ${p.h !== undefined ? p.h + ' m' : 'no data'}<br>` +
+    `Hazard zones: ${zones.length ? zones.join(', ') : 'none'}`).addTo(map);
+}
+
+// Every project shows the numbers it carries. Nothing is added here that is not in the plan file.
+const LABELS = { project: 'Project', kind: 'Type', residents: 'Residents', built_m2: 'Built footprint (m²)',
+  floors: 'Floors', floor_area_m2: 'Floor area (m²)', height_m: 'Height shown (m)', call_id: 'Receipt (call_id)', source: 'Source / step' };
+function projectPopup(f, lngLat) {
+  const p = f.properties;
+  const rows = Object.keys(p).filter((k) => !['name', 'color', 'note'].includes(k))
+    .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td><b>${typeof p[k] === 'number' ? fmt(p[k]) : esc(p[k])}</b></td></tr>`).join('');
+  new maplibregl.Popup().setLngLat(lngLat).setHTML(
+    `<b>${esc(p.name || 'Project')}</b>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}<table>${rows}</table>`).addTo(map);
+}
+
+// --- plan ---
+// Plan file format (data/plan.js):  window.PLAN = GeoJSON FeatureCollection; optional window.PLAN_BALANCE.
+//   kind: "district" (people live here; carries residents, built_m2, floors, height_m, call_id)
+//         "cleared"  (land returned to nature; buildings on it are hidden in Plan view)
+//         "project"  (anything else: shelters, solar, wind, sensors … as points or polygons)
+//   name, project ("A".."D", "Smart: power" …), note, color: optional.
+// PLAN_BALANCE (optional): { l: { residents, built_m2, call_id }, q: …, w: …, c: …, r: … } = plan numbers per hazard from read_sites.
+function inside(pt, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+function inPolygon(pt, poly) { return inside(pt, poly[0]) && !poly.slice(1).some((h) => inside(pt, h)); }
+function bbox(coords) {
+  let a = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const poly of coords) for (const [x, y] of poly[0]) { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }
+  return a;
+}
+function markCleared() {
+  cleared = new Uint8Array(buildings.features.length);
+  const areas = (plan.features || []).filter((f) => f.properties && f.properties.kind === 'cleared' && f.geometry)
+    .map((f) => { const c = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates; return { c, b: bbox(c) }; });
+  buildings.features.forEach((b, i) => {
+    const g = b.geometry, ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0];
+    let x = 0, y = 0; for (const [px, py] of ring) { x += px; y += py; }
+    const pt = [x / ring.length, y / ring.length];
+    for (const a of areas) {
+      if (pt[0] < a.b[0] || pt[0] > a.b[2] || pt[1] < a.b[1] || pt[1] > a.b[3]) continue;
+      if (a.c.some((poly) => inPolygon(pt, poly))) { cleared[i] = 1; break; }
+    }
+    map.setFeatureState({ source: 'buildings', id: b.properties.id }, { cleared: !!cleared[i] });
+  });
+}
+window.setPlan = (geojson) => {
+  plan = geojson;
+  map.getSource('plan').setData(geojson);
+  markCleared();
+  const btn = document.getElementById('m-plan');
+  btn.disabled = false; btn.title = '';
+  const list = document.getElementById('projects');
+  list.innerHTML = '';
+  for (const f of geojson.features.filter((x) => x.properties && x.properties.name)) {
+    const d = document.createElement('div');
+    d.textContent = (f.properties.project ? f.properties.project + ' · ' : '') + f.properties.name;
+    d.onclick = () => {
+      setMode('plan');
+      const c = f.geometry.type === 'Point' ? f.geometry.coordinates : (() => { const b = bbox(f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; })();
+      map.flyTo({ center: c, zoom: 15, pitch: 60, duration: 1500 });
+      map.once('moveend', () => projectPopup(f, c));
+    };
+    list.appendChild(d);
+  }
+  document.getElementById('projects-box').style.display = '';
+  setMode('plan');
+};
+function loadPlanFile() {
+  const s = document.createElement('script');
+  s.src = 'data/plan.js';
+  s.onload = () => { if (window.PLAN) window.setPlan(window.PLAN); };
+  s.onerror = () => {}; // no plan yet
+  document.body.appendChild(s);
+}
+
+// --- mode: Today / Plan ---
+function setMode(m) {
+  mode = m;
+  document.getElementById('m-today').classList.toggle('on', m === 'today');
+  document.getElementById('m-plan').classList.toggle('on', m === 'plan');
+  document.getElementById('mode-hint').textContent = m === 'today'
+    ? "Today's city. Switch on the hazards to see who is in harm's way."
+    : 'Our plan. Switch on the hazards: show us what still stands.';
+  for (const l of ['plan-cleared', 'plan-districts', 'plan-points']) map.setLayoutProperty(l, 'visibility', m === 'plan' ? 'visible' : 'none');
+  update();
+}
+document.getElementById('m-today').onclick = () => setMode('today');
+document.getElementById('m-plan').onclick = () => { if (plan) setMode('plan'); };
+
+// --- redraw ---
+function update() {
+  for (const hz of HZ) {
+    const on = active.has(hz.key);
+    document.getElementById('t-' + hz.key).checked = on;
+    document.getElementById('row-' + hz.key).classList.toggle('on', on);
+    if (map.getLayer('hz-' + hz.key)) map.setLayoutProperty('hz-' + hz.key, 'visibility', on || animKey === hz.key ? 'visible' : 'none');
+    if (map.getLayer('tint-' + hz.key)) map.setLayoutProperty('tint-' + hz.key, 'visibility', on || animKey === hz.key ? 'visible' : 'none');
+  }
+  const keys = [...active].filter((k) => bitOf[k] !== undefined);
+  const inZone = keys.length ? ['any', ...keys.map((k) => ['==', ['get', k], 1])] : false;
+  const isCleared = ['boolean', ['feature-state', 'cleared'], false];
+  if (map.getLayer('bld-3d')) {
+    let col = inZone ? ['case', inZone, RED, GREY] : GREY;
+    let flat = inZone ? ['case', inZone, RED, FLAT] : FLAT;
+    let h = ['get', 'h'];
+    // scenario playback: feature-state "flash" (hit right now) and "hit" (already hit)
+    const fl = ['boolean', ['feature-state', 'flash'], false], hit = ['boolean', ['feature-state', 'hit'], false];
+    col = ['case', fl, FLASH, hit, RED, col];
+    flat = ['case', fl, FLASH, hit, RED, flat];
+    if (mode === 'plan' && plan) {
+      col = ['case', isCleared, CLEARED, col];
+      flat = ['case', isCleared, CLEARED, flat];
+      h = ['case', isCleared, 0, h];
+    }
+    map.setPaintProperty('bld-3d', 'fill-extrusion-color', col);
+    map.setPaintProperty('bld-3d', 'fill-extrusion-height', h);
+    map.setPaintProperty('bld-flat', 'fill-color', flat);
+  }
+
+  // red building count (own count), without buildings on cleared land in Plan view
+  let mask = 0; for (const k of keys) mask |= bitOf[k];
+  let n = 0;
+  if (mask) flagsList.forEach((f, i) => { if ((f & mask) && !(mode === 'plan' && plan && cleared[i])) n++; });
+
+  const all = HZ.every((h) => active.has(h.key));
+  document.body.classList.toggle('alert', all);
+  document.getElementById('status').textContent = all ? 'WORST CASE ACTIVE' : active.size ? `${active.size} HAZARD${active.size > 1 ? 'S' : ''} ACTIVE` : 'SYSTEM NOMINAL';
+  let html = `<div class="big"><b>${fmt(n)}</b><span>of ${fmt(S.total)} buildings<br>in switched-on zones</span></div>`;
+  const on = HZ.filter((h) => active.has(h.key));
+  if (on.length) {
+    const B = window.PLAN_BALANCE || {};
+    const showPlan = mode === 'plan' && plan;
+    html += `<table style="margin-top:6px"><tr><th>Hazard</th><th>People today</th><th>Footprint today (m²)</th>${showPlan ? '<th>People plan</th>' : ''}</tr>` +
+      on.map((h) => `<tr><td>${h.label}</td><td>${fmt(h.residents)}</td><td>${fmt(h.built)}</td>` +
+        (showPlan ? `<td>${B[h.key] ? fmt(B[h.key].residents) : '–'}</td>` : '') + '</tr>').join('') + '</table>';
+    html += `<div class="note">Today: check_city, call_id ${CC}. Heat: read_sites, call_id 6c4e93c33164c8b9.` +
+      (showPlan ? ' Plan: read_sites on our saved districts (– = not checked yet).' : '') + '</div>';
+  }
+  if (mode === 'plan' && plan) {
+    const housed = plan.features.reduce((s, f) => s + (f.properties && typeof f.properties.residents === 'number' ? f.properties.residents : 0), 0);
+    const ok = housed === TOTAL_RESIDENTS;
+    html += `<div style="margin-top:8px"><b style="color:${ok ? '#2e7d32' : '#c00'}">Everyone stays: ${fmt(housed)} of ${fmt(TOTAL_RESIDENTS)}</b> residents housed in the plan</div>`;
+  }
+  document.getElementById('stats').innerHTML = html;
+}
+
+document.getElementById('worst').addEventListener('click', () => {
+  if (window.playSequence) return window.playSequence();
+  HZ.forEach((h) => active.add(h.key));
+  update();
+  map.easeTo({ pitch: 60, zoom: 12.8, center: [-122.435, 37.765], duration: 1500 });
+});
+document.getElementById('reset').addEventListener('click', () => { active.clear(); update(); });
+</script>
+<script src="live.js"></script>
+</body>
+</html>

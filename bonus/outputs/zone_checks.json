@@ -1,0 +1,1521 @@
+{
+"352": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"392": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"523": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"591": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"872": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"938": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"1229": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"1266": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"1354": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "e06f6661328d2443"
+},
+"1758": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"1824": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"1891": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2464": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2536": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2597": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2772": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2786": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"2891": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"3231": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"3247": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"3311": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a484caa6a92031f6"
+},
+"3315": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "a484caa6a92031f6"
+},
+"3512": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"3538": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"3539": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"3658": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"3674": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"3741": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"225": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"1588": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"1644": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"1936": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "ac38d1b29379a028"
+},
+"2171": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"2242": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "ac38d1b29379a028"
+},
+"2446": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "ac38d1b29379a028"
+},
+"2562": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"2867": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"2873": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "783b4440f634881b"
+},
+"2932": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3080": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3118": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3165": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3246": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3294": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3394": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3396": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3412": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3578": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "783b4440f634881b"
+},
+"3659": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "c393c8f96959ef83"
+},
+"3878": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c393c8f96959ef83"
+},
+"4108": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"4115": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"4383": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"283": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"285": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"473": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"17": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "c393c8f96959ef83"
+},
+"20": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"48": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c393c8f96959ef83"
+},
+"91": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c393c8f96959ef83"
+},
+"136": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c393c8f96959ef83"
+},
+"139": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"170": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"171": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"172": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"192": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"211": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"282": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"328": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"380": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"389": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"390": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"395": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "a14977be8bad75e1"
+},
+"408": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "a14977be8bad75e1"
+},
+"455": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"518": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"550": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"592": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"601": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"646": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"674": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"726": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"830": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"837": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"1": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"2": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "be189693993f4d7c"
+},
+"5": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "be189693993f4d7c"
+},
+"12": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"13": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"14": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"16": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"32": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"46": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"65": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"78": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"81": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"100": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"102": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"117": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"122": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "5ec10a7d99a3d5cf"
+},
+"130": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "8a94e6b818b1ca3e"
+},
+"132": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"143": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "8a94e6b818b1ca3e"
+},
+"164": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "8a94e6b818b1ca3e"
+},
+"213": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"214": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"215": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "8a94e6b818b1ca3e"
+},
+"249": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "8a94e6b818b1ca3e"
+},
+"286": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"15": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"23": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"28": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"30": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "8a94e6b818b1ca3e"
+},
+"34": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"43": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"49": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"68": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"72": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"82": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"124": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"125": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"145": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "de408466ca76a35a"
+},
+"147": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "de408466ca76a35a"
+},
+"155": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "de408466ca76a35a"
+},
+"158": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"165": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "de408466ca76a35a"
+},
+"168": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "7edb76c9608493e6"
+},
+"175": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "7edb76c9608493e6"
+},
+"198": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "7edb76c9608493e6"
+},
+"209": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"210": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"216": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"237": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"251": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "7edb76c9608493e6"
+},
+"277": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"279": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"280": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"37": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": false,
+"call_id": "7edb76c9608493e6"
+},
+"67": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "7edb76c9608493e6"
+},
+"118": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"201": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"202": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "9dac155e13d4a9f8"
+},
+"341": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "9dac155e13d4a9f8"
+},
+"387": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"463": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"688": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"718": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "9dac155e13d4a9f8"
+},
+"721": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "9dac155e13d4a9f8"
+},
+"1108": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"1325": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "9dac155e13d4a9f8"
+},
+"1398": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"1519": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "9dac155e13d4a9f8"
+},
+"1608": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"1692": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"1762": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"1815": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "878ead78f6574edc"
+},
+"1960": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"1970": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"2045": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "878ead78f6574edc"
+},
+"2149": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"2195": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"2310": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"167": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"515": {
+"flood_coast": true,
+"wildfire": false,
+"liquefaction": true,
+"landslide": false,
+"call_id": "878ead78f6574edc"
+},
+"4": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "878ead78f6574edc"
+},
+"7": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"18": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"19": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"29": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"50": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"60": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"76": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"77": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"83": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"84": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"92": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"93": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"94": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "58bd8887077db1f6"
+},
+"119": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"128": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"148": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"151": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"152": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"159": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"161": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"176": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"177": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"178": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"180": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"182": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"188": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "42690ea0dae3c9f6"
+},
+"191": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"3": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"8": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"26": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"41": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"154": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"166": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"169": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": false,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"207": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": true,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"284": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"310": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"317": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"345": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "c5d0f6b5cdbbc402"
+},
+"346": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"378": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"379": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"439": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"480": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"516": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"537": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"598": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"599": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"655": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"705": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": true,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"821": {
+"flood_coast": false,
+"wildfire": true,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+},
+"822": {
+"flood_coast": false,
+"wildfire": false,
+"liquefaction": false,
+"landslide": true,
+"call_id": "f39f5b38c5455ce2"
+}
+}
