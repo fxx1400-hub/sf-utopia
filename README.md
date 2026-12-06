@@ -14,21 +14,18 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 2. **Film (1 min):** https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v1.zip`](film/rsi-city-film-v1.zip) · [`film/README.md`](film/README.md)
 3. **Submitted plan:** `save_shapes` final ref **`01a4c78cefa7cece`**, 369 shapes, 831,816 residents, 0 in every scored hazard zone: [Submitted plan](#submitted-plan), [`data/plan_shapes.geojson`](data/plan_shapes.geojson)
 
-## What is in this repo
+## Scorecard: check us in 5 minutes
 
-| Part | Where | Status |
+| What you judge | Our result | Check it |
 |---|---|---|
-| Code | [`twin/`](twin/), [`tools/`](tools/) | done |
-| Data, city boundary, raw PangeAI exports | [`data/`](data/), [`data/exports/`](data/exports/) | done |
-| Plan batches and read_sites rows behind the plan balance | [`data/plan/`](data/plan/) | done |
-| Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | done |
-| Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
-| Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | done |
-| Digital twin | [`twin/`](twin/) | done (Today and Plan, all hazards, worst case, highlights) |
-| New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
-| Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
-| Film (1 min) | [`film/`](film/), https://youtu.be/vyfMqz5YiTQ | done |
-| Sources and expert input | [`docs/`](docs/), call log | done |
+| Locks | 831,816 residents and 3 hazards above the threshold today; everyone stays: 831,816 of 831,816 in the 369 saved shapes | [`docs/01`](docs/01-baseline-san-francisco.md), [Submitted plan](#submitted-plan), [L7](data/call-log.csv?plain=1#L7) |
+| Hazard-proof (30) | 5 of 5 scored hazards at 0 residents and 0 m² | [today vs plan table](#submitted-plan), [`data/plan_balance.json`](data/plan_balance.json), [L170–L232](data/call-log.csv?plain=1#L170-L232) |
+| Smart (15) | 81.4 % live within 800 m of metro or light rail (today 64.1 %) | [At a glance](#at-a-glance), [L58–59](data/call-log.csv?plain=1#L58-L59) |
+| Sustainable (15) | 5,366 ha of new nature, 0 ha of green land built over | [At a glance](#at-a-glance), [L119](data/call-log.csv?plain=1#L119), [L115](data/call-log.csv?plain=1#L115) |
+| Flair (40) | New elements, each with a hazard check: solar marsh, Windmill Gate, Cool Blocks, warning chain; solar + wind 851 GWh/yr | [`docs/06`](docs/06-new-elements.md), [Highlights](#highlights), [L143–144](data/call-log.csv?plain=1#L143-L144) |
+| Twin (opens in the browser, no install) | 162,801 buildings in 3D, Today and Plan, "Trigger the worst case" | [`twin/live.html`](https://fxx1400-hub.github.io/sf-utopia/twin/live.html), [`twin/README.md`](twin/README.md) |
+| Film | 1 minute | [YouTube](https://youtu.be/vyfMqz5YiTQ), [`film/README.md`](film/README.md) |
+| Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers) |
 
 ## Digital twin
 
@@ -57,6 +54,22 @@ Cool Blocks in the Mission: perimeter blocks around green courtyards near the tr
 
 ![Worst case in the plan](docs/img/still_worstplan.jpg)
 Every hazard on, in the plan: the homes stand outside every scored zone.
+
+## What is in this repo
+
+| Part | Where | Status |
+|---|---|---|
+| Code | [`twin/`](twin/), [`tools/`](tools/) | done |
+| Data, city boundary, raw PangeAI exports | [`data/`](data/), [`data/exports/`](data/exports/) | done |
+| Plan batches and read_sites rows behind the plan balance | [`data/plan/`](data/plan/) | done |
+| Tool-call log (receipts) | [`data/call-log.csv`](data/call-log.csv) | done |
+| Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
+| Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | done |
+| Digital twin | [`twin/`](twin/) | done (Today and Plan, all hazards, worst case, highlights) |
+| New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
+| Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
+| Film (1 min) | [`film/`](film/), https://youtu.be/vyfMqz5YiTQ | done |
+| Sources and expert input | [`docs/`](docs/), call log | done |
 
 ## Bonus: our own model
 
