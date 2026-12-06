@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 04:23 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 05:17 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -12,6 +12,7 @@ Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan K
 - The free plan has all Pro features for hackathon attendees, even if the app doesn't show it.
 - There are **8 MCP tools built specifically for the hackathon**. They are only available via the MCP, not in the PangeAI app (details in the brief).
 - The PangeAI team is available for questions during the full 24 h, including help with connecting the tools.
+- Support handover: brittanyperera signed off at 05:17; another PangeAI engineer joins the channel ~45 min later (≈ 06:00) and stays for the rest of the hack.
 
 ## Scope
 - The goal is to **improve the resilience of existing cities/places**, not to invent a city from scratch on an empty site.
@@ -20,6 +21,13 @@ Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan K
 ## How submissions are judged
 - Submission = **video + GitHub repo**.
 - Hazard-proofing is assessed by PangeAI's geo agent "Geoffrey", which reads the repo. → The repo must make the hazard logic and data traceable, not just the film.
+
+## Submitting the plan (asked by another team, 6 Dec 2026 04:23; answered by brittanyperera, PangeAI, 04:48)
+
+1. **Yes, save the whole plan with `save_shapes`**, with `residents` + `built_m2` on **each home shape**.
+2. Put the **shapes ref(s) in the README**.
+3. **Commit the GeoJSON of the shapes** to the repo as well.
+4. Add our **team / org name** to the README so PangeAI can find our tool calls.
 
 ## Hazard assumptions
 - Assume **all hazards present at the chosen location are cranked up to the worst case** ("up to 11").
@@ -92,8 +100,15 @@ Answers:
 3. **Repo:** they want to see in the GitHub repo **how the model was built**.
 4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
 
-## Open questions (no answer yet)
-- **Submitting the plan** (asked by another team, 04:23): should the final plan be saved with `save_shapes` (whole city, `residents` + `built_m2` per shape) so Geoffrey can re-score it? And where do we put the shapes ref for judging – in the GitHub README or elsewhere?
+## Submission checklist (derived from the answers above)
+- [ ] Final plan saved with `save_shapes` – whole city, `residents` + `built_m2` on each home shape (+ `floors`, `floor_area_m2` as extra properties)
+- [ ] Sum of `residents` across all shapes = everyone housed (831,816)
+- [ ] Shapes ref(s) listed in the root `README.md`
+- [ ] GeoJSON of the shapes committed to the repo
+- [ ] Team / org name in the README (so PangeAI can find our calls)
+- [ ] Justification for new elements and defences (code or docs)
+- [ ] Vision model pipeline documented (if attempted)
+- [ ] Video recorded from the 3D twin, with PangeAI logo and intro
 
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
