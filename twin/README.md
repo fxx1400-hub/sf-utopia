@@ -58,6 +58,10 @@ Built with [`../tools/build_twin.py`](../tools/build_twin.py) (`python -I tools/
 
 This is a **number of buildings**, not the same measure as `check_city`. The score uses residents and built footprint in m² from `check_city`; the panel shows those.
 
+## Highlights (both pages)
+
+The panel's **Highlights** buttons fly the camera to a place, switch Plan view and the matching layers on, and show a card with 1–2 sentences and numbers read from `data/plan.js` (`PLAN_META.key`, from `data/konzept_zahlen.json`, with their call-log rows): Cool Blocks Mission / SoMa / Sunset, Solar marsh (with boardwalks and memory posts), Windmill Gate, Forest + fire-edge mosaic, Warning chain (plays it), Downtown "Towers stay", and "Why it stays liveable". The transit band is labelled "10 min walk to rail" (800 m; wording L284), safe harbours get 500 m rings from zoom 14, and the Plan panel shows "81.4 % live within a 10-minute walk of rail · 94.3 % within 500 m of a shelter". Cool Block courtyards have light footpaths (drawing only).
+
 ## Plan layer (`data/plan.js`, `plan-layer.js`)
 
 `data/plan.js` is built with `../tools/build_plan_js.py` (`python -I tools/build_plan_js.py data/exports twin/data/plan.js`, run from the repo root). Every number is read from `../data/konzept_zahlen_plan.geojson`, `../data/konzept_zahlen.json` and `../data/plan_balance.json`; the script stops if they disagree (residents, areas, wind sites, safe harbours, substations, no element on a home cell).

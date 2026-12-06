@@ -299,6 +299,12 @@ for n_, (ci, d) in enumerate(dcells):
             cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_roof', 'height_m': round(floors * CB_FLOOR_H, 1)}, 'geometry': geo(to_deg(rf), 6)})
     for c in courts:
         cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_court'}, 'geometry': geo(to_deg(c.simplify(0.3)), 6)})
+        # light footpaths: a cross through the courtyard centre, 2.4 m wide (drawing only)
+        cc_ = c.centroid; bx0_, by0_, bx1_, by1_ = c.bounds
+        cross = shapely.union_all([shapely.LineString([(bx0_, cc_.y), (bx1_, cc_.y)]), shapely.LineString([(cc_.x, by0_), (cc_.x, by1_)])]).buffer(1.2, cap_style='flat')
+        pth = cross.intersection(c.buffer(-0.5))
+        if not pth.is_empty and pth.area > 5:
+            cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_path'}, 'geometry': geo(to_deg(pth.simplify(0.2)), 6)})
         bx0, by0, bx1, by1 = c.bounds
         XX, YY = np.meshgrid(np.arange(np.floor(bx0 / 9) * 9 + 4.5, bx1, 9), np.arange(np.floor(by0 / 9) * 9 + 4.5, by1, 9))
         okp = shapely.contains_xy(c.buffer(-2), XX, YY)
@@ -424,7 +430,13 @@ balance['heat'] = {'residents': PB['plan']['hazards']['hot_days']['residents'], 
                    'today_residents': PB['today']['hazards']['hot_days']['residents'], 'today_built_m2': PB['today']['hazards']['hot_days']['built_m2']}
 balance['quake'] = {'residents': PB['plan']['hazards']['quake_pga']['residents'], 'built_m2': PB['plan']['hazards']['quake_pga']['built_m2'],
                     'today_residents': PB['today']['hazards']['quake_pga']['residents'], 'today_built_m2': PB['today']['hazards']['quake_pga']['built_m2']}
-meta = {'rotor_d_m': A['wind_rotor_d_m'], 'today_call_id': PB['today']['call_id'], 'final_ref': PB['plan']['final_ref'], 'shapes': PB['plan']['shapes'],
+KEY = {'rail_800m_plan': KZ['verkehr']['plan_800m_ubahn_stadtbahn'], 'rail_800m_today': KZ['verkehr']['heute_800m_ubahn_stadtbahn'],
+       'shelter_500m_plan': SR['plan_einw_500m_anteil'], 'escape_median_m': SR['flucht_geraeumt_zu_sicher_m']['median'],
+       'canopy_needed_ha': KZ['schatten']['neue_baumkrone_bis_30pct_aufnahmezellen_ha'], 'new_nature_ha': N['neue_natur_summe_ha'],
+       'green_built_ha': N['gruen_bebaut_im_plan_ha'], 'wind_mean_w_m2': S['wind_mittel_w_m2'], 'wind_gwh': S['wind_gwh_jahr_annahme'],
+       'roof_gwh': S['dach_gwh_jahr'], 'shelter_radius_m': A['schutzraum_radius_m'], 'rail_radius_m': A['bahn_radius_m'],
+       'log': {'rail': 'L58-L59', 'shelter': 'L83', 'escape': 'L86', 'canopy': 'L79', 'nature': 'L119', 'green': 'L115', 'wind': 'L141-L142', 'walk_wording': 'L284'}}
+meta = {'key': KEY, 'rotor_d_m': A['wind_rotor_d_m'], 'today_call_id': PB['today']['call_id'], 'final_ref': PB['plan']['final_ref'], 'shapes': PB['plan']['shapes'],
         'read_sites_calls': len(PB['plan']['read_sites_call_ids']), 'save_shapes_calls': len(PB['plan']['save_shapes_calls']),
         'residents_total': PB['plan']['residents_total'], 'notes': PB['plan']['notes'],
         'district_cells': len(districts), 'district_cells_touching_a_zone': dist_flagged,

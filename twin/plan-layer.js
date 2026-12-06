@@ -75,7 +75,9 @@
   const stays = document.createElement('div'); stays.id = 'stays'; stays.style.display = 'none';
   hint.after(stays);
   const box = document.createElement('div'); box.id = 'plan-box'; box.style.display = 'none';
-  box.innerHTML = `<h2>Smart &amp; Sustainable</h2><div id="smart"></div>
+  const KEY = (window.PLAN_META && window.PLAN_META.key) || null;
+  const pc = (v) => (v * 100).toFixed(1) + ' %';
+  box.innerHTML = `${KEY ? `<div id="walk-line" class="plan-note" style="font-size:12.5px;opacity:.9;margin:2px 0 8px"><b>${pc(KEY.rail_800m_plan)}</b> live within a 10-minute walk of rail · <b>${pc(KEY.shelter_500m_plan)}</b> within ${fmt(KEY.shelter_radius_m)} m of a shelter <span style="opacity:.7">(call log ${KEY.log.rail}, ${KEY.log.shelter})</span></div>` : ''}<h2>Smart &amp; Sustainable</h2><div id="smart"></div>
     <h2>Today vs plan, per hazard</h2><div id="balance"></div>
     <h2>At a glance</h2><div id="glance"></div>
     <div class="plan-note">Plan numbers: data/konzept_zahlen.json (tools/konzept_zahlen.py) and data/plan_balance.json. Receipts: data/call-log.csv. Why each new element is there: docs/06-new-elements.md.</div>`;
@@ -99,8 +101,8 @@
   }
 
   const SMART = [
-    { key: 'transit', label: 'Transit band', detail: '800 m around metro and light rail', color: C.transit, layers: ['plan-transit', 'plan-transit-line'] },
-    { key: 'harbour', label: 'Safe harbours', detail: '1,507 large buildings on safe ground, 3.5 m² a person', color: C.harbour, layers: ['plan-harbours'] },
+    { key: 'transit', label: '10-minute walk to rail', detail: '800 m around metro and light rail', color: C.transit, layers: ['plan-transit', 'plan-transit-line', 'plan-transit-label'] },
+    { key: 'harbour', label: 'Safe harbours', detail: '1,507 large buildings on safe ground, 3.5 m² a person', color: C.harbour, layers: ['plan-harbours', 'plan-harbour-rings'] },
     { key: 'energy', label: 'Energy', detail: 'Solar marsh, Windmill Gate, substations on safe ground', color: C.solar, layers: ['plan-solar', 'plan-solar-posts', 'plan-solar-panels', 'plan-wind', 'plan-nacelle', 'plan-substations'] },
     { key: 'nature', label: 'Nature', detail: 'Tidal marsh with boardwalks and memory posts, forest canopy, fire-edge mosaic', color: NATURE['Tidal marsh'],
       layers: ['plan-nature', 'plan-marsh-tex', 'plan-marsh-glint', 'plan-forest-tex', 'flair-mosaic', 'flair-goats', 'flair-walk-shadow', 'flair-walk', 'flair-memory', 'flair-posts'] },
@@ -108,7 +110,7 @@
   const FM = window.PLAN_FLAIR_META;
   if (FM) SMART.push({ key: 'warn', label: 'Warning chain (concept)', detail: `${fmt(FM.warn.sensors)} sensors in the marsh and on the slopes; every alert names a safe harbour`,
     color: '#ff9100', layers: ['flair-sensors'] });
-  const ALWAYS = ['plan-kept-cells', 'plan-cell-outline', 'plan-cb-court', 'plan-cb-ring', 'plan-cb-rim', 'plan-cb-roof', 'plan-cb-trees', 'plan-raised-rim', 'plan-raised-roof', 'plan-dike'];
+  const ALWAYS = ['plan-kept-cells', 'plan-cell-outline', 'plan-cb-court', 'plan-cb-path', 'plan-cb-ring', 'plan-cb-rim', 'plan-cb-roof', 'plan-cb-trees', 'plan-raised-rim', 'plan-raised-roof', 'plan-dike'];
   // roof panel of each raised building: its footprint shrunk towards the centre by about 1.2 m (drawing only)
   function raisedRoofs() {
     const feats = [];
@@ -208,6 +210,20 @@
       paint: { 'fill-pattern': 'pat-forest', 'fill-opacity': 0.9 } }, below);
     add({ id: 'plan-transit', type: 'fill', source: 'transit', paint: { 'fill-color': C.transit, 'fill-opacity': DARK ? 0.12 : 0.07 } });
     add({ id: 'plan-transit-line', type: 'line', source: 'transit', paint: { 'line-color': C.transit, 'line-width': 1.4, 'line-opacity': 0.6, 'line-dasharray': [3, 2] } });
+    add({ id: 'plan-transit-label', type: 'symbol', source: 'transit',
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': '10 min walk to rail', 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-letter-spacing': 0.05 },
+      paint: { 'text-color': DARK ? '#e1f5fe' : '#0a5bd8', 'text-halo-color': DARK ? '#0a0f1a' : '#ffffff', 'text-halo-width': 1.6 } });
+    // 500 m around each safe harbour (from zoom 14)
+    const hr = (window.PLAN_META && window.PLAN_META.key && window.PLAN_META.key.shelter_radius_m) || 500;
+    map.addSource('harbour-rings', { type: 'geojson', data: { type: 'FeatureCollection', features: window.PLAN.features.filter((f) => f.properties.layer === 'harbour').map((f) => {
+      const g0 = f.geometry; let x, y;
+      if (g0.type === 'Point') [x, y] = g0.coordinates;
+      else { const r = g0.type === 'Polygon' ? g0.coordinates[0] : g0.coordinates[0][0]; x = 0; y = 0; for (let i = 0; i < r.length - 1; i++) { x += r[i][0]; y += r[i][1]; } x /= (r.length - 1); y /= (r.length - 1); }
+      const kx = hr / (111320 * Math.cos(y * Math.PI / 180)), ky = hr / 110540, ring = [];
+      for (let i = 0; i <= 32; i++) { const a = i / 32 * 2 * Math.PI; ring.push([x + Math.cos(a) * kx, y + Math.sin(a) * ky]); }
+      return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring } };
+    }) } });
+    add({ id: 'plan-harbour-rings', type: 'line', source: 'harbour-rings', minzoom: 14, paint: { 'line-color': C.harbour, 'line-width': 1, 'line-opacity': 0.35, 'line-dasharray': [2, 2] } });
     // district cells (the saved shapes): flat, faint outline only (an invisible fill keeps them clickable); streets stay free
     add({ id: 'plan-kept-cells', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
       paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
@@ -221,6 +237,7 @@
       paint: { 'fill-extrusion-color': '#1f3f8a', 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 1 } });
     // Cool Blocks (D cells, illustrative massing): green courtyard with trees, perimeter ring with gold roof edge
     add({ id: 'plan-cb-court', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_court'], paint: { 'fill-color': '#7cc47a', 'fill-opacity': 0.95 } });
+    add({ id: 'plan-cb-path', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_path'], paint: { 'fill-color': '#f4efe3', 'fill-opacity': 0.95 } });
     add({ id: 'plan-cb-ring', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_ring'],
       paint: { 'fill-extrusion-color': C.raised, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
     add({ id: 'plan-cb-rim', type: 'fill-extrusion', source: 'plan', minzoom: 14, filter: ['==', ['get', 'layer'], 'cb_ring'],
@@ -664,6 +681,59 @@
     el.style.display = on ? '' : 'none';
   }
   window.addEventListener('twin:scenario', (e) => quakeAuto(e.detail.key === 'q' && e.detail.phase === 'start'));
+  // ======================= Highlights: fly to a place, switch the view on, show a card =======================
+  // Camera points as in MORGEN.md; every number on a card comes from data/plan.js (PLAN_META.key, PLAN_FLAIR_META, features).
+  if (KEY) {
+    const css2 = document.createElement('style');
+    css2.textContent = `#hl-box { margin: 8px 0 6px; } #hl-box h2 { margin-bottom: 6px; }
+      #hl-box .hl { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(128,128,128,.35);
+        background: rgba(128,128,128,.08); color: inherit; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+      #hl-box .hl:hover { border-color: #00c853; }
+      #hl-card { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 25; max-width: 560px; padding: 14px 18px 12px; border-radius: 14px;
+        background: rgba(12,16,26,.9); color: #fff; font: 14px/1.45 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: none; }
+      #hl-card b.t { display: block; font-size: 16px; margin-bottom: 4px; } #hl-card .n { color: #69f0ae; font-weight: 700; }
+      #hl-card small { display: block; opacity: .6; margin-top: 6px; font-size: 11px; } #hl-card .x { position: absolute; right: 10px; top: 6px; cursor: pointer; opacity: .7; }
+      #hl-card ul { margin: 4px 0 0 18px; padding: 0; }`;
+    document.head.appendChild(css2);
+    const FM2 = window.PLAN_FLAIR_META || {}, CBM = (window.PLAN_HEIGHT && window.PLAN_HEIGHT.cool_blocks) || {}, SH = CBM.showcases || [];
+    const solarF = window.PLAN.features.find((f) => f.properties.layer === 'solar'), solarP = solarF ? solarF.properties : {};
+    const T0 = (window.PLAN.features.find((f) => f.properties.layer === 'wind') || {}).geometry;
+    const tc = T0 ? T0.coordinates[0][0] : [-122.5046, 37.788];
+    const n = (v) => `<span class="n">${v}</span>`;
+    const cool = 'Cool Blocks: perimeter blocks of 5 storeys around green courtyards (model: Barcelona superblocks). Towers stay. Illustrative massing; scored numbers come from the submitted shapes.';
+    const HL = [];
+    SH.forEach((c, i) => HL.push({ id: 'cool' + i, label: 'Cool Blocks ' + ['Mission', 'SoMa', 'Sunset'][i], cam: { center: [c.lon, c.lat], zoom: 16.3, pitch: 58, bearing: 25 },
+      title: 'Cool Blocks · ' + ['Mission', 'SoMa', 'Sunset'][i], text: `${cool} ${n(pc(KEY.rail_800m_plan))} of residents live within a 10-minute walk of rail.`, src: `call log ${KEY.log.rail}, ${KEY.log.walk_wording}; docs/06` }));
+    HL.push({ id: 'solar', label: 'Solar marsh', on: ['energy', 'nature'], cam: { center: [-122.3880, 37.7252], zoom: 17.4, pitch: 66, bearing: 80 },
+      title: 'Solar marsh, boardwalks and memory posts', text: `Panels on posts with their lower edge at ${solarP.panel_low_m} m, above the 2.83 m worst-case water: ${n(solarP.MW + ' MW')}, ${n(solarP.GWh_per_year + ' GWh/yr')}. The old streets in the marsh become ${n(fmt(FM2.boardwalk_km) + ' km')} of boardwalks.`, src: 'call log L137-L138, L283, L272' });
+    HL.push({ id: 'wind', label: 'Windmill Gate', on: ['energy'], cam: { center: [tc[0] + 0.004, tc[1] - 0.004], zoom: 15.6, pitch: 72, bearing: -30 },
+      title: 'Windmill Gate', text: `8 turbines where the wind blows strongest: mean ${n(KEY.wind_mean_w_m2 + ' W/m²')} at 100 m, ${n(KEY.wind_gwh + ' GWh/yr')}. On cleared land, with nobody living there.`, src: `call log ${KEY.log.wind}` });
+    HL.push({ id: 'nature', label: 'Forest + fire-edge mosaic', on: ['nature'], cam: { center: [-122.4997, 37.7655], zoom: 15.0, pitch: 55, bearing: 20 },
+      title: 'Forest canopy and fire-edge mosaic', text: `Slopes become forest, the fire edge a mosaic of broadleaf trees, orchards and grazed meadow: ${n(fmt(KEY.new_nature_ha) + ' ha')} of new nature, ${n(fmt(KEY.green_built_ha) + ' ha')} of green land built over.`, src: `call log ${KEY.log.nature}, ${KEY.log.green}` });
+    HL.push({ id: 'warn', label: 'Warning chain', on: ['warn'], run: () => window.playWarningChain && window.playWarningChain(),
+      title: 'Warning chain (concept)', text: `Every alert names a destination: ${n(pc(KEY.shelter_500m_plan))} of residents live within ${fmt(KEY.shelter_radius_m)} m of a safe harbour.`, src: `call log ${KEY.log.shelter}; docs/06` });
+    HL.push({ id: 'towers', label: 'Downtown: towers stay', cam: { center: [-122.3985, 37.7905], zoom: 15.6, pitch: 65, bearing: -35 },
+      title: 'Towers stay', text: 'No building gets lower and the streets stay free. New homes go up 5–6 storeys on today\'s footprints (illustrative massing; the scored numbers come from the saved shapes).', src: 'docs/06, call log L282' });
+    HL.push({ id: 'live', label: 'Why it stays liveable', cam: { center: [-122.44, 37.762], zoom: 12.4, pitch: 50, bearing: -15 },
+      title: 'Why RSI City stays liveable', text: `<ul><li>${n(pc(KEY.rail_800m_plan))} within a 10-minute walk of rail (today ${pc(KEY.rail_800m_today)})</li><li>${n(pc(KEY.shelter_500m_plan))} within ${fmt(KEY.shelter_radius_m)} m of a shelter; from cleared land, safe ground is a median ${n(fmt(KEY.escape_median_m) + ' m')} away</li><li>Cool Blocks with green courtyards (Barcelona superblocks)</li><li>${n(fmt(KEY.canopy_needed_ha) + ' ha')} of new tree canopy to reach 30 % in the new districts (assumption: 3-30-300)</li><li>${n(fmt(KEY.green_built_ha) + ' ha')} of green built over, ${n(fmt(KEY.new_nature_ha) + ' ha')} of new nature</li><li>Towers and streets stay; 5–6 storeys instead of high-rises, so streets stay bright (design choice)</li><li>Every warning comes with a destination</li></ul>`,
+      src: `call log ${KEY.log.rail}, ${KEY.log.shelter}, ${KEY.log.escape}, ${KEY.log.canopy}, ${KEY.log.green}, ${KEY.log.nature}; README "Why RSI City stays liveable"` });
+    const hb = document.createElement('div'); hb.id = 'hl-box';
+    hb.innerHTML = '<h2>Highlights</h2>' + HL.map((h) => `<button class="hl" data-id="${h.id}">${esc(h.label)}</button>`).join('');
+    stays.after(hb);
+    const card = document.createElement('div'); card.id = 'hl-card'; document.body.appendChild(card);
+    const showCard = (h) => { card.innerHTML = `<span class="x">✕</span><b class="t">${esc(h.title)}</b>${h.text}<small>${esc(h.src)}</small>`; card.style.display = 'block'; card.querySelector('.x').onclick = () => { card.style.display = 'none'; }; };
+    hb.addEventListener('click', (e) => {
+      const b = e.target.closest('.hl'); if (!b) return;
+      const h = HL.find((x) => x.id === b.dataset.id); if (!h) return;
+      document.querySelectorAll('.maplibregl-popup').forEach((e) => e.remove());
+      if (h.id !== 'warn') { warnRun++; warnCard(''); if (map.getSource('flair-route')) map.getSource('flair-route').setData({ type: 'FeatureCollection', features: [] }); }
+      if (mode !== 'plan') setMode('plan');
+      for (const k of h.on || []) { smartOn.add(k); const cb = document.getElementById('s-' + k); if (cb) { cb.checked = true; cb.closest('.row').classList.add('on'); } }
+      layerVis(); posts();
+      if (h.run) h.run(); else if (h.cam) map.flyTo(Object.assign({ duration: 3500, essential: true, curve: 1.3 }, h.cam));
+      showCard(h);
+    });
+  }
   window.planRefresh = refresh;
   window.markCleared = () => {}; // live.js calls this after a scenario; buildings are filtered by their plan role instead
   // the solar marsh shimmers in Plan view
