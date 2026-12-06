@@ -232,6 +232,20 @@ for fc in faces:
         ok = sides[0] >= CB_MIN_W and g.area / mrr.area >= 0.7 and not inner.is_empty and inner.area >= 200
         blocks.append((g, inner if ok else None))
 btree = STRtree([g for g, _ in blocks])
+# Cool Blocks only in 3 showcase districts: the 500 m squares with the most regular blocks touching D cells within 600 m of
+# metro / light rail; showcases at least 1.5 km apart; a D cell is a showcase cell if its centre is within 350 m of the centre.
+SHOW_R, SHOW_GAP = 350, 1500
+cand = {}
+for g, inner in blocks:
+    if inner is None or g.distance(metro) > 600: continue
+    c = g.centroid; k = (int(c.x // 500), int(c.y // 500))
+    cand.setdefault(k, []).append(c)
+SHOW = []
+for k, cs in sorted(cand.items(), key=lambda kv: -len(kv[1])):
+    cx_, cy_ = float(np.mean([c.x for c in cs])), float(np.mean([c.y for c in cs]))
+    if all(np.hypot(cx_ - a, cy_ - b) >= SHOW_GAP for a, b, _ in SHOW): SHOW.append((cx_, cy_, len(cs)))
+    if len(SHOW) == 3: break
+in_show = lambda pt: any(np.hypot(pt.x - a, pt.y - b) <= SHOW_R for a, b, _ in SHOW)
 # buildings of D cells, in metres
 dbld = {}
 for b in np.where(mask == 2)[0]:
@@ -243,7 +257,7 @@ for n_, (ci, d) in enumerate(dcells):
     geo_b = {b: to_m(bpoly(BP['records'][b])) for b in bl}
     hgt = {b: BP['records'][b][1] for b in bl}
     rings, courts, keep_tall, lowB = [], [], [], set()
-    for k in btree.query(cell, predicate='intersects'):
+    for k in (btree.query(cell, predicate='intersects') if in_show(cell.centroid) else []):
         g, inner = blocks[k]
         if inner is None: continue
         piece = g.intersection(cell)
@@ -262,9 +276,12 @@ for n_, (ci, d) in enumerate(dcells):
     ring_a = sum(r.area for r in rings)
     gfa_fixed = sum(geo_b[b].area * hgt[b] / CB_FLOOR_H for b in keep_tall) + \
                 sum(geo_b[b].area * max(hgt[b] or 0, CB_FLOORS * CB_FLOOR_H) / CB_FLOOR_H for b in A_b)
-    floors = CB_FLOORS
+    floors, a_floors = CB_FLOORS, CB_FLOORS
     if (gfa_fixed + ring_a * floors) / GFA_PP < d[4] and rings:
         floors = CB_FLOORS + 1; cb_report['B_6_floors'] += 1
+    if gfa_fixed / GFA_PP < d[4] and not rings and A_b:   # variant A: 6 floors if 5 do not hold the cell's residents
+        a_floors = CB_FLOORS + 1; cb_report['A_6_floors'] = cb_report.get('A_6_floors', 0) + 1
+        gfa_fixed = sum(geo_b[b].area * max(hgt[b] or 0, a_floors * CB_FLOOR_H) / CB_FLOOR_H for b in A_b)
     gfa = gfa_fixed + ring_a * floors
     cb_report['B' if rings else 'A'] += 1
     if gfa / GFA_PP < d[4]:
@@ -272,7 +289,7 @@ for n_, (ci, d) in enumerate(dcells):
         cb_report['reported'].append({'cell': ci, 'residents': d[4], 'places_drawn': int(gfa / GFA_PP), 'variant': 'B' if rings else 'A'})
     for b in lowB: mask[b] = 5            # removed: replaced by the perimeter ring
     for b in keep_tall: plan_h_of[b] = hgt[b]
-    for b in A_b: plan_h_of[b] = max(hgt[b] or 0, CB_FLOORS * CB_FLOOR_H)
+    for b in A_b: plan_h_of[b] = max(hgt[b] or 0, a_floors * CB_FLOOR_H)
     for r in rings:
         r = r.simplify(0.3); r = r.difference(surf_near(r))   # simplified for file size, then cut from the streets again
         cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_ring', 'floors': floors, 'height_m': round(floors * CB_FLOOR_H, 1)},
@@ -288,14 +305,34 @@ for n_, (ci, d) in enumerate(dcells):
         for x, y in zip(XX[okp], YY[okp]):
             q = to_deg(Point(x, y)); tree_pts.append(rnd([q.x, q.y], 6))
 out += cb_feats
+# --- solar marsh drawn as panel rows on posts (drawing only; MW / GWh stay those of data/konzept_zahlen.json) ---
+# rows east-west every 8 m; each row = two 1.6 m slabs, the south one lower (3.0-3.2 m), the north one higher (3.35-3.55 m),
+# so the row reads as tilted to the south; lower edge 3.0 m is above the 2.83 m worst-case water level (check_city 61215bd196d80e46).
+PANEL_LOW = 3.0
+sol = to_m(shape(next(f for f in out if f['properties']['layer'] == 'solar')['geometry']))
+sx0, sy0, sx1, sy1 = sol.bounds
+panels, posts_s = [], []
+for y in np.arange(np.floor(sy0 / 8) * 8, sy1, 8):
+    for part, (base, top) in ((shapely.box(sx0, y, sx1, y + 1.6), (PANEL_LOW, PANEL_LOW + 0.2)), (shapely.box(sx0, y + 1.6, sx1, y + 3.2), (PANEL_LOW + 0.35, PANEL_LOW + 0.55))):
+        g = part.intersection(sol).simplify(0.3)
+        if g.is_empty or g.area < 5: continue
+        panels.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'solar_panel', 'base': base, 'top': top}, 'geometry': geo(to_deg(g), 6)})
+    for x in np.arange(np.floor(sx0 / 80) * 80 + (40 if int(y // 8) % 2 else 0), sx1, 80):
+        if sol.contains(Point(x, y + 0.8)):
+            q = to_deg(shapely.box(x - 0.25, y + 0.55, x + 0.25, y + 1.05)); posts_s.append({'type': 'Feature', 'properties': {'layer': 'solar_post'}, 'geometry': geo(q, 6)})
+out += panels + posts_s
+for f in out:
+    if f['properties']['layer'] == 'solar':
+        f['properties']['panel_low_m'] = PANEL_LOW
 out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_trees'}, 'geometry': {'type': 'MultiPoint', 'coordinates': tree_pts}})
 on_street = sum(shapely.make_valid(to_m(shape(f['geometry']))).intersection(surf_near(to_m(shape(f['geometry']))).buffer(-0.2)).area for f in cb_feats if f['properties']['layer'] == 'cb_ring')
 assert on_street < 1, ('rings on streets (m2)', on_street)
 plan_h = [plan_h_of[int(b)] for b in np.where(mask == 2)[0]]
 raised = sum(1 for b in np.where(mask == 2)[0] if not BP['records'][b][1] or plan_h_of[int(b)] > BP['records'][b][1])
-CB_META = {'cells_B': cb_report['B'], 'cells_A': cb_report['A'], 'cells_B_6_floors': cb_report['B_6_floors'], 'cells_reported': len(cb_report['reported']), 'reported_B': cb_report.get('reported_B', 0), 'reported_A': cb_report.get('reported_A', 0),
+CB_META = {'showcases': [dict(zip(('lon', 'lat'), rnd(list(to_deg(Point(a, b)).coords[0]), 5)), regular_blocks=n) for a, b, n in SHOW],
+           'showcase_radius_m': SHOW_R, 'cells_A_6_floors': cb_report.get('A_6_floors', 0), 'cells_B': cb_report['B'], 'cells_A': cb_report['A'], 'cells_B_6_floors': cb_report['B_6_floors'], 'cells_reported': len(cb_report['reported']), 'reported_B': cb_report.get('reported_B', 0), 'reported_A': cb_report.get('reported_A', 0),
            'reported': cb_report['reported'][:50], 'removed_low_buildings': int((mask == 5).sum()), 'rings': sum(1 for f in cb_feats if f['properties']['layer'] == 'cb_ring'),
-           'courtyard_trees': len(tree_pts), 'depth_m': CB_DEPTH, 'min_block_width_m': CB_MIN_W, 'low_height_m': CB_LOW_H, 'gfa_per_person_m2': GFA_PP}
+           'courtyard_trees': len(tree_pts), 'solar_panel_rows': len(panels), 'solar_posts': len(posts_s), 'depth_m': CB_DEPTH, 'min_block_width_m': CB_MIN_W, 'low_height_m': CB_LOW_H, 'gfa_per_person_m2': GFA_PP}
 flags = np.array(flags)
 left_red = (mask == 0) & ((flags & 31) > 0)
 left_red_outside = int((left_red & ~shapely.contains(CITY, P)).sum())
@@ -387,7 +424,7 @@ balance['heat'] = {'residents': PB['plan']['hazards']['hot_days']['residents'], 
                    'today_residents': PB['today']['hazards']['hot_days']['residents'], 'today_built_m2': PB['today']['hazards']['hot_days']['built_m2']}
 balance['quake'] = {'residents': PB['plan']['hazards']['quake_pga']['residents'], 'built_m2': PB['plan']['hazards']['quake_pga']['built_m2'],
                     'today_residents': PB['today']['hazards']['quake_pga']['residents'], 'today_built_m2': PB['today']['hazards']['quake_pga']['built_m2']}
-meta = {'today_call_id': PB['today']['call_id'], 'final_ref': PB['plan']['final_ref'], 'shapes': PB['plan']['shapes'],
+meta = {'rotor_d_m': A['wind_rotor_d_m'], 'today_call_id': PB['today']['call_id'], 'final_ref': PB['plan']['final_ref'], 'shapes': PB['plan']['shapes'],
         'read_sites_calls': len(PB['plan']['read_sites_call_ids']), 'save_shapes_calls': len(PB['plan']['save_shapes_calls']),
         'residents_total': PB['plan']['residents_total'], 'notes': PB['plan']['notes'],
         'district_cells': len(districts), 'district_cells_touching_a_zone': dist_flagged,

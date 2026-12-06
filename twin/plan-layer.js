@@ -101,9 +101,9 @@
   const SMART = [
     { key: 'transit', label: 'Transit band', detail: '800 m around metro and light rail', color: C.transit, layers: ['plan-transit', 'plan-transit-line'] },
     { key: 'harbour', label: 'Safe harbours', detail: '1,507 large buildings on safe ground, 3.5 m² a person', color: C.harbour, layers: ['plan-harbours'] },
-    { key: 'energy', label: 'Energy', detail: 'Solar marsh, Windmill Gate, substations on safe ground', color: C.solar, layers: ['plan-solar', 'plan-wind', 'plan-substations'] },
+    { key: 'energy', label: 'Energy', detail: 'Solar marsh, Windmill Gate, substations on safe ground', color: C.solar, layers: ['plan-solar', 'plan-solar-posts', 'plan-solar-panels', 'plan-wind', 'plan-nacelle', 'plan-substations'] },
     { key: 'nature', label: 'Nature', detail: 'Tidal marsh with boardwalks and memory posts, forest canopy, fire-edge mosaic', color: NATURE['Tidal marsh'],
-      layers: ['plan-nature', 'flair-mosaic', 'flair-goats', 'flair-walk-shadow', 'flair-walk', 'flair-memory', 'flair-posts'] },
+      layers: ['plan-nature', 'plan-marsh-tex', 'plan-marsh-glint', 'plan-forest-tex', 'flair-mosaic', 'flair-goats', 'flair-walk-shadow', 'flair-walk', 'flair-memory', 'flair-posts'] },
   ];
   const FM = window.PLAN_FLAIR_META;
   if (FM) SMART.push({ key: 'warn', label: 'Warning chain (concept)', detail: `${fmt(FM.warn.sensors)} sensors in the marsh and on the slopes; every alert names a safe harbour`,
@@ -191,6 +191,21 @@
     const add = (l, before) => map.addLayer(Object.assign({}, l, { layout: Object.assign({ visibility: 'none' }, l.layout) }), before);
     add({ id: 'plan-nature', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'nature'],
       paint: { 'fill-color': ['match', ['get', 'name'], ...Object.entries(NATURE).flat(), '#2e7d32'], 'fill-opacity': 0.6 } }, below);
+    // marsh: water patches and reed strokes, with a slow glint; forest: tree crowns (drawing only)
+    pattern('pat-marsh', '#3fbf9a', (g) => {
+      g.fillStyle = 'rgba(40,120,170,.55)'; for (const [x, y, w, h] of [[2, 3, 12, 6], [18, 14, 11, 5], [6, 22, 9, 6], [24, 26, 7, 4]]) { g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); }
+      g.strokeStyle = 'rgba(30,90,50,.7)'; g.lineWidth = 1; g.beginPath();
+      for (const [x, y] of [[16, 4], [19, 6], [28, 3], [3, 15], [7, 13], [12, 17], [27, 20], [17, 27], [21, 29], [30, 12]]) { g.moveTo(x, y + 4); g.lineTo(x - 1, y); g.moveTo(x + 1, y + 4); g.lineTo(x + 2, y + 0.5); }
+      g.stroke();
+    });
+    pattern('pat-glint', 'rgba(0,0,0,0)', (g) => { g.fillStyle = 'rgba(255,255,255,.9)'; for (const [x, y] of [[6, 5], [22, 16], [10, 25], [27, 28]]) g.fillRect(x, y, 3, 1); });
+    pattern('pat-forest', '#1d4d24', (g) => { for (const [x, y, r] of [[6, 6, 5], [18, 5, 6], [28, 10, 4], [11, 17, 6], [24, 21, 6], [5, 27, 5], [17, 28, 4], [30, 29, 3]]) { dot(g, x, y, r, '#2a6b31'); dot(g, x - 1.2, y - 1.2, r * 0.5, '#3a8a40'); } });
+    add({ id: 'plan-marsh-tex', type: 'fill', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'nature'], ['==', ['get', 'name'], 'Tidal marsh']],
+      paint: { 'fill-pattern': 'pat-marsh', 'fill-opacity': 0.9 } }, below);
+    add({ id: 'plan-marsh-glint', type: 'fill', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'nature'], ['==', ['get', 'name'], 'Tidal marsh']],
+      paint: { 'fill-pattern': 'pat-glint', 'fill-opacity': 0.5 } }, below);
+    add({ id: 'plan-forest-tex', type: 'fill', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'nature'], ['==', ['get', 'name'], 'Forest canopy']],
+      paint: { 'fill-pattern': 'pat-forest', 'fill-opacity': 0.9 } }, below);
     add({ id: 'plan-transit', type: 'fill', source: 'transit', paint: { 'fill-color': C.transit, 'fill-opacity': DARK ? 0.12 : 0.07 } });
     add({ id: 'plan-transit-line', type: 'line', source: 'transit', paint: { 'line-color': C.transit, 'line-width': 1.4, 'line-opacity': 0.6, 'line-dasharray': [3, 2] } });
     // district cells (the saved shapes): flat, faint outline only (an invisible fill keeps them clickable); streets stay free
@@ -198,28 +213,45 @@
       paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
     add({ id: 'plan-cell-outline', type: 'line', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
       paint: { 'line-color': ['match', ['get', 'project'], 'D', C.roofRim, C.keptCell], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.3, 16, 1.2], 'line-opacity': 0.45 } });
-    add({ id: 'plan-solar', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'],
-      paint: { 'fill-extrusion-color': C.solar, 'fill-extrusion-base': 0.5, 'fill-extrusion-height': 2, 'fill-extrusion-opacity': 0.85 } });
+    // solar marsh: the marsh stays visible; panel rows on posts above the 2.83 m worst-case water level (drawing only)
+    add({ id: 'plan-solar', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'], paint: { 'fill-color': C.solar, 'fill-opacity': 0.08 } });
+    add({ id: 'plan-solar-posts', type: 'fill-extrusion', source: 'plan', minzoom: 14, filter: ['==', ['get', 'layer'], 'solar_post'],
+      paint: { 'fill-extrusion-color': '#9e9e9e', 'fill-extrusion-height': 3.0, 'fill-extrusion-opacity': 1 } });
+    add({ id: 'plan-solar-panels', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar_panel'],
+      paint: { 'fill-extrusion-color': '#1f3f8a', 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 1 } });
     // Cool Blocks (D cells, illustrative massing): green courtyard with trees, perimeter ring with gold roof edge
     add({ id: 'plan-cb-court', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_court'], paint: { 'fill-color': '#7cc47a', 'fill-opacity': 0.95 } });
     add({ id: 'plan-cb-ring', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_ring'],
       paint: { 'fill-extrusion-color': C.raised, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
-    add({ id: 'plan-cb-rim', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_ring'],
+    add({ id: 'plan-cb-rim', type: 'fill-extrusion', source: 'plan', minzoom: 14, filter: ['==', ['get', 'layer'], 'cb_ring'],
       paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-opacity': 1 } });
-    add({ id: 'plan-cb-roof', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_roof'],
+    add({ id: 'plan-cb-roof', type: 'fill-extrusion', source: 'plan', minzoom: 14, filter: ['==', ['get', 'layer'], 'cb_roof'],
       paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.5], 'fill-extrusion-opacity': 1 } });
     add({ id: 'plan-cb-trees', type: 'circle', source: 'plan', minzoom: 14.5, filter: ['==', ['get', 'layer'], 'cb_trees'],
       paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 14.5, 1.2, 18, 7], 'circle-color': '#2e7d32', 'circle-stroke-color': '#a5d6a7', 'circle-stroke-width': 1, 'circle-pitch-alignment': 'map' } });
     // raised D buildings: gold roof edge = a thin gold cap on the full footprint, with a slightly smaller anthracite roof on top
-    add({ id: 'plan-raised-rim', type: 'fill-extrusion', source: 'buildings', filter: ['==', ['get', 'up'], 1],
+    add({ id: 'plan-raised-rim', type: 'fill-extrusion', source: 'buildings', minzoom: 14.5, filter: ['==', ['get', 'up'], 1],
       paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'ph'], 'fill-extrusion-height': ['+', ['get', 'ph'], 0.4], 'fill-extrusion-opacity': 1 } });
     map.addSource('plan-roofs', { type: 'geojson', data: raisedRoofs(), maxzoom: 15, buffer: 32 });
-    add({ id: 'plan-raised-roof', type: 'fill-extrusion', source: 'plan-roofs',
+    add({ id: 'plan-raised-roof', type: 'fill-extrusion', source: 'plan-roofs', minzoom: 14.5,
       paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['get', 'ph'], 'fill-extrusion-height': ['+', ['get', 'ph'], 0.5], 'fill-extrusion-opacity': 1 } });
     add({ id: 'plan-dike', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'dike'],
       paint: { 'fill-extrusion-color': C.dike, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95 } });
     add({ id: 'plan-wind', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'wind'],
       paint: { 'fill-extrusion-color': C.wind, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95 } });
+    // wind turbines: tower (plan-wind), nacelle box at the hub, rotor drawn on a 2D canvas (rotor diameter from annahmen: 100 m)
+    const turb = window.PLAN.features.filter((f) => f.properties.layer === 'wind').map((f) => {
+      const r = f.geometry.coordinates[0]; let x = 0, y = 0; for (let i = 0; i < r.length - 1; i++) { x += r[i][0]; y += r[i][1]; }
+      return { c: [x / (r.length - 1), y / (r.length - 1)], hub: f.properties.hub_height_m };
+    });
+    window.__turbines = turb;
+    map.addSource('plan-nacelle', { type: 'geojson', data: { type: 'FeatureCollection', features: turb.map((t) => {
+      const kx = 1 / (111320 * Math.cos(t.c[1] * Math.PI / 180)), ky = 1 / 110540, [x, y] = t.c;
+      return { type: 'Feature', properties: { base: t.hub - 2, top: t.hub + 2.5 }, geometry: { type: 'Polygon', coordinates: [[[x - 7 * kx, y - 2.2 * ky], [x + 4 * kx, y - 2.2 * ky], [x + 4 * kx, y + 2.2 * ky], [x - 7 * kx, y + 2.2 * ky], [x - 7 * kx, y - 2.2 * ky]]] } };
+    }) } });
+    add({ id: 'plan-nacelle', type: 'fill-extrusion', source: 'plan-nacelle',
+      paint: { 'fill-extrusion-color': '#f5f5f5', 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 1 } });
+    rotorCanvas(turb);
     if (window.PLAN_FLAIR) flairLayers(add, below);
     ready = true;
     // hatched hazard zones on top of all plan layers, points above them
@@ -268,14 +300,14 @@
     area_km2: 'Area (km²)', new_nature_ha: 'New nature (ha)', MW: 'Capacity (MW)', GWh_per_year: 'Yield (GWh/year)',
     wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)', hub_height_m: 'Hub height (m, = height of the wind data)', footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²',
     radius_m: 'Radius (m)', residents_within_today: 'Residents within, today', residents_within_plan: 'Residents within, plan',
-    call_id: 'Receipt (call_id)', source: 'Source / step' };
+    panel_low_m: 'Panel lower edge (m): above the 2.83 m worst-case water level (check_city 61215bd196d80e46); drawing', call_id: 'Receipt (call_id)', source: 'Source / step' };
   const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
-    solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'hub_height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
+    solar: ['MW', 'GWh_per_year', 'panel_low_m', 'call_id'], wind: ['wind_power_W_m2', 'hub_height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
     substation: ['call_id'], dike: ['height_m', 'residents', 'source'], transit: ['radius_m', 'residents_within_today', 'residents_within_plan', 'source'] };
   const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
   const inRing = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
   const inCell = (ll, g) => { const pt = [ll.lng !== undefined ? ll.lng : ll[0], ll.lat !== undefined ? ll.lat : ll[1]]; const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polys.some((p) => inRing(pt, p[0])); };
-  const COOL = 'Cool Blocks: perimeter blocks up to 5–6 storeys around green courtyards (model: Barcelona superblocks). Towers stay. Illustrative massing; scored numbers come from the submitted shapes.';
+  const COOL = 'Cool Blocks: perimeter blocks of 5 storeys around green courtyards (model: Barcelona superblocks). Towers stay. Illustrative massing; scored numbers come from the submitted shapes.';
   function popup(f, lngLat) {
     let p = f.properties;
     if (p.layer === 'cb_ring' || p.layer === 'cb_court') {
@@ -394,6 +426,40 @@
     map.addImage(id, g.getImageData(0, 0, size, size), { pixelRatio: 2 });
   }
   const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  // rotors: three blades per turbine, perpendicular to the view, turning slowly (illustrative; 100 m rotor = annahmen.wind_rotor_d_m)
+  function rotorCanvas(turb) {
+    const cv = document.createElement('canvas'); cv.id = 'rotor-fx';
+    cv.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2';
+    map.getCanvasContainer().appendChild(cv);
+    const g = cv.getContext('2d'), D = (window.PLAN_META && window.PLAN_META.rotor_d_m) || 100;
+    let ang = 0, last = performance.now(), drawn = false;
+    const frame = (now) => {
+      requestAnimationFrame(frame);
+      const dt = (now - last) / 1000; last = now;
+      const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
+      const vis = ready && mode === 'plan' && smartOn.has('energy') && turb.some((t) => { const q = map.project(t.c); return q.x > -200 && q.x < w + 200 && q.y > -400 && q.y < h + 200; });
+      if (!vis) { if (drawn) { g.clearRect(0, 0, cv.width, cv.height); drawn = false; } return; }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      g.clearRect(0, 0, w, h); drawn = true;
+      ang += dt * 0.9;
+      const pitch = map.getPitch() * Math.PI / 180;
+      for (const t of turb) {
+        const p0 = map.project(t.c); if (p0.x < -200 || p0.y < -400 || p0.x > w + 200 || p0.y > h + 200) continue;
+        const p1 = map.project([t.c[0] + 100 / (111320 * Math.cos(t.c[1] * Math.PI / 180)), t.c[1]]);
+        const s = Math.hypot(p1.x - p0.x, p1.y - p0.y) / 100;            // screen px per metre at this place
+        if (s < 0.02) continue;
+        const hx = p0.x, hy = p0.y - t.hub * s * Math.sin(pitch), L = D / 2 * s;
+        g.lineCap = 'round';
+        for (let k = 0; k < 3; k++) {
+          const a = ang + k * 2 * Math.PI / 3, ex = hx + Math.cos(a) * L, ey = hy + Math.sin(a) * L;
+          g.strokeStyle = 'rgba(80,80,80,.55)'; g.lineWidth = Math.max(2, 3.2 * s + 1.5); g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
+          g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1.2, 3.2 * s); g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke();
+        }
+        g.fillStyle = '#ffffff'; g.strokeStyle = '#777'; g.lineWidth = 1; g.beginPath(); g.arc(hx, hy, Math.max(2, 2.5 * s), 0, Math.PI * 2); g.fill(); g.stroke();
+      }
+    };
+    requestAnimationFrame(frame);
+  }
   function flairLayers(add, below) {
     // patterns: broadleaf canopy (dark green), orchard (trees in rows), grazed meadow (light green, goats as symbols)
     pattern('pat-broadleaf', '#24572b', (g) => { for (const [x, y, r] of [[7, 8, 6], [22, 6, 5], [15, 20, 7], [29, 22, 5], [5, 27, 5]]) { dot(g, x, y, r, '#2f7a37'); dot(g, x - 1.5, y - 1.5, r * 0.45, '#3d9445'); } });
@@ -587,7 +653,8 @@
   setInterval(() => {
     if (!ready || mode !== 'plan' || !smartOn.has('energy')) return;
     t += 0.25;
-    map.setPaintProperty('plan-solar', 'fill-extrusion-color', `hsl(${214 + 6 * Math.sin(t)}, 70%, ${50 + 8 * Math.sin(t * 1.3)}%)`);
+    map.setPaintProperty('plan-solar-panels', 'fill-extrusion-color', `hsl(${220 + 5 * Math.sin(t)}, 62%, ${32 + 6 * Math.sin(t * 1.3)}%)`);
+    if (map.getLayer('plan-marsh-glint')) map.setPaintProperty('plan-marsh-glint', 'fill-opacity', 0.35 + 0.35 * Math.sin(t * 0.9));
   }, 250);
   if (map.loaded()) addLayers(); else map.on('load', addLayers);
 })();

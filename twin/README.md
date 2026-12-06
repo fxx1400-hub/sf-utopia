@@ -70,22 +70,22 @@ This is a **number of buildings**, not the same measure as `check_city`. The sco
 | `window.PLAN_BALANCE` | Per hazard: people and built footprint today (`check_city` `61215bd196d80e46`) and in the plan (`read_sites` on the 369 saved shapes, final ref `01a4c78cefa7cece`), from `data/plan_balance.json`. |
 | `window.PLAN_META`, `window.PLAN_GLANCE` | Refs, counts, and the "At a glance" lines (values from `data/konzept_zahlen.json`). |
 | `window.PLAN_HIDE` | One digit per building of `data/buildings.js`: 0 outside every plan shape, 1 on cleared land, 2 in a new district (D) cell, 3 in a kept district cell, 4 on cleared land in the tidal marsh (traced by memory posts). The page checks count, first and last id. |
-| `window.PLAN_HEIGHT` | One height per building with digit 2 (D buildings still shown): towers in Cool Blocks keep `height_m`; variant A: max(`height_m`, 5 × 3.2 m). 9,144 buildings. Digit 5 in `PLAN_HIDE` = low building replaced by a Cool Block ring (23,482). `cool_blocks` holds the per-cell check. |
+| `window.PLAN_HEIGHT` | One height per building with digit 2 (D buildings shown): variant A max(`height_m`, 5 × 3.2 m) (6 × 3.2 m where the cell needs it); towers in Cool Blocks keep `height_m`. 31,440 buildings. Digit 5 in `PLAN_HIDE` = low building replaced by a Cool Block ring (1,186). `cool_blocks` holds the showcases and the per-cell check. |
 | `window.PLAN_FLAIR`, `window.PLAN_FLAIR_META` | Boardwalks, fire-edge mosaic cells, sensors (concept), brake points on metro / light rail, and their counts; see [docs/06](../docs/06-new-elements.md). |
 
 What is drawn in Plan view:
 
 | `layer` | Drawn as | Click shows |
 |---|---|---|
-| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable). Illustrative massing ([docs/06](../docs/06-new-elements.md#cool-blocks-how-the-twin-draws-the-new-districts-illustrative-massing)): **Cool Blocks** (`cb_ring` 5–6 floors, anthracite with gold roof edge; `cb_court` green courtyard; `cb_trees`) where a street block allows it, taller buildings stay; elsewhere today's footprints at max(height_m, 16 m) (`PLAN_HEIGHT`). Streets stay free. | residents, floors, built_m2; Cool Block text; raised building text |
+| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable). Illustrative massing ([docs/06](../docs/06-new-elements.md#cool-blocks-how-the-twin-draws-the-new-districts-illustrative-massing)): today's footprints at max(height_m, 5 × 3.2 m), 6 floors where the cell needs it (`PLAN_HEIGHT`), anthracite with gold roof edge; **Cool Blocks** (`cb_ring`, `cb_court`, `cb_trees`) only in 3 showcase districts (Mission, SoMa, Sunset); towers stay. Streets stay free. | residents, floors, built_m2; Cool Block text; raised building text |
 | `district`, project `bestand` (1,798 cells) | faint flat outline; the real buildings unchanged (`height_m`, neutral grey; without `height_m` flat as in Today) | residents, floors, built_m2 |
-| `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) as three covers (see below); under the hazard zones | residents_today, area_km2, new_nature_ha |
+| `nature` | tidal marsh (A) with water patches, reeds and a slow glint, forest canopy (C) with tree crowns, fire-edge mosaic (B) as three covers (see below); under the hazard zones | residents_today, area_km2, new_nature_ha |
 | `boardwalk` | the 877 km of roads in the marsh as narrow wooden boardwalks; outlines of the 20,694 removed marsh buildings, with 1.5 m posts at their corners near the camera (zoom ≥ 15, at most 6,000 posts) | length, number of buildings |
 | `mosaic` | fire-edge cells as broadleaf woodland (dark green), orchard (trees in rows) or grazed meadow (light green, goats from zoom 14.5); the cover is fixed per 300 m patch | area, cells per cover |
 | `sensor` | 287 sensors (concept) on a 500 m grid in the marsh and on the slopes; "Play warning chain" runs the alert example | – |
 | quake automation | while "Earthquake + liquefaction" plays (Today and Plan): metro / light rail lines, 106 brake points, 31 safe substations and the early-warning panel | – |
-| `solar` | solar marsh, blue, raised 0.5–2 m, shimmering | MW, GWh/year, call_id |
-| `wind` | Windmill Gate: 8 white columns up to the hub height of 100 m (the height of the wind data; own choice, call log) | wind power W/m², hub height, call_id |
+| `solar` | solar marsh: faint area (clickable) with panel rows on posts (`solar_panel`, `solar_post`), lower edge 3.0 m above the 2.83 m worst-case water level; the marsh shows between the rows | MW, GWh/year, panel lower edge, call_id |
+| `wind` | Windmill Gate: 8 turbines: tower to the hub height of 100 m (the height of the wind data; own choice, call log), nacelle, three blades of a 100 m rotor (`annahmen.wind_rotor_d_m`) drawn on a 2D canvas, turning slowly | wind power W/m², hub height, call_id |
 | `harbour` | 1,507 small green points from zoom 14, drawn on top so they stay visible in the worst case | footprint_m2, places at 3.5 m² |
 | `substation` | 31 yellow points | call_id |
 | `dike` | ring 12–16 m around the Ferry Building, 3.5 m high, no homes | the worst-case water level note |
@@ -118,7 +118,7 @@ Files: `live.html`, `live.css`, `live.js`; same data files as above.
   - an event log
 - **What is data:** the zones, the building count per zone (own count), the hotspot (the ~400 m cell with the most zone buildings, computed in the browser), and people and footprint in the zone (`check_city`, shown only when the scenario ends).
 - **What is illustrative:** the order and speed in which buildings light up, and the camera. PangeAI zones are static maps, not simulations of how an event unfolds.
-- **Also illustrative (Plan view):** the tree, orchard and goat patterns of the fire-edge mosaic and which cover goes where, the 1.5 m memory posts, the 500 m sensor grid (concept), the alert card text and the timing of the warning chain, the gold roof edge and roof panel of raised buildings, and the whole Cool Block massing (rings, courtyards, trees).
+- **Also illustrative (Plan view):** the tree, orchard and goat patterns of the fire-edge mosaic and which cover goes where, the 1.5 m memory posts, the 500 m sensor grid (concept), the alert card text and the timing of the warning chain, the gold roof edge and roof panel of raised buildings, the whole massing of the new districts (variant A heights, Cool Block rings, courtyards, trees), the solar panel rows and posts, the turning rotors, the marsh and forest textures.
   - Earthquake: a ring wave from the map centre (no epicentre is modelled) and a screen shake.
   - Landslide: whole 1 km cells switch in random order.
   - Wildfire: spreads outward from the densest wildfire cell, with a glow layer.
