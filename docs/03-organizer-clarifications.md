@@ -108,7 +108,7 @@ Answers:
 - [x] Team / org name in the README (so PangeAI can find our calls)
 - [x] Justification for new elements and defences (code or docs): `docs/06-new-elements.md`
 - [x] Vision model pipeline documented (if attempted): `bonus/`
-- [x] Video recorded from the 3D twin, with PangeAI logo and intro: `film/`, https://youtu.be/vyfMqz5YiTQ
+- [x] Video recorded from the 3D twin, with PangeAI logo and intro: `film/`, https://youtu.be/PF1TPcnoQqg
 
 ## Implications for RSI City
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.

@@ -21,9 +21,9 @@ A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400
 
 ### Then watch the one-minute film
 
-[![RSI City: the one-minute film](https://img.youtube.com/vi/vyfMqz5YiTQ/maxresdefault.jpg)](https://youtu.be/vyfMqz5YiTQ)
+[![RSI City: the one-minute film](https://img.youtube.com/vi/PF1TPcnoQqg/maxresdefault.jpg)](https://youtu.be/PF1TPcnoQqg)
 
-*San Francisco 2100: Everyone Stays, No One in Harm's Way.* YouTube: https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v3.zip`](film/rsi-city-film-v3.zip) · every number in the film with its receipt: [`film/README.md`](film/README.md)
+*San Francisco 2100: Everyone Stays, No One in Harm's Way.* YouTube: https://youtu.be/PF1TPcnoQqg · zipped MP4: [`film/rsi-city-film-v3.zip`](film/rsi-city-film-v3.zip) · every number in the film with its receipt: [`film/README.md`](film/README.md)
 
 ### The submitted plan
 
@@ -39,7 +39,7 @@ A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400
 | Sustainable (15) | 5,366 ha of new nature, 0 ha of green land built over | [At a glance](#at-a-glance), [L119](data/call-log.csv?plain=1#L119), [L115](data/call-log.csv?plain=1#L115) |
 | Flair (40) | New elements, each with a hazard check: solar marsh, Windmill Gate, Cool Blocks, warning chain; solar + wind 851 GWh/yr | [`docs/06`](docs/06-new-elements.md), [Highlights](#highlights), [L143–144](data/call-log.csv?plain=1#L143-L144) |
 | Twin (opens in the browser, no install) | 162,801 buildings in 3D, Today and Plan, "Trigger the worst case" | [`twin/live.html`](https://fxx1400-hub.github.io/sf-utopia/twin/live.html), [`twin/README.md`](twin/README.md) |
-| Film | 1 minute | [YouTube](https://youtu.be/vyfMqz5YiTQ), [`film/README.md`](film/README.md) |
+| Film | 1 minute | [YouTube](https://youtu.be/PF1TPcnoQqg), [`film/README.md`](film/README.md) |
 | Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers), self-audit of 5 random numbers: [`docs/08-self-audit.md`](docs/08-self-audit.md) |
 
 | Today, worst case | Plan, worst case |
@@ -90,7 +90,7 @@ Every hazard on, in the plan: the homes stand outside every scored zone.
 | Digital twin | [`twin/`](twin/) | done (Today and Plan, all hazards, worst case, highlights) |
 | New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
 | Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
-| Film (1 min) | [`film/`](film/), https://youtu.be/vyfMqz5YiTQ | done |
+| Film (1 min) | [`film/`](film/), https://youtu.be/PF1TPcnoQqg | done |
 | Sources and expert input | [`docs/`](docs/), call log, [Expert input](#expert-input) | done |
 
 ## Bonus: our own model
