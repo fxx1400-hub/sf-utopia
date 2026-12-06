@@ -2,6 +2,8 @@
 
 One-minute film of the RSI City digital twin in action (formerly SF Utopia).
 
+**Team:** RSI City (solo: Felix Hagleitner) · PangeAI organization for our tool calls: Felix Hagleitner's Organization
+
 - **YouTube:** https://youtu.be/vyfMqz5YiTQ
 - **File:** [`rsi-city-film-v1.zip`](rsi-city-film-v1.zip) (MP4 inside: 61 s, 1920×1080, 30 fps, H.264 + AAC, about 36 MB)
 

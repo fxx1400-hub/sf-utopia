@@ -1,18 +1,33 @@
 # RSI City — San Francisco vs the Earth
 
-[![RSI City: the one-minute film](https://img.youtube.com/vi/vyfMqz5YiTQ/maxresdefault.jpg)](https://youtu.be/vyfMqz5YiTQ)
-
-**Judges: please watch the one-minute film first.**
-
 Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, TUM.ai Summit). RSI City was formerly called SF Utopia.
 
-**Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
+**Team:** RSI City (solo: Felix Hagleitner) · PangeAI organization for our tool calls: Felix Hagleitner's Organization
 
 **The idea:** every one of San Francisco's 831,816 residents stays in the city, but nobody lives in a scored hazard zone (landslide, liquefaction, wildfire, coastal and river flood): homes move onto safe ground near the trains, and the hazard land becomes marsh, forest, solar and wind.
 
-1. **Digital twin:** https://fxx1400-hub.github.io/sf-utopia/twin/live.html (start in Today, press "Trigger the worst case", then switch to Plan). *Note for the jury: the twin needs about 30 s to load its 162,801 buildings.* A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400-hub.github.io/sf-utopia/twin/index.html).
-2. **Film (1 min):** https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v1.zip`](film/rsi-city-film-v1.zip) · [`film/README.md`](film/README.md)
-3. **Submitted plan:** `save_shapes` final ref **`01a4c78cefa7cece`**, 369 shapes, 831,816 residents, 0 in every scored hazard zone: [Submitted plan](#submitted-plan), [`data/plan_shapes.geojson`](data/plan_shapes.geojson)
+[![RSI City digital twin, Plan view](docs/img/still_plan.jpg)](https://fxx1400-hub.github.io/sf-utopia/twin/live.html)
+
+### Start here: open the digital twin
+
+**https://fxx1400-hub.github.io/sf-utopia/twin/live.html** (opens in the browser, no install)
+
+1. Wait about 30 s until the 162,801 buildings load.
+2. Press "Trigger the worst case" (about 60 s; don't press Skip).
+3. Switch to Plan.
+4. Click the Highlights.
+
+A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400-hub.github.io/sf-utopia/twin/index.html).
+
+### Then watch the one-minute film
+
+[![RSI City: the one-minute film](https://img.youtube.com/vi/vyfMqz5YiTQ/maxresdefault.jpg)](https://youtu.be/vyfMqz5YiTQ)
+
+YouTube: https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v1.zip`](film/rsi-city-film-v1.zip) · [`film/README.md`](film/README.md)
+
+### The submitted plan
+
+`save_shapes` final ref **`01a4c78cefa7cece`**, 369 shapes, 831,816 residents, 0 in every scored hazard zone: [Submitted plan](#submitted-plan), [`data/plan_shapes.geojson`](data/plan_shapes.geojson)
 
 ## Scorecard: check us in 5 minutes
 
@@ -25,7 +40,7 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 | Flair (40) | New elements, each with a hazard check: solar marsh, Windmill Gate, Cool Blocks, warning chain; solar + wind 851 GWh/yr | [`docs/06`](docs/06-new-elements.md), [Highlights](#highlights), [L143–144](data/call-log.csv?plain=1#L143-L144) |
 | Twin (opens in the browser, no install) | 162,801 buildings in 3D, Today and Plan, "Trigger the worst case" | [`twin/live.html`](https://fxx1400-hub.github.io/sf-utopia/twin/live.html), [`twin/README.md`](twin/README.md) |
 | Film | 1 minute | [YouTube](https://youtu.be/vyfMqz5YiTQ), [`film/README.md`](film/README.md) |
-| Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers), self-audit of 5 random numbers: [`docs/07-self-audit.md`](docs/07-self-audit.md) |
+| Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers), self-audit of 5 random numbers: [`docs/08-self-audit.md`](docs/08-self-audit.md) |
 
 | Today, worst case | Plan, worst case |
 |---|---|
@@ -84,7 +99,7 @@ In [`bonus/`](bonus/) a random-forest classifier spots what already stands in Sa
 
 ## Submitted plan
 
-**Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
+**Team:** RSI City (solo: Felix Hagleitner) · PangeAI organization for our tool calls: Felix Hagleitner's Organization
 
 The plan we submitted with `save_shapes` is in [`data/plan_shapes.geojson`](data/plan_shapes.geojson): exactly the 369 home shapes we sent (districts from `data/konzept_zahlen_plan.geojson`, merged per project and grid cell). Each shape carries `residents`, `built_m2` (building footprint), `floors` and `floor_area_m2`. Projects (marsh solar, wind turbines, safe harbours, substations) and cleared land are not part of it.
 

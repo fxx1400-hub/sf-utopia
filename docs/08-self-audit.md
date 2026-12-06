@@ -1,6 +1,6 @@
 # Self-audit: five numbers re-checked
 
-On 6 Dec 2026 (07:32–07:50) we re-checked our own repo at commit `7e2393a`, the way the jury says it will ("We re-check five"). Five rows were drawn at random from every row of [`data/call-log.csv`](../data/call-log.csv) with a number in its result (`random.seed(20261206)`). Each number was recomputed, or read again with a read-only PangeAI call. No `save_shapes`.
+On 6 Dec 2026 (07:32–07:50) we re-checked our own repo at commit `7e2393a`, the way the jury says it will ("We re-check five"). Five rows were drawn at random from every row of [`data/call-log.csv`](../data/call-log.csv) with a number in its result (`random.seed(20261206)`). Each number was recomputed, or read again with a read-only PangeAI call. No `save_shapes`. The three `read_sites` calls are in the call log as self-audit rows, [L289–L291](../data/call-log.csv?plain=1#L289-L291).
 
 | Row | Number | Re-checked with | Result |
 |---|---|---|---|
