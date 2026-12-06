@@ -180,7 +180,8 @@
     await ensureDrone();
     const [hx, hy] = s.hot.lngLat, rx = 0.0055, ry = 0.0042;     // ~480 x 470 m around the hotspot
     const sub = [], subIdx = [];
-    for (let i = 0; i < N && sub.length < 4000; i++) if (Math.abs(cx[i] - hx) < rx && Math.abs(cy[i] - hy) < ry) { sub.push(F[i]); subIdx.push(i); }
+    const inPlan = mode === 'plan' && plan;                     // Plan view: buildings on cleared land are gone
+    for (let i = 0; i < N && sub.length < 4000; i++) if (Math.abs(cx[i] - hx) < rx && Math.abs(cy[i] - hy) < ry && !(inPlan && cleared[i])) { sub.push(F[i]); subIdx.push(i); }
     droneIds = new Set(sub.map((f) => f.properties.id));
     dq = []; parts = []; clearSlides();
     drone.removeFeatureState({ source: 'b' });
@@ -191,7 +192,7 @@
     // calm close-up of a few houses at the hotspot (closer for wildfire); the camera stays there for the whole scenario
     drone.jumpTo({ center: s.hot.lngLat, zoom: s.key === 'w' ? CLOSE_ZOOM + 0.7 : CLOSE_ZOOM + 0.3, pitch: 62 });
     refreshDronePaint();
-    $('cam-pos').textContent = `${hy.toFixed(4)}°N ${Math.abs(hx).toFixed(4)}°W · hotspot ${fmt(s.hot.n)} bldg`;
+    $('cam-pos').textContent = `${hy.toFixed(4)}°N ${Math.abs(hx).toFixed(4)}°W · hotspot ${fmt(s.hot.n)} bldg` + (inPlan ? ' today · plan view' : '');
   }
   function refreshDronePaint() {
     if (!drone || !drone.getLayer('b3')) return;
@@ -372,6 +373,24 @@
   };
 
   // ---------- playback ----------
+  // Plan view: the KPI cards compare plan and status quo. Buildings: zone buildings that still stand in the plan
+  // (not on cleared land; same rule as the red count in live.html) vs all zone buildings today (own count).
+  // People and footprint: PLAN_BALANCE (read_sites on the final ref) vs check_city.
+  const kLab = (id) => $(id).parentElement.querySelector('label'), kSm = (id) => $(id).parentElement.querySelector('small');
+  const KDEF = { 'k-bld': ['Buildings hit', 'Plan: buildings hit', null], 'k-res': ['People in zone today', 'Plan: people in zone', 'check_city'],
+    'k-m2': ['Footprint m² today', 'Plan: footprint m²', 'check_city'] };
+  function kpiMode(st) {
+    for (const id in KDEF) { kLab(id).textContent = KDEF[id][st.P ? 1 : 0]; if (KDEF[id][2]) kSm(id).textContent = KDEF[id][2]; }
+  }
+  function kpiFinal(st) {
+    const h = hzOf[st.s.key], b = st.B;
+    $('k-bld').textContent = fmt(st.P ? st.pTotal : st.s.total);
+    if (st.P && b) {
+      $('k-res').textContent = fmt(b.residents); kSm('k-res').textContent = `status quo ${fmt(h.residents)}`;
+      $('k-m2').textContent = fmt(b.built_m2); kSm('k-m2').textContent = `status quo ${fmt(h.built)}`;
+    } else { $('k-res').textContent = fmt(h.residents); $('k-m2').textContent = fmt(h.built); }
+  }
+
   let cur = null;          // running scenario state
   let seq = null;          // running sequence
 
@@ -382,7 +401,9 @@
     if (cur) finish(true);
     ensureFx();
     return new Promise((resolve) => {
-      const st = { s, t0: performance.now(), ptr: 0, flashes: [], samples: [[0, 0]], lineIdx: 0, ms: [0.25, 0.5, 0.75], fire: [], tick: 0, resolve, raf: 0 };
+      const P = !!(mode === 'plan' && plan), B = (window.PLAN_BALANCE || {})[s.key];
+      let pTotal = s.total; if (P) { pTotal = 0; for (const i of s.list) if (!cleared[i]) pTotal++; }
+      const st = { s, P, B, pTotal, pHit: 0, t0: performance.now(), ptr: 0, flashes: [], samples: [[0, 0]], lineIdx: 0, ms: [0.25, 0.5, 0.75], fire: [], tick: 0, resolve, raf: 0 };
       cur = st;
       animKey = s.key; active.delete(s.key);
       update(); setStatus('SCENARIO · ' + s.name.toUpperCase());
@@ -393,7 +414,8 @@
       // feed
       feed.style.setProperty('--fc', s.color);
       $('f-title').textContent = s.name;
-      $('k-bld').textContent = '0'; $('k-bld-of').textContent = 'of ' + fmt(s.total);
+      kpiMode(st);
+      $('k-bld').textContent = '0'; $('k-bld-of').textContent = P ? `status quo ${fmt(s.total)}` : 'of ' + fmt(s.total);
       for (const id of ['k-res', 'k-m2']) { $(id).textContent = '—'; $(id).classList.remove('reveal'); }
       logEl.innerHTML = '';
       feed.classList.add('open');
@@ -402,6 +424,8 @@
       const items = [`${s.name.toUpperCase()}`, `${fmt(s.total)} buildings in the zone (own count)`,
         `${fmt(h.residents)} people in the zone (PangeAI check_city)`, `${fmt(h.built)} m² built footprint`,
         `hotspot: ${fmt(s.hot.n)} buildings in one ~400 m cell`, 'scenario playback of hazard maps, not real news'];
+      if (P) items.splice(1, 0, `PLAN VS STATUS QUO: ${fmt(pTotal)} vs ${fmt(s.total)} buildings in the zone`,
+        ...(B ? [`${fmt(B.residents)} vs ${fmt(h.residents)} people in the zone`] : []));
       const line = items.join('   ●   ') + '   ●   ';
       $('tick-text').textContent = line + line;
       $('breaking-text').textContent = s.name;
@@ -423,6 +447,7 @@
     const id = F[i].properties.id;
     map.setFeatureState({ source: 'buildings', id }, flash ? { hit: true, flash: true } : { hit: true });
     if (drone && droneIds.has(id)) { drone.setFeatureState({ source: 'b', id }, flash ? { hit: true, flash: true } : { hit: true }); droneHit(i, st.s.key, now); st.lastDrone = i; }
+    if (!st.P || !cleared[i]) st.pHit++;
     if (flash) st.flashes.push([id, now]);
     if (st.s.key === 'w') st.fire.push(i);
   }
@@ -473,11 +498,13 @@
     // feed
     $('f-clock').textContent = clock(el); $('cam-clock').textContent = clock(el);
     $('f-bar').style.width = (t * 100).toFixed(1) + '%';
-    $('k-bld').textContent = fmt(st.ptr);
+    $('k-bld').textContent = fmt(st.P ? st.pHit : st.ptr);
     if (st.tick % 4 === 0) { st.samples.push([el, st.ptr]); drawSpark(st.samples, s.total, s.color); }
     while (st.lineIdx < s.lines.length && s.lines[st.lineIdx][0] <= t) { const [, txt, c] = s.lines[st.lineIdx++]; log(el, txt, c); }
     while (st.ms.length && st.ptr >= st.ms[0] * s.total) {
-      log(el, `${Math.round(st.ms.shift() * 100)}% of zone buildings lit: ${fmt(st.ptr)} of ${fmt(s.total)}.`, '');
+      const pc = Math.round(st.ms.shift() * 100);
+      log(el, st.P ? `${pc}% of the zone reached: ${fmt(st.pHit)} buildings hit in the plan vs ${fmt(st.ptr)} today.`
+                   : `${pc}% of zone buildings lit: ${fmt(st.ptr)} of ${fmt(s.total)}.`, '');
     }
     if (t >= 1 && st.ptr >= s.total && !st.flashes.length) return complete(st);
     st.raf = requestAnimationFrame(() => step(st));
@@ -486,11 +513,12 @@
   function complete(st) {
     const s = st.s, h = hzOf[s.key], el = performance.now() - st.t0;
     st.samples.push([Math.min(el, DUR), s.total]); drawSpark(st.samples, s.total, s.color);
-    $('k-bld').textContent = fmt(s.total);
-    $('k-res').textContent = fmt(h.residents); $('k-m2').textContent = fmt(h.built);
+    kpiFinal(st);
     $('k-res').classList.add('reveal'); $('k-m2').classList.add('reveal');
     log(el, `Zone complete: ${fmt(s.total)} buildings with their centre in the zone (own count).`, 'warn');
     log(el, `${fmt(h.residents)} people and ${fmt(h.built)} m² built footprint in the zone (check_city, call_id ${CC}).`, 'warn');
+    if (st.P) log(el, `Plan vs status quo: ${fmt(st.pTotal)} vs ${fmt(s.total)} buildings in the zone (the rest stand on cleared land)` +
+      (st.B ? `; ${fmt(st.B.residents)} vs ${fmt(h.residents)} people (read_sites on the final ref vs check_city).` : '.'), 'ok');
     log(el, `Hotspot cell (~400 m): ${fmt(s.hot.n)} zone buildings at ${s.hot.lngLat[1].toFixed(4)}°N ${Math.abs(s.hot.lngLat[0]).toFixed(4)}°W.`, 'ok');
     finish(false);
   }
@@ -514,8 +542,7 @@
     $('f-bar').style.width = '100%';
     if (aborted) {
       const h = hzOf[st.s.key];
-      $('k-bld').textContent = fmt(st.s.total);
-      $('k-res').textContent = fmt(h.residents); $('k-m2').textContent = fmt(h.built);
+      kpiFinal(st);
       log(performance.now() - st.t0, `Skipped to the end: ${fmt(st.s.total)} buildings, ${fmt(h.residents)} people in the zone (check_city).`, 'warn');
     }
     st.resolve();
