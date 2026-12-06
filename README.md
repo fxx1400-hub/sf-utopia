@@ -25,7 +25,7 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 | Flair (40) | New elements, each with a hazard check: solar marsh, Windmill Gate, Cool Blocks, warning chain; solar + wind 851 GWh/yr | [`docs/06`](docs/06-new-elements.md), [Highlights](#highlights), [L143–144](data/call-log.csv?plain=1#L143-L144) |
 | Twin (opens in the browser, no install) | 162,801 buildings in 3D, Today and Plan, "Trigger the worst case" | [`twin/live.html`](https://fxx1400-hub.github.io/sf-utopia/twin/live.html), [`twin/README.md`](twin/README.md) |
 | Film | 1 minute | [YouTube](https://youtu.be/vyfMqz5YiTQ), [`film/README.md`](film/README.md) |
-| Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers) |
+| Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers), self-audit of 5 random numbers: [`docs/07-self-audit.md`](docs/07-self-audit.md) |
 
 | Today, worst case | Plan, worst case |
 |---|---|
