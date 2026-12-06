@@ -95,7 +95,7 @@ for f in src:
              'residents': p['residents'], 'floors': p['floors'], 'built_m2': p['built_m2'],
              'height_m': round(p['floors'] * 3.2, 1), 'zones': z, 'source': p['source']}
         out.append({'type': 'Feature', 'properties': q, 'geometry': f['geometry']})
-        districts.append((poly, p['project'], z, p['floors']))
+        districts.append((poly, p['project'], z, p['floors'], p['residents']))
         # the twin draws the real buildings of the cell (see PLAN_HEIGHT below), not a block
     elif k == 'cleared':
         proj, name, layer, color, key = CLEARED[p['name']]
@@ -181,13 +181,121 @@ pi, ai = tree.query(P, predicate='intersects')
 mask = np.zeros(len(pts), np.int8); cellof = np.full(len(pts), -1)
 for b, a in zip(pi[::-1], ai[::-1]):  # first hit wins (areas do not overlap)
     mask[b] = codes[a]; cellof[b] = a
-# --- plan height of buildings in new-district (D) cells: max(height_m, floors of the cell x 3.2 m); never lower than today.
-# Buildings without height_m in a D cell get floors x 3.2 m. Kept-district buildings keep height_m (or stay flat).
-plan_h = []
+# --- Cool Blocks: illustrative massing of the new-district (D) cells. The scored numbers stay those of the saved shapes.
+# B "Cool Block": street blocks from the vehicle roads (roads_f8fece2d.geojson); low buildings (height_m <= 10 m or no height)
+#   in the block give way to a closed perimeter ring along the block edge (13 m deep, 5 floors x 3.2 m; 6 if the cell needs it)
+#   around a green courtyard; taller buildings stay. Rings are cut away from streets and from the buildings that stay.
+# A (fallback, block irregular or < 40 m wide): real footprints, height = max(height_m, 5 x 3.2 m).
+# Check per D cell: floor area of the drawn buildings / 53 m2 >= residents of the cell; else rings at 6 floors; else reported.
+CB_DEPTH, CB_FLOORS, CB_FLOOR_H, CB_MIN_W, CB_LOW_H = 13, 5, 3.2, 40, 10
+HALF_W = {'motorway': 12, 'trunk': 12, 'primary': 10, 'secondary': 9, 'tertiary': 8, 'residential': 6, 'unclassified': 6, 'living_street': 5}
+THIN_W = {'service': 3, 'pedestrian': 3}
+GFA_PP = A['m2_bgf_pro_person']
+def bpoly(rec):
+    out_ = []
+    for poly in rec[3]:
+        rings = []
+        for r in poly:
+            x = y = 0; cs = []
+            for i in range(0, len(r), 2):
+                if i == 0: x, y = r[0], r[1]
+                else: x += r[i]; y += r[i + 1]
+                cs.append((bx + x / 1e6, by + y / 1e6))
+            rings.append(cs)
+        out_.append(shapely.Polygon(rings[0], rings[1:]))
+    return shapely.union_all(out_)
+dcells = [(i, d) for i, d in enumerate(districts) if d[1] == 'D']
+DCM = to_m(shapely.union_all([d[0] for _, d in dcells]))
+AOI = DCM.buffer(250)
+roads_m, thin_m, surf = [], [], []
+for f in J(os.path.join(EXP, 'roads_f8fece2d.geojson'))['features']:
+    c = f['properties'].get('class')
+    if c not in HALF_W and c not in THIN_W: continue
+    g = to_m(shape(f['geometry']))
+    if not g.intersects(AOI): continue
+    w = HALF_W.get(c) or THIN_W[c]
+    surf.append(g.buffer(w, cap_style='flat'))
+    if c in HALF_W: roads_m.append(g)
+stree = STRtree(surf)
+def surf_near(g): return shapely.union_all([surf[k] for k in stree.query(g, predicate='intersects')])
+shapely.prepare(DCM)
+faces = list(shapely.polygonize(list(shapely.node(shapely.union_all(roads_m)).geoms)).geoms)
+blocks = []
+for fc in faces:
+    if not DCM.intersects(fc): continue
+    b_ = fc.difference(surf_near(fc))
+    parts = [g for g in getattr(b_, 'geoms', [b_]) if g.geom_type == 'Polygon' and g.area > 400]
+    for g in parts:
+        mrr = g.minimum_rotated_rectangle; xy = np.array(mrr.exterior.coords)
+        sides = sorted(np.hypot(*np.diff(xy[:3], axis=0).T))
+        inner = g.buffer(-CB_DEPTH, join_style='mitre')
+        ok = sides[0] >= CB_MIN_W and g.area / mrr.area >= 0.7 and not inner.is_empty and inner.area >= 200
+        blocks.append((g, inner if ok else None))
+btree = STRtree([g for g, _ in blocks])
+# buildings of D cells, in metres
+dbld = {}
 for b in np.where(mask == 2)[0]:
-    h0 = BP['records'][b][1]; fh = round(districts[cellof[b] - 3][3] * 3.2, 1)
-    plan_h.append(max(h0, fh) if h0 else fh)
-raised = sum(1 for b, v in zip(np.where(mask == 2)[0], plan_h) if not BP['records'][b][1] or v > BP['records'][b][1])
+    dbld.setdefault(int(cellof[b]), []).append(int(b))
+plan_h_of, cb_feats, cb_report, tree_pts = {}, [], {'B': 0, 'A': 0, 'B_6_floors': 0, 'reported': []}, []
+for n_, (ci, d) in enumerate(dcells):
+    cell = to_m(d[0]); a_idx = ci + 3
+    bl = dbld.get(a_idx, [])
+    geo_b = {b: to_m(bpoly(BP['records'][b])) for b in bl}
+    hgt = {b: BP['records'][b][1] for b in bl}
+    rings, courts, keep_tall, lowB = [], [], [], set()
+    for k in btree.query(cell, predicate='intersects'):
+        g, inner = blocks[k]
+        if inner is None: continue
+        piece = g.intersection(cell)
+        if piece.area < 50: continue
+        inb = [b for b in bl if g.contains(geo_b[b].centroid)]
+        tall = [b for b in inb if hgt[b] and hgt[b] > CB_LOW_H]
+        lowB.update(b for b in inb if b not in tall)
+        keep_tall += tall
+        hole = shapely.union_all([geo_b[b].buffer(2) for b in tall]) if tall else shapely.Polygon()
+        ring = g.difference(inner).intersection(cell).difference(hole)   # g is already free of streets
+        court = inner.intersection(cell).difference(hole)
+        if ring.area > 20: rings.append(ring)
+        if court.area > 20: courts.append(court)
+    if not rings: lowB = set()          # no Cool Block in this cell: all its buildings take variant A
+    A_b = [b for b in bl if b not in lowB and b not in keep_tall]
+    ring_a = sum(r.area for r in rings)
+    gfa_fixed = sum(geo_b[b].area * hgt[b] / CB_FLOOR_H for b in keep_tall) + \
+                sum(geo_b[b].area * max(hgt[b] or 0, CB_FLOORS * CB_FLOOR_H) / CB_FLOOR_H for b in A_b)
+    floors = CB_FLOORS
+    if (gfa_fixed + ring_a * floors) / GFA_PP < d[4] and rings:
+        floors = CB_FLOORS + 1; cb_report['B_6_floors'] += 1
+    gfa = gfa_fixed + ring_a * floors
+    cb_report['B' if rings else 'A'] += 1
+    if gfa / GFA_PP < d[4]:
+        cb_report['reported_' + ('B' if rings else 'A')] = cb_report.get('reported_' + ('B' if rings else 'A'), 0) + 1
+        cb_report['reported'].append({'cell': ci, 'residents': d[4], 'places_drawn': int(gfa / GFA_PP), 'variant': 'B' if rings else 'A'})
+    for b in lowB: mask[b] = 5            # removed: replaced by the perimeter ring
+    for b in keep_tall: plan_h_of[b] = hgt[b]
+    for b in A_b: plan_h_of[b] = max(hgt[b] or 0, CB_FLOORS * CB_FLOOR_H)
+    for r in rings:
+        r = r.simplify(0.3); r = r.difference(surf_near(r))   # simplified for file size, then cut from the streets again
+        cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_ring', 'floors': floors, 'height_m': round(floors * CB_FLOOR_H, 1)},
+                         'geometry': geo(to_deg(r), 6)})
+        rf = r.buffer(-1.2, join_style='mitre').simplify(0.3)   # roof panel inside a gold roof edge (drawing only)
+        if not rf.is_empty:
+            cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_roof', 'height_m': round(floors * CB_FLOOR_H, 1)}, 'geometry': geo(to_deg(rf), 6)})
+    for c in courts:
+        cb_feats.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_court'}, 'geometry': geo(to_deg(c.simplify(0.3)), 6)})
+        bx0, by0, bx1, by1 = c.bounds
+        XX, YY = np.meshgrid(np.arange(np.floor(bx0 / 9) * 9 + 4.5, bx1, 9), np.arange(np.floor(by0 / 9) * 9 + 4.5, by1, 9))
+        okp = shapely.contains_xy(c.buffer(-2), XX, YY)
+        for x, y in zip(XX[okp], YY[okp]):
+            q = to_deg(Point(x, y)); tree_pts.append(rnd([q.x, q.y], 6))
+out += cb_feats
+out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'cb_trees'}, 'geometry': {'type': 'MultiPoint', 'coordinates': tree_pts}})
+on_street = sum(shapely.make_valid(to_m(shape(f['geometry']))).intersection(surf_near(to_m(shape(f['geometry']))).buffer(-0.2)).area for f in cb_feats if f['properties']['layer'] == 'cb_ring')
+assert on_street < 1, ('rings on streets (m2)', on_street)
+plan_h = [plan_h_of[int(b)] for b in np.where(mask == 2)[0]]
+raised = sum(1 for b in np.where(mask == 2)[0] if not BP['records'][b][1] or plan_h_of[int(b)] > BP['records'][b][1])
+CB_META = {'cells_B': cb_report['B'], 'cells_A': cb_report['A'], 'cells_B_6_floors': cb_report['B_6_floors'], 'cells_reported': len(cb_report['reported']), 'reported_B': cb_report.get('reported_B', 0), 'reported_A': cb_report.get('reported_A', 0),
+           'reported': cb_report['reported'][:50], 'removed_low_buildings': int((mask == 5).sum()), 'rings': sum(1 for f in cb_feats if f['properties']['layer'] == 'cb_ring'),
+           'courtyard_trees': len(tree_pts), 'depth_m': CB_DEPTH, 'min_block_width_m': CB_MIN_W, 'low_height_m': CB_LOW_H, 'gfa_per_person_m2': GFA_PP}
 flags = np.array(flags)
 left_red = (mask == 0) & ((flags & 31) > 0)
 left_red_outside = int((left_red & ~shapely.contains(CITY, P)).sum())
@@ -307,13 +415,13 @@ js = ('// Generated by tools/build_plan_js.py from data/konzept_zahlen_plan.geoj
       'window.PLAN_GLANCE = ' + json.dumps(glance, separators=(',', ':'), ensure_ascii=False) + ';\n'
       'window.PLAN_FLAIR = ' + json.dumps(FLAIR, separators=(',', ':')) + ';\n'
       'window.PLAN_FLAIR_META = ' + json.dumps(FLAIR_META, separators=(',', ':'), ensure_ascii=False) + ';\n'
-      'window.PLAN_HEIGHT = ' + json.dumps({'note': 'one height (m) per building with mask 2, in data/buildings.js order: max(height_m, cell floors x 3.2)',
-                                            'n': len(plan_h), 'raised': raised, 'h': plan_h}, separators=(',', ':')) + ';\n'
+      'window.PLAN_HEIGHT = ' + json.dumps({'note': 'one height (m) per building with mask 2, in data/buildings.js order: tall buildings in Cool Blocks keep height_m; variant A: max(height_m, 5 x 3.2 m)',
+                                            'n': len(plan_h), 'raised': raised, 'h': plan_h, 'cool_blocks': CB_META}, separators=(',', ':')) + ';\n'
       f'window.PLAN_HIDE = {{"count":{len(hide)},"first":"{BP["records"][0][0]}","last":"{BP["records"][-1][0]}","mask":"{hide}"}};\n')
 open(OUT, 'w', encoding='utf-8', newline='\n').write(js)
 print('features', len(out), {l: cnt(l) for l in ('district', 'block', 'roof', 'nature', 'solar', 'wind', 'harbour', 'substation', 'dike')},
       'residents', res, 'district cells touching a zone', dist_flagged,
-      'mask', {c: int((mask == c).sum()) for c in (1, 2, 3, 4)}, 'flair', FLAIR_META, 'D buildings', len(plan_h), 'raised', raised, 'left red outside plan', int(left_red.sum()),
+      'mask', {c: int((mask == c).sum()) for c in (1, 2, 3, 4, 5)}, 'flair', FLAIR_META, 'D buildings', len(plan_h), 'raised', raised, 'cool blocks', {k: v for k, v in CB_META.items() if k != 'reported'}, 'left red outside plan', int(left_red.sum()),
       'of these outside city', left_red_outside, 'ferry footprint zones', ferry_in or 'none', 'ferry m2', ferry_area,
       'bytes', len(js))
 

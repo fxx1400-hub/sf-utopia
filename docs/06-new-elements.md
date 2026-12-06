@@ -73,3 +73,21 @@ The rule for every element: **no homes in a hazard zone.** The plan's homes are 
 - **What the twin shows:** 877 km of roads with their midpoint in a marsh cell, the same rule and number as the transport count ([L66](../data/call-log.csv?plain=1#L66), [L272](../data/call-log.csv?plain=1#L272)), and the outlines of 20,694 removed buildings with their centre in the tidal marsh ([L273](../data/call-log.csv?plain=1#L273)), with 1.5 m posts at their corners near the camera (drawing only).
 - **Hazard check:** boardwalks and posts are in the liquefaction and coastal flood zones by design; they hold no homes (residents 0, built footprint 0).
 - **Benefit:** access to the marsh without building on it; no score change is claimed.
+
+## Cool Blocks: how the twin draws the new districts (illustrative massing)
+
+- **Scored vs drawn:** the scored numbers are those of the 369 saved shapes (final ref `01a4c78cefa7cece`); nothing was saved again. The buildings in the new-district (D) cells of the twin are a drawing: "illustrative massing".
+- **Variant B, Cool Block** (where a real street block allows it): blocks between the vehicle roads of `roads_f8fece2d.geojson`, with the streets kept free. Low buildings (height_m ≤ 10 m or no height) give way to a closed perimeter ring along the block edge, 13 m deep, 5 floors × 3.2 m, around a green courtyard with trees; taller buildings stay. Model: Barcelona superblocks. Pop-up: "Cool Blocks: perimeter blocks up to 5–6 storeys around green courtyards (model: Barcelona superblocks). Towers stay. Illustrative massing; scored numbers come from the submitted shapes."
+- **Variant A** (block irregular or under 40 m wide): today's footprints at max(height_m, 5 × 3.2 m). Pop-up: "New 5-storey concrete building replacing today's low-rise (same footprint)".
+- **Check per D cell:** floor area of the drawn buildings ÷ 53 m² ≥ residents of the cell; if not, the rings get 6 floors; if that is not enough, the cell is reported ([L279–280](../data/call-log.csv?plain=1#L279-L280)):
+
+| D cells | Count |
+|---|---:|
+| Variant B (Cool Blocks) | 2,354 |
+| of these with rings at 6 floors | 674 |
+| Variant A (today's footprints, ≥ 5 floors) | 413 |
+| Reported: the drawing holds fewer places than the cell's residents | 650 (398 B, 252 A) |
+| All D cells | 2,767 |
+
+- **Why cells are reported:** many dense D cells receive more residents than a 6-storey ring on the block edge can hold, and some A cells have no building today, so nothing is drawn there. This only concerns the drawing; the plan's residents and the hazard check come from the saved shapes and `read_sites` (all 0).
+- **Checks:** no ring stands on a street (the build script stops otherwise); none of the 9,144 D buildings still shown is lower than today; the 108 buildings of 60 m or more in D cells keep their height; 23,482 low buildings are replaced by rings.

@@ -9,7 +9,7 @@
 - **Loading:** the page shows "Loading 162,801 buildings…" until the buildings are drawn. The map itself is ready first; cutting the 162,801 buildings into map tiles takes the browser longer (in our headless test with software rendering 30–40 s, faster on a normal computer). Online, `data/buildings.js` comes gzip-compressed (8.6 MB).
 - **Switches:** a click anywhere on a hazard row (text, colour mark or the switch) turns the hazard on or off.
 - **Every hazard at its worst:** one switch per hazard, in the order of the organisers' slide: river flood, storm tide + sea level 2100, heat 2041–2060, earthquake + liquefaction, landslide, plus wildfire (scored in our city). "Trigger the worst case" switches all of them on.
-- **What still stands:** buildings in a switched-on zone turn red. In Plan view, buildings on land we return to nature are gone, the real buildings in the plan's district cells stay: in new districts (D) each is raised to max(today's height, cell floors × 3.2 m), never lower, so towers keep their height. A district cell's outline turns red if the cell touches a switched-on zone (none does). Switched-on zones are drawn as outline + hatching on top of the plan, so they stay visible over the nature colours.
+- **What still stands:** buildings in a switched-on zone turn red. In Plan view, buildings on land we return to nature are gone, kept districts show their real buildings unchanged; new districts (D) are drawn as Cool Blocks (perimeter rings around green courtyards) or today's footprints at ≥ 5 floors, and towers keep their height (illustrative massing). A district cell's outline turns red if the cell touches a switched-on zone (none does). Switched-on zones are drawn as outline + hatching on top of the plan, so they stay visible over the nature colours.
 - **Click:** a building shows its id, height and zones. A plan element shows the numbers it carries in `data/plan.js`, with its receipt.
 
 ## Files and where they come from
@@ -70,14 +70,14 @@ This is a **number of buildings**, not the same measure as `check_city`. The sco
 | `window.PLAN_BALANCE` | Per hazard: people and built footprint today (`check_city` `61215bd196d80e46`) and in the plan (`read_sites` on the 369 saved shapes, final ref `01a4c78cefa7cece`), from `data/plan_balance.json`. |
 | `window.PLAN_META`, `window.PLAN_GLANCE` | Refs, counts, and the "At a glance" lines (values from `data/konzept_zahlen.json`). |
 | `window.PLAN_HIDE` | One digit per building of `data/buildings.js`: 0 outside every plan shape, 1 on cleared land, 2 in a new district (D) cell, 3 in a kept district cell, 4 on cleared land in the tidal marsh (traced by memory posts). The page checks count, first and last id. |
-| `window.PLAN_HEIGHT` | One height per building with digit 2: max(`height_m`, cell floors × 3.2 m); a building without `height_m` gets cell floors × 3.2 m. 32,626 buildings, 30,469 of them taller than today. |
+| `window.PLAN_HEIGHT` | One height per building with digit 2 (D buildings still shown): towers in Cool Blocks keep `height_m`; variant A: max(`height_m`, 5 × 3.2 m). 9,144 buildings. Digit 5 in `PLAN_HIDE` = low building replaced by a Cool Block ring (23,482). `cool_blocks` holds the per-cell check. |
 | `window.PLAN_FLAIR`, `window.PLAN_FLAIR_META` | Boardwalks, fire-edge mosaic cells, sensors (concept), brake points on metro / light rail, and their counts; see [docs/06](../docs/06-new-elements.md). |
 
 What is drawn in Plan view:
 
 | `layer` | Drawn as | Click shows |
 |---|---|---|
-| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable); the real buildings of the cell at their plan height (`PLAN_HEIGHT`). Raised buildings: anthracite with a gold roof edge; buildings already tall enough: neutral grey, unchanged. No area is drawn over streets. | residents, floors, built_m2 (click next to a building) |
+| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable). Illustrative massing ([docs/06](../docs/06-new-elements.md#cool-blocks-how-the-twin-draws-the-new-districts-illustrative-massing)): **Cool Blocks** (`cb_ring` 5–6 floors, anthracite with gold roof edge; `cb_court` green courtyard; `cb_trees`) where a street block allows it, taller buildings stay; elsewhere today's footprints at max(height_m, 16 m) (`PLAN_HEIGHT`). Streets stay free. | residents, floors, built_m2; Cool Block text; raised building text |
 | `district`, project `bestand` (1,798 cells) | faint flat outline; the real buildings unchanged (`height_m`, neutral grey; without `height_m` flat as in Today) | residents, floors, built_m2 |
 | `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) as three covers (see below); under the hazard zones | residents_today, area_km2, new_nature_ha |
 | `boardwalk` | the 877 km of roads in the marsh as narrow wooden boardwalks; outlines of the 20,694 removed marsh buildings, with 1.5 m posts at their corners near the camera (zoom ≥ 15, at most 6,000 posts) | length, number of buildings |
@@ -118,7 +118,7 @@ Files: `live.html`, `live.css`, `live.js`; same data files as above.
   - an event log
 - **What is data:** the zones, the building count per zone (own count), the hotspot (the ~400 m cell with the most zone buildings, computed in the browser), and people and footprint in the zone (`check_city`, shown only when the scenario ends).
 - **What is illustrative:** the order and speed in which buildings light up, and the camera. PangeAI zones are static maps, not simulations of how an event unfolds.
-- **Also illustrative (Plan view):** the tree, orchard and goat patterns of the fire-edge mosaic and which cover goes where, the 1.5 m memory posts, the 500 m sensor grid (concept), the alert card text and the timing of the warning chain, the gold roof edge and roof panel of raised buildings.
+- **Also illustrative (Plan view):** the tree, orchard and goat patterns of the fire-edge mosaic and which cover goes where, the 1.5 m memory posts, the 500 m sensor grid (concept), the alert card text and the timing of the warning chain, the gold roof edge and roof panel of raised buildings, and the whole Cool Block massing (rings, courtyards, trees).
   - Earthquake: a ring wave from the map centre (no epicentre is modelled) and a screen shake.
   - Landslide: whole 1 km cells switch in random order.
   - Wildfire: spreads outward from the densest wildfire cell, with a glow layer.

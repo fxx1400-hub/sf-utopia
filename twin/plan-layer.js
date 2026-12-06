@@ -85,7 +85,8 @@
     [...legend.children].filter((d) => /Plan:/.test(d.textContent)).forEach((d) => d.remove());
     const sw = (bg, extra = '') => `<span class="${legend.querySelector('.dot') ? 'dot' : 'sw'}" style="background:${bg};border:0;${extra}"></span>`;
     legend.insertAdjacentHTML('beforeend', [
-      [sw(C.raised, `box-shadow:inset 0 0 0 2px ${C.roofRim}`), 'Plan: new district (D), real buildings raised to max(height, cell floors × 3.2 m); anthracite with gold roof edge'],
+      [sw(C.raised, `box-shadow:inset 0 0 0 2px ${C.roofRim}`), 'Plan: new district (D), Cool Blocks: 5–6-storey perimeter ring around a green courtyard; elsewhere today\'s footprint at ≥ 5 storeys (illustrative massing)'],
+      [sw('#7cc47a'), 'Plan: Cool Block courtyard with trees'],
       [sw(C.kept), 'Plan: building unchanged (kept district, or already tall enough); district cells as faint outlines'],
       [sw(NATURE['Tidal marsh']), 'Plan: tidal marsh (A)'], [sw(NATURE['Forest canopy']), 'Plan: forest canopy (C)'],
       [sw(NATURE['Fire-edge mosaic']), 'Plan: fire-edge mosaic (B)'], [sw(C.solar), 'Plan: solar marsh'],
@@ -107,7 +108,7 @@
   const FM = window.PLAN_FLAIR_META;
   if (FM) SMART.push({ key: 'warn', label: 'Warning chain (concept)', detail: `${fmt(FM.warn.sensors)} sensors in the marsh and on the slopes; every alert names a safe harbour`,
     color: '#ff9100', layers: ['flair-sensors'] });
-  const ALWAYS = ['plan-kept-cells', 'plan-cell-outline', 'plan-raised-rim', 'plan-raised-roof', 'plan-dike'];
+  const ALWAYS = ['plan-kept-cells', 'plan-cell-outline', 'plan-cb-court', 'plan-cb-ring', 'plan-cb-rim', 'plan-cb-roof', 'plan-cb-trees', 'plan-raised-rim', 'plan-raised-roof', 'plan-dike'];
   // roof panel of each raised building: its footprint shrunk towards the centre by about 1.2 m (drawing only)
   function raisedRoofs() {
     const feats = [];
@@ -125,8 +126,8 @@
     return { type: 'FeatureCollection', features: feats };
   }
   const smartOn = new Set(SMART.map((g) => g.key));
-  const CLICK = ['plan-solar', 'plan-wind', 'plan-dike', 'plan-substations', 'plan-harbours', 'plan-kept-cells', 'plan-nature', 'plan-transit'];
-  const SOLID_CLICK = CLICK.filter((l) => !['plan-kept-cells', 'plan-nature', 'plan-transit'].includes(l));
+  const CLICK = ['plan-cb-ring', 'plan-cb-court', 'plan-solar', 'plan-wind', 'plan-dike', 'plan-substations', 'plan-harbours', 'plan-kept-cells', 'plan-nature', 'plan-transit'];
+  const SOLID_CLICK = CLICK.filter((l) => !['plan-kept-cells', 'plan-nature', 'plan-transit'].includes(l)).concat(['plan-raised-roof']);
   const smartBox = document.getElementById('smart');
   for (const g of SMART) {
     const row = document.createElement('div');
@@ -199,6 +200,16 @@
       paint: { 'line-color': ['match', ['get', 'project'], 'D', C.roofRim, C.keptCell], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.3, 16, 1.2], 'line-opacity': 0.45 } });
     add({ id: 'plan-solar', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'],
       paint: { 'fill-extrusion-color': C.solar, 'fill-extrusion-base': 0.5, 'fill-extrusion-height': 2, 'fill-extrusion-opacity': 0.85 } });
+    // Cool Blocks (D cells, illustrative massing): green courtyard with trees, perimeter ring with gold roof edge
+    add({ id: 'plan-cb-court', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_court'], paint: { 'fill-color': '#7cc47a', 'fill-opacity': 0.95 } });
+    add({ id: 'plan-cb-ring', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_ring'],
+      paint: { 'fill-extrusion-color': C.raised, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
+    add({ id: 'plan-cb-rim', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_ring'],
+      paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-opacity': 1 } });
+    add({ id: 'plan-cb-roof', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'cb_roof'],
+      paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.5], 'fill-extrusion-opacity': 1 } });
+    add({ id: 'plan-cb-trees', type: 'circle', source: 'plan', minzoom: 14.5, filter: ['==', ['get', 'layer'], 'cb_trees'],
+      paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 14.5, 1.2, 18, 7], 'circle-color': '#2e7d32', 'circle-stroke-color': '#a5d6a7', 'circle-stroke-width': 1, 'circle-pitch-alignment': 'map' } });
     // raised D buildings: gold roof edge = a thin gold cap on the full footprint, with a slightly smaller anthracite roof on top
     add({ id: 'plan-raised-rim', type: 'fill-extrusion', source: 'buildings', filter: ['==', ['get', 'up'], 1],
       paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'ph'], 'fill-extrusion-height': ['+', ['get', 'ph'], 0.4], 'fill-extrusion-opacity': 1 } });
@@ -238,7 +249,19 @@
   const hitBuilding = (e) => map.queryRenderedFeatures(e.point, { layers: ['bld-3d', 'bld-flat'].filter((l) => map.getLayer(l)) }).length > 0;
   const hitSolid = (e) => map.queryRenderedFeatures(e.point, { layers: SOLID_CLICK.filter((l) => map.getLayer(l)) }).length > 0;
   // the page's building popup asks this first, so a click on a plan element shows the element
-  window.planClickHit = (e) => mode === 'plan' && hitSolid(e);
+  const CB = (window.PLAN_HEIGHT && window.PLAN_HEIGHT.cool_blocks) || {};
+  window.planClickHit = (e) => {
+    if (mode !== 'plan') return false;
+    if (hitSolid(e)) return true;
+    // a raised building (variant A) explains itself
+    const f = map.queryRenderedFeatures(e.point, { layers: ['bld-3d'] }).find((x) => x.properties.up === 1);
+    if (!f) return false;
+    const q = f.properties;
+    new maplibregl.Popup({ maxWidth: '300px' }).setLngLat(e.lngLat).setHTML(`<b>New 5-storey concrete building replacing today's low-rise (same footprint)</b>` +
+      `<table><tr><td>Height today (m)</td><td><b>${q.h !== undefined ? fmt(q.h) : 'no data'}</b></td></tr><tr><td>Height in the plan (m)</td><td><b>${fmt(q.ph)}</b></td></tr></table>` +
+      `<div class="plan-note">Illustrative massing; scored numbers come from the submitted shapes.</div>`).addTo(map);
+    return true;
+  };
 
   // --- popups: only the numbers the element carries in data/plan.js ---
   const LABELS = { residents: 'Residents', built_m2: 'Built footprint (m²)', floors: 'Floors', residents_today: 'Residents today',
@@ -252,8 +275,14 @@
   const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
   const inRing = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
   const inCell = (ll, g) => { const pt = [ll.lng !== undefined ? ll.lng : ll[0], ll.lat !== undefined ? ll.lat : ll[1]]; const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polys.some((p) => inRing(pt, p[0])); };
+  const COOL = 'Cool Blocks: perimeter blocks up to 5–6 storeys around green courtyards (model: Barcelona superblocks). Towers stay. Illustrative massing; scored numbers come from the submitted shapes.';
   function popup(f, lngLat) {
     let p = f.properties;
+    if (p.layer === 'cb_ring' || p.layer === 'cb_court') {
+      const fl = p.floors ? `<table><tr><td>Floors (drawing)</td><td><b>${p.floors}</b></td></tr></table>` : '';
+      new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(lngLat).setHTML(`<b>Cool Block</b>${fl}<div class="plan-note">${esc(COOL)} Floor area of the drawn buildings ÷ ${fmt(CB.gfa_per_person_m2)} m² ≥ residents of the cell (docs/06).</div>`).addTo(map);
+      return;
+    }
     const keys = FIELDS[p.layer] || [];
     const rows = keys.filter((k) => p[k] !== undefined && p[k] !== null)
       .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td>${k === 'source' ? `<small>${esc(p[k])}</small>` : `<b>${fmtv(k, p[k])}</b>`}</td></tr>`).join('');
@@ -295,7 +324,7 @@
     posts();
     if (!p) for (const l of ['flair-route-casing', 'flair-route', 'flair-glow']) vis(l, false);
     // Plan view: buildings on cleared land (1, 4 = tidal marsh) are gone; buildings in district cells stay, D buildings at plan height
-    const hidden = ['in', ['get', 'pm'], ['literal', [1, 4]]];
+    const hidden = ['in', ['get', 'pm'], ['literal', [1, 4, 5]]]; // 5 = low building in a Cool Block, replaced by the perimeter ring
     const tall = ['any', ['has', 'h'], ['has', 'ph']];
     map.setFilter('bld-3d', p ? ['all', tall, ['!', hidden]] : ['has', 'h']);
     map.setFilter('bld-flat', p ? ['all', ['!', tall], ['!', hidden]] : ['!', ['has', 'h']]);
