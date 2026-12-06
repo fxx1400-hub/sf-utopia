@@ -108,7 +108,7 @@
     li.innerHTML = `<time>${clock(ms).slice(2)}</time><span>${text}</span>`;
     logEl.prepend(li);
   }
-  function drawSpark(samples, total, color) {
+  function drawSpark(samples, total, color, planHomes) {
     const W = spark.width, H = spark.height;
     sctx.clearRect(0, 0, W, H);
     sctx.strokeStyle = 'rgba(255,255,255,.08)'; sctx.lineWidth = 1;
@@ -120,7 +120,11 @@
     for (const [t, n] of samples) sctx.lineTo(X(t), Y(n));
     sctx.lineTo(X(samples[samples.length - 1][0]), H); sctx.closePath(); sctx.fillStyle = g; sctx.fill();
     sctx.beginPath(); samples.forEach(([t, n], k) => (k ? sctx.lineTo(X(t), Y(n)) : sctx.moveTo(X(t), Y(n))));
-    sctx.strokeStyle = color; sctx.lineWidth = 3; sctx.shadowColor = color; sctx.shadowBlur = 10; sctx.stroke(); sctx.shadowBlur = 0;
+    if (planHomes === undefined) { sctx.strokeStyle = color; sctx.lineWidth = 3; sctx.shadowColor = color; sctx.shadowBlur = 10; sctx.stroke(); sctx.shadowBlur = 0; return; }
+    sctx.strokeStyle = 'rgba(120,120,120,.75)'; sctx.lineWidth = 2; sctx.setLineDash([6, 5]); sctx.stroke(); sctx.setLineDash([]);
+    const xe = X(samples[samples.length - 1][0]), yp = Math.min(Y(planHomes), H - 8);
+    sctx.beginPath(); sctx.moveTo(X(samples[0][0]), yp); sctx.lineTo(xe, yp);
+    sctx.strokeStyle = '#00a84f'; sctx.lineWidth = 4; sctx.shadowColor = '#00a84f'; sctx.shadowBlur = 10; sctx.stroke(); sctx.shadowBlur = 0;
   }
 
   // ---------- drone camera (second map, buildings near the hotspot only) ----------
@@ -379,20 +383,56 @@
   // the zone test at one point per building can fall into the neighbouring zone cell at a cell edge.
   // Old buildings outside every plan shape (plan role 0, nobody lives there) are still hit and shown red.
   // People and footprint: PLAN_BALANCE (read_sites on the final ref) vs check_city.
-  const kLab = (id) => $(id).parentElement.querySelector('label'), kSm = (id) => $(id).parentElement.querySelector('small');
-  const KDEF = { 'k-bld': ['Buildings hit', 'Plan: homes hit', null], 'k-res': ['People in zone today', 'Plan: people in zone', 'check_city'],
-    'k-m2': ['Footprint m² today', 'Plan: footprint m²', 'check_city'] };
+  // Plan view: two rows. Row 1 = status quo (today), exactly as in Today view; row 2 = the plan (a second card, Plan view only).
+  const kLab = (id) => $(id).parentElement.querySelector('label');
+  const KDEF = { 'k-bld': ['Buildings hit', 'Today · buildings hit'], 'k-res': ['People in zone today', 'Today · people in zone'],
+    'k-m2': ['Footprint m² today', 'Today · footprint m²'] };
+  function planCard() {
+    let c = $('kpis-plan');
+    if (!c) {
+      const first = document.querySelector('.card.kpis');
+      c = first.cloneNode(true); c.id = 'kpis-plan';
+      c.querySelectorAll('[id]').forEach((e) => { e.id = 'p' + e.id; });  // pk-bld, pk-bld-of, pk-res, pk-m2
+      c.style.borderColor = 'rgba(0,168,79,.55)';
+      first.after(c);
+      const L = c.querySelectorAll('label');
+      L[0].textContent = 'Plan · homes hit'; L[1].textContent = 'Plan · people in zone'; L[2].textContent = 'Plan · footprint m²';
+      c.querySelectorAll('small')[1].textContent = 'read_sites'; c.querySelectorAll('small')[2].textContent = 'read_sites';
+      c.querySelectorAll('b').forEach((b) => { b.style.color = '#00a84f'; });
+    }
+    return c;
+  }
   function kpiMode(st) {
-    for (const id in KDEF) { kLab(id).textContent = KDEF[id][st.P ? 1 : 0]; if (KDEF[id][2]) kSm(id).textContent = KDEF[id][2]; }
+    for (const id in KDEF) kLab(id).textContent = KDEF[id][st.P ? 1 : 0];
+    const c = planCard(); c.style.display = st.P ? '' : 'none';
+    if (st.P) {
+      $('pk-bld').textContent = fmt(st.homes); $('pk-bld-of').textContent = `of ${fmt(st.nDist)} home districts`;
+      for (const id of ['pk-res', 'pk-m2']) { $(id).textContent = '—'; $(id).classList.remove('reveal'); }
+    }
   }
   function kpiFinal(st) {
     const h = hzOf[st.s.key], b = st.B;
-    $('k-bld').textContent = fmt(st.P ? st.homes : st.s.total);
-    if (st.P) $('k-bld-of').textContent = `status quo ${fmt(st.s.total)}`;
+    $('k-bld').textContent = fmt(st.s.total);
+    $('k-res').textContent = fmt(h.residents); $('k-m2').textContent = fmt(h.built);
     if (st.P && b) {
-      $('k-res').textContent = fmt(b.residents); kSm('k-res').textContent = `status quo ${fmt(h.residents)}`;
-      $('k-m2').textContent = fmt(b.built_m2); kSm('k-m2').textContent = `status quo ${fmt(h.built)}`;
-    } else { $('k-res').textContent = fmt(h.residents); $('k-m2').textContent = fmt(h.built); }
+      $('pk-res').textContent = fmt(b.residents); $('pk-m2').textContent = fmt(b.built_m2);
+      $('pk-res').classList.add('reveal'); $('pk-m2').classList.add('reveal');
+    }
+  }
+
+  // Plan view: a note on the drone picture and in the log that nobody lives in the zone any more (PLAN_BALANCE residents = 0)
+  function planNote(st) {
+    let el = $('cam-plan');
+    const empty = st.P && st.B && st.B.residents === 0;
+    if (!empty) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'cam-plan';
+      el.style.cssText = 'position:absolute;left:50%;top:27%;transform:translateX(-50%);z-index:3;display:block;width:max-content;max-width:86%;padding:8px 14px;border-radius:10px;' +
+        'background:rgba(0,150,70,.88);color:#fff;font:700 13px system-ui,sans-serif;text-align:center;line-height:1.35;box-shadow:0 2px 14px rgba(0,0,0,.35);pointer-events:none';
+      document.querySelector('.cam-ui').appendChild(el);
+    }
+    el.innerHTML = `<div>PLAN · nobody lives here any more<div style="font-weight:500;font-size:11px;opacity:.9;margin-top:2px">0 residents in the ${st.s.name.toLowerCase()} zone (today ${fmt(hzOf[st.s.key].residents)}); old buildings left here are empty</div></div>`;
+    el.style.display = '';
   }
 
   let cur = null;          // running scenario state
@@ -420,10 +460,12 @@
       // feed
       feed.style.setProperty('--fc', s.color);
       $('f-title').textContent = s.name;
-      kpiMode(st);
-      $('k-bld').textContent = '0'; $('k-bld-of').textContent = P ? `status quo ${fmt(s.total)}` : 'of ' + fmt(s.total);
+      kpiMode(st); planNote(st);
+      document.querySelector('.card.spark label').innerHTML = P ? 'Over playback: <b style="color:#00a84f">plan · homes hit</b> vs <span style="opacity:.7">status quo today · buildings hit (dashed)</span>' : 'Buildings hit over playback';
+      $('k-bld').textContent = '0'; $('k-bld-of').textContent = 'of ' + fmt(s.total);
       for (const id of ['k-res', 'k-m2']) { $(id).textContent = '—'; $(id).classList.remove('reveal'); }
       logEl.innerHTML = '';
+      if (P && B && B.residents === 0) log(0, `Plan view: nobody lives in this zone any more (0 residents, read_sites on the final ref; today ${fmt(hzOf[s.key].residents)}).`, 'ok');
       feed.classList.add('open');
       droneTo(s);
       const h = hzOf[s.key];
@@ -434,7 +476,7 @@
         ...(B ? [`${fmt(B.residents)} vs ${fmt(h.residents)} people in the zone`] : []));
       const line = items.join('   ●   ') + '   ●   ';
       $('tick-text').textContent = line + line;
-      $('breaking-text').textContent = s.name;
+      $('breaking-text').textContent = P && B && B.residents === 0 ? `${s.name} · plan: nobody lives here any more` : s.name;
       const bk = $('breaking'); bk.classList.remove('show'); void bk.offsetWidth; bk.classList.add('show');
 
       // camera
@@ -505,9 +547,8 @@
     // feed
     $('f-clock').textContent = clock(el); $('cam-clock').textContent = clock(el);
     $('f-bar').style.width = (t * 100).toFixed(1) + '%';
-    $('k-bld').textContent = fmt(st.P ? st.homes : st.ptr);
-    if (st.P) $('k-bld-of').textContent = `status quo ${fmt(st.ptr)}`;
-    if (st.tick % 4 === 0) { st.samples.push([el, st.ptr]); drawSpark(st.samples, s.total, s.color); }
+    $('k-bld').textContent = fmt(st.ptr);
+    if (st.tick % 4 === 0) { st.samples.push([el, st.ptr]); drawSpark(st.samples, s.total, st.P ? '#9e9e9e' : s.color, st.P ? st.homes : undefined); }
     while (st.lineIdx < s.lines.length && s.lines[st.lineIdx][0] <= t) { const [, txt, c] = s.lines[st.lineIdx++]; log(el, txt, c); }
     while (st.ms.length && st.ptr >= st.ms[0] * s.total) {
       const pc = Math.round(st.ms.shift() * 100);
@@ -520,7 +561,7 @@
 
   function complete(st) {
     const s = st.s, h = hzOf[s.key], el = performance.now() - st.t0;
-    st.samples.push([Math.min(el, DUR), s.total]); drawSpark(st.samples, s.total, s.color);
+    st.samples.push([Math.min(el, DUR), s.total]); drawSpark(st.samples, s.total, st.P ? '#9e9e9e' : s.color, st.P ? st.homes : undefined);
     kpiFinal(st);
     $('k-res').classList.add('reveal'); $('k-m2').classList.add('reveal');
     log(el, `Zone complete: ${fmt(s.total)} buildings with their centre in the zone (own count).`, 'warn');
