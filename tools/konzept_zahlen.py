@@ -1,6 +1,7 @@
 """konzept_zahlen.py - rechnet alle Zahlen fuer Smart und Sustainable (claude/konzept.md) aus den PangeAI-Exporten nach.
 
-Aufruf:  python -I konzept_zahlen.py <pfad/zu/exports>  [ausgabe.json]
+Aufruf:  python -I konzept_zahlen.py <pfad/zu/exports>  [ausgabe.json]  [stadtgrenze.geojson]
+Stadtgrenze: ref 1300ada288c22594 (save_shapes 14b31253187638bf), Standard ../data/sf-boundary.geojson
 Braucht: numpy, shapely, tifffile (alle im tools/venv vorhanden).
 
 Quellen (call_ids, siehe exports/call-ids.md):
@@ -18,6 +19,7 @@ from shapely import STRtree
 
 D = sys.argv[1] if len(sys.argv) > 1 else '.'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'konzept_zahlen.json'
+BND = sys.argv[3] if len(sys.argv) > 3 else os.path.join(D, '..', 'data', 'sf-boundary.geojson')
 
 ANNAHMEN = {
     'm2_bgf_pro_person': 53,          # Annahme (Experten-Input, keine SF-Quelle), wie docs/04
@@ -74,6 +76,8 @@ R = 6371008.8
 lat = y0 - dy * (np.arange(ny) + 0.5); lon = x0 + dx * (np.arange(nx) + 0.5)
 LON, LAT = np.meshgrid(lon, lat)
 A = (np.radians(dx) * R * np.cos(np.radians(LAT))) * (np.radians(dy) * R)
+CITY = shapely.union_all([shape(f['geometry']) for f in json.load(open(BND))['features']])
+center_in = shapely.contains_xy(CITY, LON, LAT)   # Zellmitte innerhalb der Stadtgrenze
 LAT0 = 37.77; kx = np.radians(1) * R * np.cos(np.radians(LAT0)); ky = np.radians(1) * R
 xy = lambda lo, la: ((np.asarray(lo) - (-122.45)) * kx, (np.asarray(la) - LAT0) * ky)
 X, Y = xy(LON, LAT)
@@ -154,7 +158,7 @@ pv = S['solar_pvout']; wp = S['wind_power_100m']
 roof = np.where(recv, np.maximum(built, A_['ueberbauung'] * A * lc('built-up')), np.where(safe, built, 0))
 kwp_dach = roof.sum() * A_['dach_anteil_nutzbar'] * A_['dach_kw_pro_m2']
 gwh_dach = (roof * A_['dach_anteil_nutzbar'] * A_['dach_kw_pro_m2'] * n0(pv)).sum() * 365 / 1e6
-p90 = np.nanpercentile(pv[inside], 90); ms = marsh & (pv >= p90)
+p90 = np.nanpercentile(pv[inside], 90); ms = marsh & center_in & (pv >= p90)
 mw_marsch = A[ms].sum() * A_['marsch_solar_anteil'] / A_['solarpark_m2_pro_mw']
 gwh_marsch = (A * ms * n0(pv)).sum() * A_['marsch_solar_anteil'] / A_['solarpark_m2_pro_mw'] * 1000 * 365 / 1e6
 pa = json.load(open(os.path.join(D, 'protected_areas_3a0702ed.geojson')))['features']
@@ -162,8 +166,8 @@ pam = np.zeros((ny, nx), bool)
 for f in pa: pam |= shapely.contains_xy(shape(f['geometry']), LON, LAT)
 dres = nearest((X.ravel(), Y.ravel()), (X[plan > 0], Y[plan > 0])).reshape(ny, nx)
 w90 = np.nanpercentile(wp[inside], 90)
-cand = cleared & (wp >= w90) & ~pam & (dres >= A_['wind_abstand_wohnen_m'])
-idx = np.argwhere(cand); order = np.argsort(-wp[cand]); sites = []
+cand = cleared & center_in & (wp >= w90) & ~pam & (dres >= A_['wind_abstand_wohnen_m'])
+idx = np.argwhere(cand); order = np.lexsort((idx[:, 1], idx[:, 0], -wp[cand])); sites = []
 for k in order:
     i, j = idx[k]
     if all((X[i, j] - X[a, b]) ** 2 + (Y[i, j] - Y[a, b]) ** 2 >= A_['wind_abstand_anlagen_m'] ** 2 for a, b in sites): sites.append((i, j))
@@ -216,7 +220,9 @@ feats = []
 for (i, j), r in zip(zip(ii, jj), res):
     if r <= 0: continue
     fa = r * A_['m2_bgf_pro_person']
-    feats.append({'type': 'Feature', 'geometry': {'type': 'Polygon', 'coordinates': cellpoly(i, j)},
+    gcl = shapely.intersection(shapely.Polygon(cellpoly(i, j)[0]), CITY)
+    if gcl.is_empty: continue
+    feats.append({'type': 'Feature', 'geometry': shapely.geometry.mapping(gcl),
                   'properties': {'kind': 'district', 'project': 'D' if recv[i, j] else 'bestand',
                                  'residents': int(r), 'residents_today': int(round(pop[i, j])),
                                  'built_m2': int(round(roof[i, j])), 'floor_area_m2': int(fa),
@@ -224,11 +230,11 @@ for (i, j), r in zip(zip(ii, jj), res):
                                  'source': 'konzept_zahlen.py, call_ids 0142b4843f63cc58 bc307c3712cc0f6a 09280b262dec4755'}})
 for nm, msk, pr in [('Marsch', marsh, 'A'), ('Waldkrone', forest, 'C'), ('Brandrand-Mosaik', fire, 'B')]:
     polys = [shapely.Polygon(cellpoly(i, j)[0]) for i, j in zip(*np.where(msk))]
-    u = shapely.union_all(polys)
+    u = shapely.intersection(shapely.union_all(polys), CITY)
     feats.append({'type': 'Feature', 'geometry': shapely.geometry.mapping(u),
                   'properties': {'kind': 'cleared', 'project': pr, 'name': nm, 'residents_today': round(pop[msk].sum()),
                                  'area_km2': round(A[msk].sum() / 1e6, 2), 'new_nature_ha': round(bu[msk].sum() / 1e4)}})
-u = shapely.union_all([shapely.Polygon(cellpoly(i, j)[0]) for i, j in zip(*np.where(ms))])
+u = shapely.intersection(shapely.union_all([shapely.Polygon(cellpoly(i, j)[0]) for i, j in zip(*np.where(ms))]), CITY)
 feats.append({'type': 'Feature', 'geometry': shapely.geometry.mapping(u),
               'properties': {'kind': 'project', 'project': 'Sonnenmarsch', 'area_km2': R_['strom']['marsch_top_solar_km2'],
                              'mw': R_['strom']['marsch_mw'], 'gwh_year': R_['strom']['marsch_gwh_jahr'], 'call_id': 'dd21d19ef6c0875b'}})

@@ -81,61 +81,61 @@
   "dach_grundflaeche_plan_km2": 14.32,
   "dach_mw": 414,
   "dach_gwh_jahr": 698,
-  "marsch_top_solar_km2": 3.95,
-  "marsch_top_solar_pvout_mittel": 4.758,
-  "marsch_mw": 58.8,
-  "marsch_gwh_jahr": 102,
+  "marsch_top_solar_km2": 3.71,
+  "marsch_top_solar_pvout_mittel": 4.757,
+  "marsch_mw": 55.2,
+  "marsch_gwh_jahr": 96,
   "top_solar_zellen": 1589,
-  "davon_marsch": 501,
+  "davon_marsch": 470,
   "davon_sicher": 712,
   "wind_top10_schwelle_w_m2": 244,
   "wind_stadt_median_w_m2": 187,
   "wind_standorte": [
    [
-    -122.50281,
-    37.78539,
+    -122.5046,
+    37.78808,
     323
    ],
    [
-    -122.51089,
-    37.78449,
+    -122.5073,
+    37.78269,
     323
    ],
    [
-    -122.5055,
-    37.7809,
-    323
-   ],
-   [
-    -122.51448,
-    37.7782,
-    293
+    -122.51359,
+    37.7791,
+    292
    ],
    [
     -122.51179,
-    37.76562,
+    37.76652,
     291
-   ],
-   [
-    -122.49921,
-    37.70813,
-    290
-   ],
-   [
-    -122.49292,
-    37.70813,
-    290
    ],
    [
     -122.50281,
     37.71172,
     289
+   ],
+   [
+    -122.50191,
+    37.7225,
+    287
+   ],
+   [
+    -122.49831,
+    37.78808,
+    287
+   ],
+   [
+    -122.49203,
+    37.78808,
+    287
    ]
   ],
-  "wind_mittel_w_m2": 303,
-  "wind_gwh_jahr_annahme": 58,
-  "solar_wind_gwh_summe": 859,
-  "anteil_cleanpowersf": 0.286,
+  "wind_mittel_w_m2": 297,
+  "wind_gwh_jahr_annahme": 57,
+  "solar_wind_gwh_summe": 851,
+  "anteil_cleanpowersf": 0.284,
   "umspannwerke": 86,
   "umspannwerke_sicher": 31,
   "umspannwerke_in_zonenzellen": 55,
