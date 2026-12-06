@@ -373,18 +373,22 @@
   };
 
   // ---------- playback ----------
-  // Plan view: the KPI cards compare plan and status quo. Buildings: zone buildings that still stand in the plan
-  // (not on cleared land; same rule as the red count in live.html) vs all zone buildings today (own count).
+  // Plan view: the KPI cards compare plan and status quo. Homes: plan districts (the saved home shapes) whose cell has a
+  // share in the zone (their `zones` property; 0 for every scored zone) vs all zone buildings today (own count).
+  // District buildings are judged by their cell, the scored shape, as in the Plan view's colours (plan-layer.js);
+  // the zone test at one point per building can fall into the neighbouring zone cell at a cell edge.
+  // Old buildings outside every plan shape (plan role 0, nobody lives there) are still hit and shown red.
   // People and footprint: PLAN_BALANCE (read_sites on the final ref) vs check_city.
   const kLab = (id) => $(id).parentElement.querySelector('label'), kSm = (id) => $(id).parentElement.querySelector('small');
-  const KDEF = { 'k-bld': ['Buildings hit', 'Plan: buildings hit', null], 'k-res': ['People in zone today', 'Plan: people in zone', 'check_city'],
+  const KDEF = { 'k-bld': ['Buildings hit', 'Plan: homes hit', null], 'k-res': ['People in zone today', 'Plan: people in zone', 'check_city'],
     'k-m2': ['Footprint m² today', 'Plan: footprint m²', 'check_city'] };
   function kpiMode(st) {
     for (const id in KDEF) { kLab(id).textContent = KDEF[id][st.P ? 1 : 0]; if (KDEF[id][2]) kSm(id).textContent = KDEF[id][2]; }
   }
   function kpiFinal(st) {
     const h = hzOf[st.s.key], b = st.B;
-    $('k-bld').textContent = fmt(st.P ? st.pTotal : st.s.total);
+    $('k-bld').textContent = fmt(st.P ? st.homes : st.s.total);
+    if (st.P) $('k-bld-of').textContent = `status quo ${fmt(st.s.total)}`;
     if (st.P && b) {
       $('k-res').textContent = fmt(b.residents); kSm('k-res').textContent = `status quo ${fmt(h.residents)}`;
       $('k-m2').textContent = fmt(b.built_m2); kSm('k-m2').textContent = `status quo ${fmt(h.built)}`;
@@ -402,8 +406,10 @@
     ensureFx();
     return new Promise((resolve) => {
       const P = !!(mode === 'plan' && plan), B = (window.PLAN_BALANCE || {})[s.key];
-      let pTotal = s.total; if (P) { pTotal = 0; for (const i of s.list) if (!cleared[i]) pTotal++; }
-      const st = { s, P, B, pTotal, pHit: 0, t0: performance.now(), ptr: 0, flashes: [], samples: [[0, 0]], lineIdx: 0, ms: [0.25, 0.5, 0.75], fire: [], tick: 0, resolve, raf: 0 };
+      const dist = P ? window.PLAN.features.filter((f) => f.properties.layer === 'district') : [];
+      const homes = dist.filter((f) => (f.properties.zones || []).includes(s.key)).length;
+      let pTotal = s.total; if (P) { pTotal = 0; for (const i of s.list) if (F[i].properties.pm === 0) pTotal++; }
+      const st = { s, P, B, pTotal, homes, nDist: dist.length, pHit: 0, t0: performance.now(), ptr: 0, flashes: [], samples: [[0, 0]], lineIdx: 0, ms: [0.25, 0.5, 0.75], fire: [], tick: 0, resolve, raf: 0 };
       cur = st;
       animKey = s.key; active.delete(s.key);
       update(); setStatus('SCENARIO · ' + s.name.toUpperCase());
@@ -424,7 +430,7 @@
       const items = [`${s.name.toUpperCase()}`, `${fmt(s.total)} buildings in the zone (own count)`,
         `${fmt(h.residents)} people in the zone (PangeAI check_city)`, `${fmt(h.built)} m² built footprint`,
         `hotspot: ${fmt(s.hot.n)} buildings in one ~400 m cell`, 'scenario playback of hazard maps, not real news'];
-      if (P) items.splice(1, 0, `PLAN VS STATUS QUO: ${fmt(pTotal)} vs ${fmt(s.total)} buildings in the zone`,
+      if (P) items.splice(1, 0, `PLAN VS STATUS QUO: ${fmt(homes)} of ${fmt(dist.length)} home districts vs ${fmt(s.total)} buildings in the zone`,
         ...(B ? [`${fmt(B.residents)} vs ${fmt(h.residents)} people in the zone`] : []));
       const line = items.join('   ●   ') + '   ●   ';
       $('tick-text').textContent = line + line;
@@ -444,10 +450,11 @@
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
   function hitBuilding(i, now, st, flash) {
+    if (st.P && F[i].properties.pm !== 0) return;          // Plan view: only old buildings outside every plan shape stand in the zone
     const id = F[i].properties.id;
     map.setFeatureState({ source: 'buildings', id }, flash ? { hit: true, flash: true } : { hit: true });
     if (drone && droneIds.has(id)) { drone.setFeatureState({ source: 'b', id }, flash ? { hit: true, flash: true } : { hit: true }); droneHit(i, st.s.key, now); st.lastDrone = i; }
-    if (!st.P || !cleared[i]) st.pHit++;
+    st.pHit++;
     if (flash) st.flashes.push([id, now]);
     if (st.s.key === 'w') st.fire.push(i);
   }
@@ -498,12 +505,13 @@
     // feed
     $('f-clock').textContent = clock(el); $('cam-clock').textContent = clock(el);
     $('f-bar').style.width = (t * 100).toFixed(1) + '%';
-    $('k-bld').textContent = fmt(st.P ? st.pHit : st.ptr);
+    $('k-bld').textContent = fmt(st.P ? st.homes : st.ptr);
+    if (st.P) $('k-bld-of').textContent = `status quo ${fmt(st.ptr)}`;
     if (st.tick % 4 === 0) { st.samples.push([el, st.ptr]); drawSpark(st.samples, s.total, s.color); }
     while (st.lineIdx < s.lines.length && s.lines[st.lineIdx][0] <= t) { const [, txt, c] = s.lines[st.lineIdx++]; log(el, txt, c); }
     while (st.ms.length && st.ptr >= st.ms[0] * s.total) {
       const pc = Math.round(st.ms.shift() * 100);
-      log(el, st.P ? `${pc}% of the zone reached: ${fmt(st.pHit)} buildings hit in the plan vs ${fmt(st.ptr)} today.`
+      log(el, st.P ? `${pc}% of the zone reached: ${fmt(st.ptr)} buildings hit today; in the plan ${fmt(st.homes)} homes, ${fmt(st.pHit)} empty old buildings.`
                    : `${pc}% of zone buildings lit: ${fmt(st.ptr)} of ${fmt(s.total)}.`, '');
     }
     if (t >= 1 && st.ptr >= s.total && !st.flashes.length) return complete(st);
@@ -517,7 +525,8 @@
     $('k-res').classList.add('reveal'); $('k-m2').classList.add('reveal');
     log(el, `Zone complete: ${fmt(s.total)} buildings with their centre in the zone (own count).`, 'warn');
     log(el, `${fmt(h.residents)} people and ${fmt(h.built)} m² built footprint in the zone (check_city, call_id ${CC}).`, 'warn');
-    if (st.P) log(el, `Plan vs status quo: ${fmt(st.pTotal)} vs ${fmt(s.total)} buildings in the zone (the rest stand on cleared land)` +
+    if (st.P) log(el, `Plan vs status quo: ${fmt(st.homes)} of ${fmt(st.nDist)} plan districts (homes) in the zone vs ${fmt(s.total)} buildings today. ` +
+      `${fmt(st.pTotal)} old buildings outside every plan shape still stand in the zone (red); nobody lives in them` +
       (st.B ? `; ${fmt(st.B.residents)} vs ${fmt(h.residents)} people (read_sites on the final ref vs check_city).` : '.'), 'ok');
     log(el, `Hotspot cell (~400 m): ${fmt(s.hot.n)} zone buildings at ${s.hot.lngLat[1].toFixed(4)}°N ${Math.abs(s.hot.lngLat[0]).toFixed(4)}°W.`, 'ok');
     finish(false);
