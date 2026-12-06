@@ -23,7 +23,7 @@ A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400
 
 [![RSI City: the one-minute film](https://img.youtube.com/vi/vyfMqz5YiTQ/maxresdefault.jpg)](https://youtu.be/vyfMqz5YiTQ)
 
-YouTube: https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v1.zip`](film/rsi-city-film-v1.zip) · [`film/README.md`](film/README.md)
+*San Francisco 2100: Everyone Stays, No One in Harm's Way.* YouTube: https://youtu.be/vyfMqz5YiTQ · zipped MP4: [`film/rsi-city-film-v3.zip`](film/rsi-city-film-v3.zip) · every number in the film with its receipt: [`film/README.md`](film/README.md)
 
 ### The submitted plan
 
