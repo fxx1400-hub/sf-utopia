@@ -404,10 +404,11 @@
   }
   function kpiMode(st) {
     for (const id in KDEF) kLab(id).textContent = KDEF[id][st.P ? 1 : 0];
+    for (const id of ['k-res', 'k-m2']) $(id).parentElement.querySelector('small').textContent = 'check_city';
     const c = planCard(); c.style.display = st.P ? '' : 'none';
     if (st.P) {
       $('pk-bld').textContent = fmt(st.homes); $('pk-bld-of').textContent = `of ${fmt(st.nDist)} home districts`;
-      for (const id of ['pk-res', 'pk-m2']) { $(id).textContent = '—'; $(id).classList.remove('reveal'); }
+      for (const id of ['pk-res', 'pk-m2']) { $(id).textContent = '—'; $(id).classList.remove('reveal'); $(id).parentElement.querySelector('small').textContent = 'read_sites'; }
     }
   }
   function kpiFinal(st) {
@@ -608,6 +609,41 @@
   window.__twinDebug = { droneHit, getDrone: () => drone, cx, cy, F, droneIds: () => droneIds,
     reset: () => { dq = []; parts = []; if (drone) drone.removeFeatureState({ source: 'b' }); if (lastSub) buildSlideCells(...lastSub); } };
 
+  // ---------- end card of the sequence: every hazard on (not the numbers of the last scenario) ----------
+  // Today: buildings in at least one zone (own count, = twin/README "all switched on"); residents in cells touching a
+  // scored zone (PLAN_GLANCE, L43; zones overlap, so per-hazard residents do not add up). Plan: home districts in any zone,
+  // residents and m² in every scored zone (PLAN_BALANCE), old buildings outside every plan shape (nobody lives there).
+  function worstCards() {
+    const P = !!(mode === 'plan' && plan), keys = HZ.map((h) => h.key).filter((k) => bitOf[k] !== undefined);
+    let m = 0; for (const k of keys) m |= bitOf[k];
+    let nAll = 0, nOld = 0;
+    flagsList.forEach((f, i) => { if (f & m) { nAll++; if (F[i].properties.pm === 0) nOld++; } });
+    const g = (window.PLAN_GLANCE || []).find((r) => /cells touching a scored hazard zone/.test(r[0]));
+    const cells = g ? g[1].split(' ')[0] : '—';
+    const sm = (id) => $(id).parentElement.querySelector('small');
+    for (const id of ['k-res', 'k-m2']) $(id).classList.add('reveal');
+    $('k-bld').textContent = fmt(nAll); $('k-bld-of').textContent = 'in any zone';
+    kLab('k-res').textContent = P ? 'Today · people' : 'People today';
+    $('k-res').textContent = cells; sm('k-res').textContent = 'in hazard cells';
+    kLab('k-m2').textContent = P ? 'Today · hazards on' : 'Hazards on';
+    $('k-m2').textContent = `${HZ.filter((h) => active.has(h.key)).length} of ${HZ.length}`; sm('k-m2').textContent = 'at their worst';
+    let line = `Every hazard on: today ${fmt(nAll)} buildings stand in at least one zone (own count) and ${cells} residents live in cells touching a scored zone.`;
+    if (P) {
+      const dist = window.PLAN.features.filter((f) => f.properties.layer === 'district');
+      const homes = dist.filter((f) => keys.some((k) => (f.properties.zones || '').includes(k))).length;
+      const Bb = window.PLAN_BALANCE || {}, sc = ['l', 'q', 'w', 'c', 'r'].filter((k) => Bb[k]);
+      const res = sc.reduce((a, k) => a + Bb[k].residents, 0), m2 = sc.reduce((a, k) => a + Bb[k].built_m2, 0);
+      $('pk-bld').textContent = fmt(homes); $('pk-bld-of').textContent = `of ${fmt(dist.length)} districts`;
+      $('pk-res').textContent = fmt(res); $('pk-m2').textContent = fmt(m2);
+      $('pk-res').parentElement.querySelector('small').textContent = `${sc.length} scored zones`;
+      $('pk-m2').parentElement.querySelector('small').textContent = `${sc.length} scored zones`;
+      line += ` Plan: ${fmt(homes)} of ${fmt(dist.length)} home districts in a zone, ${fmt(res)} people and ${fmt(m2)} m² in the ${sc.length} scored zones; ${fmt(nOld)} old buildings outside every plan shape stand in a zone, nobody lives in them.`;
+      const note = $('cam-plan');
+      if (note && res === 0) { note.innerHTML = `<div>PLAN · nobody lives in any scored zone<div style="font-weight:500;font-size:11px;opacity:.9;margin-top:2px">0 residents in all ${sc.length} scored zones (today ${cells} in cells touching one)</div></div>`; note.style.display = ''; }
+    }
+    log(DUR, line, 'ok');
+  }
+
   // ---------- sequence: the three big worst cases, then every hazard ----------
   function stopSequence() { if (seq) seq.stop = true; }
   window.playSequence = async () => {
@@ -625,6 +661,7 @@
     update(); refreshDronePaint();
     $('f-title').textContent = 'Worst case: every hazard on';
     log(DUR, 'All six hazards switched on: river flood, storm tide + sea level 2100, heat, earthquake + liquefaction, landslide, wildfire.', 'warn');
+    worstCards();
     map.flyTo({ center: [-122.435, 37.765], zoom: 12.6, pitch: 60, bearing: -20, duration: 2500 });
     seq = null;
   };
