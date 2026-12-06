@@ -91,6 +91,7 @@ Every hazard on, in the plan: the homes stand outside every scored zone.
 | New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
 | Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
 | Film (1 min) | [`film/`](film/), https://www.youtube.com/watch?v=bYqxyt2l_gg | done |
+| Pitch deck (PDF) | [`docs/pitch/rsi-city-pitch.pdf`](docs/pitch/rsi-city-pitch.pdf) | done |
 | Sources and expert input | [`docs/`](docs/), call log, [Expert input](#expert-input) | done |
 
 ## Bonus: our own model
