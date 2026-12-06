@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:55 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 03:22 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -51,6 +51,16 @@ Answers:
 3. We can still **make the case for firebreaks separately** with our own data and working; PangeAI will weigh it in.
 4. Trade-off: clearing vegetation can hurt the **Sustainable score and biodiversity**.
 
+## save_shapes coverage and Hazard-proof scoring (asked by us, 6 Dec 2026 03:16; answered by brittanyperera, PangeAI, 03:21)
+
+Our question: should `save_shapes` cover the whole city (incl. unchanged areas) or only changed areas, and does an emptied area need a shape with `residents = 0`? Is Hazard-proof graded by how much exposure drops, or is "fewer than today in every hazard" enough for full points?
+
+Answers:
+1. **Save the whole city, unchanged areas included.** PangeAI checks that everyone is still housed by **adding up `residents` across all our shapes**.
+2. **Emptied areas can simply be left out** (no shape with `residents = 0` needed).
+3. **Hazard-proof is scored hazard by hazard:** points for each hazard where **fewer people and buildings** are in the zone than today; **no points** where it stays the same.
+4. **Penalty:** if our changes **increase exposure to any hazard elsewhere**, that also lowers the score.
+
 ## +10 bonus: vision model (asked by another team, 6 Dec 2026 02:20; answered by brittanyperera, PangeAI, 02:20–02:36)
 
 1. **Imagery:** any aerial photos (e.g. orthophotos) are fine, not only satellite data like Sentinel-2. What counts is that the analysis comes from imagery alone.
@@ -58,11 +68,17 @@ Answers:
 3. **Repo:** they want to see in the GitHub repo **how the model was built**.
 4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
 
+## Open questions (no answer yet)
+- **Video style** (asked by another team, 03:13): how far may we change the video's look, e.g. full-screen city rendering instead of the small centered window? PangeAI is checking with their designer (03:22).
+
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
 - Earthquake risk is handled through liquefaction (92,572 residents today): clearing liquefaction zones is our earthquake answer in the score.
 - In `save_shapes`, `built_m2` is the footprint; we add `floors` and `floor_area_m2` as extra properties. Compact, taller buildings (up to ~6 floors) lower footprint in hazard zones while housing the same people.
 - The `residents` attribute per district is what gets scored → set it carefully and keep district shapes clean against zone boundaries (partial overlap is counted pro rata).
+- `save_shapes` must cover the **whole city**; the sum of `residents` across all shapes must still house everyone (831,816 today). Emptied zones are simply not saved.
+- Hazard-proof = **one score per hazard**: reduce people *and* buildings in every baseline hazard zone (landslide, liquefaction, wildfire, coastal flood, river flood). Unchanged = 0 points for that hazard.
+- **Relocation check:** people moved out of one zone must not land in another hazard zone (e.g. landslide → liquefaction or coastal flood), or the score drops.
 - Wildfire is scored only by who lives inside the fixed WUI + burn zone → moving residents out is what counts; firebreaks are an optional extra argument in the docs, weighed against vegetation loss.
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
