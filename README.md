@@ -4,6 +4,8 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 
 **Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
 
+**Digital twin online:** https://fxx1400-hub.github.io/sf-utopia/twin/index.html (opens in Plan view; live twin: https://fxx1400-hub.github.io/sf-utopia/twin/live.html)
+
 We take San Francisco, keep its icons, and move people out of harm's way: every resident stays in the city, but far fewer of them live where the worst-case Earth hits.
 
 > Work in progress.
