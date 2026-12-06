@@ -27,6 +27,13 @@ Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, 
 | Film | 1 minute | [YouTube](https://youtu.be/vyfMqz5YiTQ), [`film/README.md`](film/README.md) |
 | Receipts | Every number has a PangeAI call_id or a source and step | [`data/call-log.csv`](data/call-log.csv), [How to check our numbers](#how-to-check-our-numbers) |
 
+| Today, worst case | Plan, worst case |
+|---|---|
+| ![Today, worst case: every hazard on](docs/img/still_worsttoday.jpg) | ![Plan, worst case: every hazard on](docs/img/still_worstplan.jpg) |
+| 460,032 residents live in cells touching a scored hazard zone. | 0 residents and 0 m² in every scored hazard zone; everyone stays, 831,816 of 831,816. |
+
+Same camera, every hazard switched on, recorded in the [twin](https://fxx1400-hub.github.io/sf-utopia/twin/live.html).
+
 ## Digital twin
 
 - [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button. **Plan view** shows our submitted plan: the districts (new districts drawn as today's footprints at 5 storeys or more, with Cool Blocks (perimeter blocks around green courtyards) in 3 showcase districts, as illustrative massing; towers keep their height), nature on cleared land with boardwalks and a fire-edge mosaic, a warning chain (concept), early-warning automation in the earthquake scenario, solar marsh, Windmill Gate, safe harbours, substations on safe ground, the Ferry Building dike and the transit band, with today vs plan per hazard and "Everyone stays: 831,816 of 831,816". In the worst case none of the plan's 4,565 district cells is in a zone. Why each new element is there: [`docs/06-new-elements.md`](docs/06-new-elements.md). Details: [`twin/README.md`](twin/README.md).
