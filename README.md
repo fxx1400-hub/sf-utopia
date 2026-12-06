@@ -16,19 +16,22 @@ We take San Francisco, keep its icons, and move people out of harm's way: every 
 | Baseline: San Francisco today | [`docs/01-baseline-san-francisco.md`](docs/01-baseline-san-francisco.md) | done |
 | Organizer clarifications | [`docs/03-organizer-clarifications.md`](docs/03-organizer-clarifications.md) | ongoing |
 | Digital twin | [`twin/`](twin/) | snapshot |
-| Bonus model | [`bonus/`](bonus/) | snapshot |
+| Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
 | Film (1 min) | [`film/`](film/) | coming |
 | Sources and expert input | [`docs/`](docs/) | started |
 
-## Digital twin and bonus model (snapshot)
+## Digital twin (snapshot)
 
 - [`twin/index.html`](twin/index.html) is the 3D digital twin of San Francisco: every building in 3D with the PangeAI hazard zones as switchable layers and a "Trigger the worst case" button.
 - [`twin/live.html`](twin/live.html) is the live twin: it plays the three biggest worst cases (earthquake + liquefaction, landslide, wildfire) with a live feed and a simulated drone view, clearly marked as scenario playback.
-- [`bonus/README.md`](bonus/README.md) describes our bonus model: a random-forest classifier on one Sentinel-2 image that finds what already stands in San Francisco's hazard zones.
+
+## Bonus: our own model
+
+In [`bonus/`](bonus/) a random-forest classifier spots what already stands in San Francisco's hazard zones from a single Sentinel-2 true-colour scene (10 m, 2025-12-29) alone: built-up land and green/park areas, plus beaches/bare ground. Its finds are intersected with the toolkit's flood_coast, wildfire, liquefaction and landslide zones, and every find point was re-checked with `read_sites`. The curated spot-check file is [`bonus/outputs/finds_top.geojson`](bonus/outputs/finds_top.geojson); method, test metrics, our own visual check and all call_ids are in [`bonus/README.md`](bonus/README.md). The bonus receipts (call_ids) are logged in [`bonus/calls.md`](bonus/calls.md).
 
 ## How to check our numbers
 
-Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with its PangeAI receipt (`call_id`) or, for our own numbers, its source and calculation step.
+Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with its PangeAI receipt (`call_id`) or, for our own numbers, its source and calculation step. Receipts for the bonus model are in [`bonus/calls.md`](bonus/calls.md).
 
 In our planned shapes (`save_shapes`), `built_m2` is the **building footprint**, the same measure as the GHSL baseline in `check_city` (confirmed by PangeAI, see [clarifications](docs/03-organizer-clarifications.md)). Floors and floor area are separate properties (`floors`, `floor_area_m2`).
 
