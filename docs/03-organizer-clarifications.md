@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:36 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:55 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -41,6 +41,16 @@ Answers:
 1. **Earthquake is not scored on its own.** It is scored **through liquefaction**, and people can still be kept out of liquefaction zones. A hazard is only neutral if `check_city` flags it `city_wide` and there is nothing finer to compare (e.g. heat).
 2. **`built_m2` = building footprint**, the same measure as the GHSL baseline in `check_city`. Floors / floor area should go in as a separate property.
 
+## Residents counting and wildfire zone (asked by us, 6 Dec 2026 02:48; answered by brittanyperera, PangeAI, 02:55)
+
+Our question: when we save planned districts with `save_shapes`, does Geoffrey count residents in a hazard zone from our `residents` attribute or from the 2025 population layer? Is the wildfire zone fixed to the WUI 2020 map, or can firebreaks / non-flammable buffers in our plan change it in Geoffrey's re-run?
+
+Answers:
+1. **Geoffrey uses our `residents` attribute**, scaled by the share of each district that lies inside the zone.
+2. **The wildfire zone in the re-run is fixed** (WUI 2020 + 2017–24 burns). Firebreaks won't change that number by default.
+3. We can still **make the case for firebreaks separately** with our own data and working; PangeAI will weigh it in.
+4. Trade-off: clearing vegetation can hurt the **Sustainable score and biodiversity**.
+
 ## +10 bonus: vision model (asked by another team, 6 Dec 2026 02:20; answered by brittanyperera, PangeAI, 02:20–02:36)
 
 1. **Imagery:** any aerial photos (e.g. orthophotos) are fine, not only satellite data like Sentinel-2. What counts is that the analysis comes from imagery alone.
@@ -52,6 +62,8 @@ Answers:
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
 - Earthquake risk is handled through liquefaction (92,572 residents today): clearing liquefaction zones is our earthquake answer in the score.
 - In `save_shapes`, `built_m2` is the footprint; we add `floors` and `floor_area_m2` as extra properties. Compact, taller buildings (up to ~6 floors) lower footprint in hazard zones while housing the same people.
+- The `residents` attribute per district is what gets scored → set it carefully and keep district shapes clean against zone boundaries (partial overlap is counted pro rata).
+- Wildfire is scored only by who lives inside the fixed WUI + burn zone → moving residents out is what counts; firebreaks are an optional extra argument in the docs, weighed against vegetation loss.
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
 - Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
