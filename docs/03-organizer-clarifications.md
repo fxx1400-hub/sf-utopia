@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 00:42 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:10 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -33,8 +33,18 @@ Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan K
 - Our call. If the city already has warnings (or we add e.g. a weather station / early-warning system), that defines the time window for a lockdown.
 - For hazards with little or no warning (e.g. flash floods), the **infrastructure itself must already be prepared**.
 
+## Earthquake scoring and built_m2 (asked by us, 6 Dec 2026 01:56; answered by brittanyperera, PangeAI, 02:10)
+
+Our question: if a hazard zone covers 100 % of residents (earthquake shaking ≥ 0.1 g at 5 km), is it scored as neutral? And is `built_m2` in `save_shapes` the footprint or the floor area?
+
+Answers:
+1. **Earthquake is not scored on its own.** It is scored **through liquefaction**, and people can still be kept out of liquefaction zones. A hazard is only neutral if `check_city` flags it `city_wide` and there is nothing finer to compare (e.g. heat).
+2. **`built_m2` = building footprint**, the same measure as the GHSL baseline in `check_city`. Floors / floor area should go in as a separate property.
+
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
+- Earthquake risk is handled through liquefaction (92,572 residents today): clearing liquefaction zones is our earthquake answer in the score.
+- In `save_shapes`, `built_m2` is the footprint; we add `floors` and `floor_area_m2` as extra properties. Compact, taller buildings (up to ~6 floors) lower footprint in hazard zones while housing the same people.
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
 - Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
