@@ -95,17 +95,8 @@ for f in src:
              'residents': p['residents'], 'floors': p['floors'], 'built_m2': p['built_m2'],
              'height_m': round(p['floors'] * 3.2, 1), 'zones': z, 'source': p['source']}
         out.append({'type': 'Feature', 'properties': q, 'geometry': f['geometry']})
-        districts.append((poly, p['project'], z))
-        # drawing only: the block stands 8 m inside its cell (streets between blocks), the solar roof 5 m inside the block
-        pm_ = to_m(poly)
-        blk = pm_.buffer(-8, join_style='mitre')
-        if not blk.is_empty:
-            out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'block', 'project': p['project'],
-                        'height_m': q['height_m'], 'zones': z}, 'geometry': geo(to_deg(blk), 6)})
-            roof = blk.buffer(-5, join_style='mitre')
-            if p['project'] == 'D' and not roof.is_empty:
-                out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'roof', 'project': 'D',
-                            'height_m': q['height_m']}, 'geometry': geo(to_deg(roof), 6)})
+        districts.append((poly, p['project'], z, p['floors']))
+        # the twin draws the real buildings of the cell (see PLAN_HEIGHT below), not a block
     elif k == 'cleared':
         proj, name, layer, color, key = CLEARED[p['name']]
         assert p['project'] == proj
@@ -187,12 +178,89 @@ for _id, h, fl, polys in BP['records']:
     pts.append((bx + xs / m / 1e6, by + ys / m / 1e6)); flags.append(fl)
 P = shapely.points(np.array(pts))
 pi, ai = tree.query(P, predicate='intersects')
-mask = np.zeros(len(pts), np.int8)
+mask = np.zeros(len(pts), np.int8); cellof = np.full(len(pts), -1)
 for b, a in zip(pi[::-1], ai[::-1]):  # first hit wins (areas do not overlap)
-    mask[b] = codes[a]
+    mask[b] = codes[a]; cellof[b] = a
+# --- plan height of buildings in new-district (D) cells: max(height_m, floors of the cell x 3.2 m); never lower than today.
+# Buildings without height_m in a D cell get floors x 3.2 m. Kept-district buildings keep height_m (or stay flat).
+plan_h = []
+for b in np.where(mask == 2)[0]:
+    h0 = BP['records'][b][1]; fh = round(districts[cellof[b] - 3][3] * 3.2, 1)
+    plan_h.append(max(h0, fh) if h0 else fh)
+raised = sum(1 for b, v in zip(np.where(mask == 2)[0], plan_h) if not BP['records'][b][1] or v > BP['records'][b][1])
 flags = np.array(flags)
 left_red = (mask == 0) & ((flags & 31) > 0)
 left_red_outside = int((left_red & ~shapely.contains(CITY, P)).sum())
+# --- Flair (docs/06): marsh boardwalks + memory posts, fire-edge mosaic, warning chain, quake automation ---
+# Marsh / forest / fire-edge cells exactly as in tools/konzept_zahlen.py (100 m grid, same masks)
+x0, dx, y0, dy = g100
+pop = n0(G['population']); inside = ~np.isnan(G['population'])
+anyz = (Z100['l'] > 0) | (Z100['q'] > 0) | (Z100['w'] > 0) | (Z100['c'] > 0) | (Z100['r'] > 0)
+cleared_m = inside & anyz; safe_m = inside & ~anyz
+marsh_m = inside & ((Z100['q'] > 0) | (Z100['c'] > 0)); forest_m = inside & (Z100['l'] > 0) & ~marsh_m
+fire_m = cleared_m & ~marsh_m & ~forest_m
+ny_, nx_ = pop.shape
+cellpoly = lambda i, j: shapely.box(x0 + dx * j, y0 - dy * (i + 1), x0 + dx * (j + 1), y0 - dy * i)
+NAT = {f['properties']['name']: shape(f['geometry']) for f in out if f['properties']['layer'] == 'nature'}
+MARSH, FOREST, FIRE = NAT['Tidal marsh'], NAT['Forest canopy'], NAT['Fire-edge mosaic']
+
+# 1) boardwalks: roads whose midpoint cell is marsh (same rule as konzept_zahlen.py, verkehr.strassen_wege_km.marsch)
+walks, walk_m = [], 0.0
+for f in J(os.path.join(EXP, 'roads_f8fece2d.geojson'))['features']:
+    g = shape(f['geometry']); m = g.interpolate(0.5, normalized=True)
+    i, j = int((y0 - m.y) / dy), int((m.x - x0) / dx)
+    if not (0 <= i < ny_ and 0 <= j < nx_) or not inside[i, j] or safe_m[i, j] or not marsh_m[i, j]: continue
+    walk_m += to_m(g).length; walks.append(g)
+assert round(walk_m / 1000) == KZ['verkehr']['strassen_wege_km']['marsch'], (walk_m, KZ['verkehr']['strassen_wege_km'])
+WALKS = {'type': 'Feature', 'properties': {'layer': 'boardwalk', 'length_km': KZ['verkehr']['strassen_wege_km']['marsch']},
+         'geometry': geo(shapely.union_all(walks).simplify(0.00002), 6)}
+# 2) memory posts: removed buildings (mask 1) whose centre lies in the tidal marsh get code 4
+in_marsh = shapely.contains(MARSH, P)
+mask[(mask == 1) & in_marsh] = 4
+posts_n = int((mask == 4).sum())
+# 3) fire-edge mosaic: each 100 m fire-edge cell gets one of three covers; fixed by 300 m patch (i//3, j//3), no randomness
+COVERS = ['broadleaf', 'orchard', 'meadow']
+mosaic, cover_n = [], {c: 0 for c in COVERS}
+for i, j in zip(*np.where(fire_m)):
+    c = COVERS[((i // 3) * 7 + (j // 3) * 3) % 3]
+    g = cellpoly(i, j).intersection(FIRE)
+    if g.is_empty or g.area == 0: continue
+    cover_n[c] += 1
+    mosaic.append({'type': 'Feature', 'properties': {'layer': 'mosaic', 'cover': c}, 'geometry': geo(g, 6)})
+# 4) warning chain: sensors (concept) on a 500 m lattice in marsh and forest; example = the marsh cell with most residents today
+sens = []
+for poly, kind in ((MARSH, 'marsh'), (FOREST, 'slope')):
+    mp = to_m(poly); bx0, by0, bx1, by1 = mp.bounds
+    xs_ = np.arange(np.floor(bx0 / 500) * 500 + 250, bx1, 500); ys_ = np.arange(np.floor(by0 / 500) * 500 + 250, by1, 500)
+    XX, YY = np.meshgrid(xs_, ys_); ok = shapely.contains_xy(mp, XX, YY)
+    for x, y in zip(XX[ok], YY[ok]):
+        c = to_deg(Point(x, y)); sens.append({'type': 'Feature', 'properties': {'layer': 'sensor', 'where': kind},
+                                             'geometry': {'type': 'Point', 'coordinates': rnd([c.x, c.y], 6)}})
+lat_c = y0 - dy * (np.arange(ny_) + 0.5); lon_c = x0 + dx * (np.arange(nx_) + 0.5)
+LONc, LATc = np.meshgrid(lon_c, lat_c)
+cand = marsh_m & shapely.contains_xy(MARSH, LONc, LATc)
+wi, wj = np.unravel_index(np.argmax(np.where(cand, pop, -1)), pop.shape)
+start = Point(float(LONc[wi, wj]), float(LATc[wi, wj]))
+hbc = [to_m(shape(f['geometry'])).centroid for f in hb]
+dists = [to_m(start).distance(c) for c in hbc]
+hk = int(np.argmin(dists)); goal = to_deg(hbc[hk])
+WARN = {'from': rnd([start.x, start.y], 6), 'from_residents_today': int(round(pop[wi, wj])),
+        'to': rnd([goal.x, goal.y], 6), 'harbour_no': hk + 1, 'harbour_footprint_m2': hb[hk]['properties']['footprint_m2'],
+        'dist_m': int(round(dists[hk])), 'measure': 'straight line, cell centre to the centre of the nearest safe harbour',
+        'sensors': len(sens), 'sensors_marsh': sum(1 for s in sens if s['properties']['where'] == 'marsh')}
+# 5) quake automation: brake icons every 1 km along subway + light rail (inside the city)
+metro_c = to_m(CITY).intersection(metro)
+brakes = []
+for ln in getattr(metro_c, 'geoms', [metro_c]):
+    if ln.geom_type != 'LineString': continue
+    for d in np.arange(500, ln.length, 1000):
+        c = to_deg(ln.interpolate(d)); brakes.append({'type': 'Feature', 'properties': {'layer': 'brake'},
+                                                      'geometry': {'type': 'Point', 'coordinates': rnd([c.x, c.y], 6)}})
+FLAIR = {'type': 'FeatureCollection', 'features': [WALKS] + mosaic + sens + brakes +
+         [{'type': 'Feature', 'properties': {'layer': 'metro'}, 'geometry': geo(to_deg(metro_c).simplify(0.00002), 6)}]}
+FLAIR_META = {'boardwalk_km': KZ['verkehr']['strassen_wege_km']['marsch'], 'boardwalk_segments': len(walks), 'memory_buildings': posts_n,
+              'mosaic_cells': cover_n, 'fire_edge_km2': N['flaechen_km2']['brandrand'], 'fire_edge_ha_new_nature': N['neue_natur_ha']['brandrand'],
+              'warn': WARN, 'brake_icons': len(brakes), 'safe_substations': S['umspannwerke_sicher']}
 hide = ''.join(map(str, mask.tolist()))
 
 # --- no new element may overlap a home (district cell) ---
@@ -237,11 +305,15 @@ js = ('// Generated by tools/build_plan_js.py from data/konzept_zahlen_plan.geoj
       'window.PLAN_BALANCE = ' + json.dumps(balance, separators=(',', ':')) + ';\n'
       'window.PLAN_META = ' + json.dumps(meta, separators=(',', ':'), ensure_ascii=False) + ';\n'
       'window.PLAN_GLANCE = ' + json.dumps(glance, separators=(',', ':'), ensure_ascii=False) + ';\n'
+      'window.PLAN_FLAIR = ' + json.dumps(FLAIR, separators=(',', ':')) + ';\n'
+      'window.PLAN_FLAIR_META = ' + json.dumps(FLAIR_META, separators=(',', ':'), ensure_ascii=False) + ';\n'
+      'window.PLAN_HEIGHT = ' + json.dumps({'note': 'one height (m) per building with mask 2, in data/buildings.js order: max(height_m, cell floors x 3.2)',
+                                            'n': len(plan_h), 'raised': raised, 'h': plan_h}, separators=(',', ':')) + ';\n'
       f'window.PLAN_HIDE = {{"count":{len(hide)},"first":"{BP["records"][0][0]}","last":"{BP["records"][-1][0]}","mask":"{hide}"}};\n')
 open(OUT, 'w', encoding='utf-8', newline='\n').write(js)
 print('features', len(out), {l: cnt(l) for l in ('district', 'block', 'roof', 'nature', 'solar', 'wind', 'harbour', 'substation', 'dike')},
       'residents', res, 'district cells touching a zone', dist_flagged,
-      'mask', {c: int((mask == c).sum()) for c in (1, 2, 3)}, 'left red outside plan', int(left_red.sum()),
+      'mask', {c: int((mask == c).sum()) for c in (1, 2, 3, 4)}, 'flair', FLAIR_META, 'D buildings', len(plan_h), 'raised', raised, 'left red outside plan', int(left_red.sum()),
       'of these outside city', left_red_outside, 'ferry footprint zones', ferry_in or 'none', 'ferry m2', ferry_area,
       'bytes', len(js))
 

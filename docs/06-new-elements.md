@@ -45,3 +45,31 @@ The rule for every element: **no homes in a hazard zone.** The plan's homes are 
 - **Why:** the land we clear lies in the hazard zones. Instead of standing empty it becomes nature: forest on the landslide slopes, tidal marsh on the liquefiable and flood-prone shore, and an open fire-edge mosaic where homes met wildland.
 - **Hazard check:** these areas are the hazard zones, by design, and hold no homes in the plan. Today 102,729 (marsh), 311,729 (forest) and 45,574 (fire edge) residents live there; all of them move to safe ground (`data/konzept_zahlen.json`). The wildfire zone stays fixed, so the mosaic does not lower the scored number (Discord 02:55, [docs/03](03-organizer-clarifications.md)).
 - **Benefit:** 5,366 ha of new nature ([L119](../data/call-log.csv?plain=1#L119)), taking up 41,307 t CO₂ a year ([L122–123](../data/call-log.csv?plain=1#L122-L123)). Green land built over: 0 ha ([L115](../data/call-log.csv?plain=1#L115)).
+
+## Warning chain (concept)
+
+- **Why:** the 2021 flood in Germany showed that warnings exist but do not always reach people: 29 % of the people surveyed in Rhineland-Palatinate (the Ahr valley) and 35 % in North Rhine-Westphalia said they got none ([L265](../data/call-log.csv?plain=1#L265), Thieken et al. 2023). The gap was the last mile. In our plan every alert comes with a destination: the nearest safe harbour.
+- **What the twin shows ("Play warning chain", Plan view):** sensors pulse in the marsh, an "SF Utopia alert" card appears (our own design, marked concept, not an official alert), a route runs from the example place to the nearest safe harbour, and the harbour lights up. Example place: the marsh cell with the most residents today (652); nearest safe harbour #540, **393 m** straight line ([L274](../data/call-log.csv?plain=1#L274)). 287 sensors on a 500 m grid in the marsh and on the slopes are a concept and a drawing choice ([L275](../data/call-log.csv?plain=1#L275)).
+- **Hazard check:** sensors and routes hold no homes. The destination is a safe harbour on a cell with zone share 0 in all five scored zones (see Safe harbours above).
+- **Benefit:** no new number; it shows how the safe harbours (94.3 % of plan residents within 500 m, [L83](../data/call-log.csv?plain=1#L83)) are used.
+
+## Earthquake automation ("no fire like 1906")
+
+- **Why:** in San Francisco only about 8 seconds of warning are possible before very strong shaking ([L266](../data/call-log.csv?plain=1#L266), USGS 2018). That is too short to evacuate, but long enough for machines: alerts can slow trains and close valves ([L267](../data/call-log.csv?plain=1#L267), USGS ShakeAlert), and BART trains slow automatically to 27 mph ([L268](../data/call-log.csv?plain=1#L268)). After 1906 most of the damage came from fire: of $400 million, $80 million came from the earthquake alone ([L269](../data/call-log.csv?plain=1#L269), USGS).
+- **What the twin shows:** while "Earthquake + liquefaction" plays (Today and Plan): the panel "Early warning → valves close, trains brake", the metro and light-rail lines, 106 brake points every 1 km along them ([L277](../data/call-log.csv?plain=1#L277)) and the 31 substations on safe ground. The sources name valves for water systems, so the twin says "valves", not "gas valves".
+- **Hazard check:** no new building, no homes. The quake zone (≥ 0.1 g) covers the whole city today and in the plan; it is scored through liquefaction, and no plan home is in the liquefaction zone.
+- **Benefit:** qualitative; no score change is claimed.
+
+## Fire-edge mosaic
+
+- **Why:** the cleared land where homes met wildland stays green instead of being cleared bare. It becomes a mosaic of broadleaf woodland, orchards and grazed meadow. Broadleaf trees burn less readily than conifers ([L270](../data/call-log.csv?plain=1#L270), Green Municipal Fund); grazed fields work as fire breaks ([L271](../data/call-log.csv?plain=1#L271), UF/IFAS FR249).
+- **What the twin shows:** 9.21 km² of fire-edge land (436 ha new nature, `data/konzept_zahlen.json`) as 432 broadleaf, 332 orchard and 403 meadow cells, with goats from zoom 14.5. Which cover goes where is fixed per 300 m patch and is a drawing choice ([L276](../data/call-log.csv?plain=1#L276)).
+- **Hazard check:** the land is in the wildfire zone by design and holds no homes. The wildfire zone stays fixed, so the mosaic does not lower the scored number (Discord 02:55, [docs/03](03-organizer-clarifications.md)).
+- **Benefit:** part of the 5,366 ha of new nature ([L119](../data/call-log.csv?plain=1#L119)).
+
+## Boardwalks and memory posts in the marsh
+
+- **Why:** the old streets in the cleared marsh are not torn out but become narrow wooden boardwalks; posts trace the blocks that once stood there. The city remembers where it moved from.
+- **What the twin shows:** 877 km of roads with their midpoint in a marsh cell, the same rule and number as the transport count ([L66](../data/call-log.csv?plain=1#L66), [L272](../data/call-log.csv?plain=1#L272)), and the outlines of 20,694 removed buildings with their centre in the tidal marsh ([L273](../data/call-log.csv?plain=1#L273)), with 1.5 m posts at their corners near the camera (drawing only).
+- **Hazard check:** boardwalks and posts are in the liquefaction and coastal flood zones by design; they hold no homes (residents 0, built footprint 0).
+- **Benefit:** access to the marsh without building on it; no score change is claimed.

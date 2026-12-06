@@ -6,7 +6,8 @@
 //   PLAN_TRANSIT  800 m band around metro and light rail      PLAN_BALANCE  today vs plan per hazard
 //   PLAN_META     refs and counts                              PLAN_GLANCE   "At a glance" lines (data/konzept_zahlen.json)
 //   PLAN_HIDE     one digit per building: 0 outside every plan shape, 1 on cleared land, 2 in a new district (D) cell,
-//                 3 in a kept district cell
+//                 3 in a kept district cell, 4 on cleared land in the tidal marsh (traced by memory posts)
+//   PLAN_FLAIR, PLAN_FLAIR_META  boardwalks, fire-edge mosaic, sensors (concept), brake points, warning-chain example
 // Nothing here adds a number that is not in data/plan.js.
 // Loading hint: the map is ready before the 162,801 buildings are cut into tiles and drawn; keep a hint until they are.
 (function () {
@@ -31,7 +32,7 @@
   if (!window.PLAN) return; // no plan file: the page stays a "Today" twin
   const DARK = !!window.TWIN_DARK;
   const C = {
-    dBlock: DARK ? '#dfe4ea' : '#d4d8de', roofRim: '#d4a017', roofPanel: '#2f343b',
+    dBlock: DARK ? '#dfe4ea' : '#d4d8de', roofRim: '#d4a017', roofPanel: '#2f343b', raised: DARK ? '#4a515c' : '#3a3f47',
     kept: DARK ? '#a9b4c2' : '#c4c9d1', keptCell: DARK ? '#8f99a6' : '#9aa3ae', keptBlock: DARK ? '#9aa6b4' : '#b9bfc8',
     solar: '#3d7bd9', wind: '#ffffff', dike: DARK ? '#cfd8dc' : '#90a4ae', harbour: '#00e676', substation: '#ffc400',
     transit: DARK ? '#e1f5fe' : '#0a84ff',
@@ -45,7 +46,14 @@
   const okHide = H && H.count === n && H.mask.length === n && buildings.features[0].properties.id === H.first &&
     buildings.features[n - 1].properties.id === H.last;
   if (!okHide) console.error('PLAN_HIDE does not match data/buildings.js; Plan view keeps all buildings');
-  buildings.features.forEach((b, i) => { const m = okHide ? +H.mask[i] : 0; b.properties.pm = m; cleared[i] = m ? 1 : 0; });
+  buildings.features.forEach((b, i) => { const m = okHide ? +H.mask[i] : 0; b.properties.pm = m; cleared[i] = m === 1 || m === 4 ? 1 : 0; });
+  // new-district (D) buildings: plan height = max(height_m, cell floors x 3.2 m) from PLAN_HEIGHT; "up" = taller than today
+  const PH = window.PLAN_HEIGHT;
+  if (okHide && PH) {
+    let k = 0;
+    buildings.features.forEach((b) => { if (b.properties.pm !== 2) return; const v = PH.h[k++]; b.properties.ph = v; if (b.properties.h === undefined || v > b.properties.h) b.properties.up = 1; });
+    if (k !== PH.n) console.error('PLAN_HEIGHT count does not match the D buildings');
+  }
 
   // --- styles for the plan panel (both pages) ---
   const css = document.createElement('style');
@@ -77,8 +85,8 @@
     [...legend.children].filter((d) => /Plan:/.test(d.textContent)).forEach((d) => d.remove());
     const sw = (bg, extra = '') => `<span class="${legend.querySelector('.dot') ? 'dot' : 'sw'}" style="background:${bg};border:0;${extra}"></span>`;
     legend.insertAdjacentHTML('beforeend', [
-      [sw(C.dBlock, `box-shadow:inset 0 0 0 2px ${C.roofRim}`), 'Plan: new district (D), solar roof (anthracite, gold rim); height = floors × 3.2 m'],
-      [sw(C.keptBlock), 'Plan: kept district on safe ground; height = floors × 3.2 m (blocks stand 8 m inside their cell)'],
+      [sw(C.raised, `box-shadow:inset 0 0 0 2px ${C.roofRim}`), 'Plan: new district (D), real buildings raised to max(height, cell floors × 3.2 m); anthracite with gold roof edge'],
+      [sw(C.kept), 'Plan: building unchanged (kept district, or already tall enough); district cells as faint outlines'],
       [sw(NATURE['Tidal marsh']), 'Plan: tidal marsh (A)'], [sw(NATURE['Forest canopy']), 'Plan: forest canopy (C)'],
       [sw(NATURE['Fire-edge mosaic']), 'Plan: fire-edge mosaic (B)'], [sw(C.solar), 'Plan: solar marsh'],
       [sw(C.wind, 'outline:1px solid #999'), 'Plan: Windmill Gate, 8 turbines, hub height 100 m'],
@@ -93,11 +101,31 @@
     { key: 'transit', label: 'Transit band', detail: '800 m around metro and light rail', color: C.transit, layers: ['plan-transit', 'plan-transit-line'] },
     { key: 'harbour', label: 'Safe harbours', detail: '1,507 large buildings on safe ground, 3.5 m² a person', color: C.harbour, layers: ['plan-harbours'] },
     { key: 'energy', label: 'Energy', detail: 'Solar marsh, Windmill Gate, substations on safe ground', color: C.solar, layers: ['plan-solar', 'plan-wind', 'plan-substations'] },
-    { key: 'nature', label: 'Nature', detail: 'Tidal marsh, forest canopy, fire-edge mosaic on cleared land', color: NATURE['Tidal marsh'], layers: ['plan-nature'] },
+    { key: 'nature', label: 'Nature', detail: 'Tidal marsh with boardwalks and memory posts, forest canopy, fire-edge mosaic', color: NATURE['Tidal marsh'],
+      layers: ['plan-nature', 'flair-mosaic', 'flair-goats', 'flair-walk-shadow', 'flair-walk', 'flair-memory', 'flair-posts'] },
   ];
-  const ALWAYS = ['plan-kept-cells', 'plan-districts', 'plan-roof-rim', 'plan-roof', 'plan-dike'];
+  const FM = window.PLAN_FLAIR_META;
+  if (FM) SMART.push({ key: 'warn', label: 'Warning chain (concept)', detail: `${fmt(FM.warn.sensors)} sensors in the marsh and on the slopes; every alert names a safe harbour`,
+    color: '#ff9100', layers: ['flair-sensors'] });
+  const ALWAYS = ['plan-kept-cells', 'plan-cell-outline', 'plan-raised-rim', 'plan-raised-roof', 'plan-dike'];
+  // roof panel of each raised building: its footprint shrunk towards the centre by about 1.2 m (drawing only)
+  function raisedRoofs() {
+    const feats = [];
+    for (const b of buildings.features) {
+      if (b.properties.up !== 1) continue;
+      const g = b.geometry, rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0]);
+      for (const r of rings) {
+        let x = 0, y = 0; const n = r.length - 1 || 1; for (let i = 0; i < n; i++) { x += r[i][0]; y += r[i][1]; } x /= n; y /= n;
+        const kx = Math.cos(y * Math.PI / 180) * 111320, ky = 110540;
+        let rad = 0; for (let i = 0; i < n; i++) rad += Math.hypot((r[i][0] - x) * kx, (r[i][1] - y) * ky); rad /= n;
+        const f = rad > 3 ? (rad - 1.2) / rad : 0.6;
+        feats.push({ type: 'Feature', properties: { ph: b.properties.ph }, geometry: { type: 'Polygon', coordinates: [r.map(([a, c]) => [x + (a - x) * f, y + (c - y) * f])] } });
+      }
+    }
+    return { type: 'FeatureCollection', features: feats };
+  }
   const smartOn = new Set(SMART.map((g) => g.key));
-  const CLICK = ['plan-districts', 'plan-roof', 'plan-roof-rim', 'plan-solar', 'plan-wind', 'plan-dike', 'plan-substations', 'plan-harbours', 'plan-kept-cells', 'plan-nature', 'plan-transit'];
+  const CLICK = ['plan-solar', 'plan-wind', 'plan-dike', 'plan-substations', 'plan-harbours', 'plan-kept-cells', 'plan-nature', 'plan-transit'];
   const SOLID_CLICK = CLICK.filter((l) => !['plan-kept-cells', 'plan-nature', 'plan-transit'].includes(l));
   const smartBox = document.getElementById('smart');
   for (const g of SMART) {
@@ -159,26 +187,29 @@
     map.addSource('plan', { type: 'geojson', data: window.PLAN });
     map.addSource('transit', { type: 'geojson', data: window.PLAN_TRANSIT || { type: 'FeatureCollection', features: [] } });
     const below = firstRaster ? 'hz-' + firstRaster.key : undefined;
-    const add = (l, before) => map.addLayer(Object.assign({ layout: { visibility: 'none' } }, l), before);
+    const add = (l, before) => map.addLayer(Object.assign({}, l, { layout: Object.assign({ visibility: 'none' }, l.layout) }), before);
     add({ id: 'plan-nature', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'nature'],
       paint: { 'fill-color': ['match', ['get', 'name'], ...Object.entries(NATURE).flat(), '#2e7d32'], 'fill-opacity': 0.6 } }, below);
     add({ id: 'plan-transit', type: 'fill', source: 'transit', paint: { 'fill-color': C.transit, 'fill-opacity': DARK ? 0.12 : 0.07 } });
     add({ id: 'plan-transit-line', type: 'line', source: 'transit', paint: { 'line-color': C.transit, 'line-width': 1.4, 'line-opacity': 0.6, 'line-dasharray': [3, 2] } });
-    // district cells (the saved shapes) as a light ground fill; the 3D blocks stand 8 m inside them
+    // district cells (the saved shapes): flat, faint outline only (an invisible fill keeps them clickable); streets stay free
     add({ id: 'plan-kept-cells', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
-      paint: { 'fill-color': C.keptCell, 'fill-opacity': 0.18 } });
+      paint: { 'fill-color': '#000', 'fill-opacity': 0 } });
+    add({ id: 'plan-cell-outline', type: 'line', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
+      paint: { 'line-color': ['match', ['get', 'project'], 'D', C.roofRim, C.keptCell], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.3, 16, 1.2], 'line-opacity': 0.45 } });
     add({ id: 'plan-solar', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'],
       paint: { 'fill-extrusion-color': C.solar, 'fill-extrusion-base': 0.5, 'fill-extrusion-height': 2, 'fill-extrusion-opacity': 0.85 } });
-    add({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'block'],
-      paint: { 'fill-extrusion-color': DISTC, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': true } });
-    add({ id: 'plan-roof-rim', type: 'fill-extrusion', source: 'plan', filter: ['all', ['==', ['get', 'layer'], 'block'], ['==', ['get', 'project'], 'D']],
-      paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-opacity': 0.95 } });
-    add({ id: 'plan-roof', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'roof'],
-      paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['+', ['get', 'height_m'], 0.4], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.9], 'fill-extrusion-opacity': 0.95 } });
+    // raised D buildings: gold roof edge = a thin gold cap on the full footprint, with a slightly smaller anthracite roof on top
+    add({ id: 'plan-raised-rim', type: 'fill-extrusion', source: 'buildings', filter: ['==', ['get', 'up'], 1],
+      paint: { 'fill-extrusion-color': C.roofRim, 'fill-extrusion-base': ['get', 'ph'], 'fill-extrusion-height': ['+', ['get', 'ph'], 0.4], 'fill-extrusion-opacity': 1 } });
+    map.addSource('plan-roofs', { type: 'geojson', data: raisedRoofs(), maxzoom: 15, buffer: 32 });
+    add({ id: 'plan-raised-roof', type: 'fill-extrusion', source: 'plan-roofs',
+      paint: { 'fill-extrusion-color': C.roofPanel, 'fill-extrusion-base': ['get', 'ph'], 'fill-extrusion-height': ['+', ['get', 'ph'], 0.5], 'fill-extrusion-opacity': 1 } });
     add({ id: 'plan-dike', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'dike'],
       paint: { 'fill-extrusion-color': C.dike, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95 } });
     add({ id: 'plan-wind', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'wind'],
       paint: { 'fill-extrusion-color': C.wind, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95 } });
+    if (window.PLAN_FLAIR) flairLayers(add, below);
     ready = true;
     // hatched hazard zones on top of all plan layers, points above them
     Promise.all(HZ.filter((h) => h.raster).map((h) => hatch(rasterOf[h.raster], h.color).then((url) => {
@@ -193,7 +224,7 @@
       refresh();
     });
     for (const l of CLICK) {
-      map.on('click', l, (e) => { if (l === 'plan-nature' || l === 'plan-transit' || l === 'plan-kept-cells' ? !hitSolid(e) : true) popup(e.features[0], e.lngLat); });
+      map.on('click', l, (e) => { if (l === 'plan-nature' || l === 'plan-transit' || l === 'plan-kept-cells' ? !hitSolid(e) && !hitBuilding(e) : true) popup(e.features[0], e.lngLat); });
       map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
     }
@@ -204,6 +235,7 @@
     projects();
     refresh();
   }
+  const hitBuilding = (e) => map.queryRenderedFeatures(e.point, { layers: ['bld-3d', 'bld-flat'].filter((l) => map.getLayer(l)) }).length > 0;
   const hitSolid = (e) => map.queryRenderedFeatures(e.point, { layers: SOLID_CLICK.filter((l) => map.getLayer(l)) }).length > 0;
   // the page's building popup asks this first, so a click on a plan element shows the element
   window.planClickHit = (e) => mode === 'plan' && hitSolid(e);
@@ -214,7 +246,7 @@
     wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)', hub_height_m: 'Hub height (m, = height of the wind data)', footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²',
     radius_m: 'Radius (m)', residents_within_today: 'Residents within, today', residents_within_plan: 'Residents within, plan',
     call_id: 'Receipt (call_id)', source: 'Source / step' };
-  const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], roof: [], block: [], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
+  const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
     solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'hub_height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
     substation: ['call_id'], dike: ['height_m', 'residents', 'source'], transit: ['radius_m', 'residents_within_today', 'residents_within_plan', 'source'] };
   const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
@@ -222,11 +254,6 @@
   const inCell = (ll, g) => { const pt = [ll.lng !== undefined ? ll.lng : ll[0], ll.lat !== undefined ? ll.lat : ll[1]]; const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; return polys.some((p) => inRing(pt, p[0])); };
   function popup(f, lngLat) {
     let p = f.properties;
-    if (['roof', 'block'].includes(p.layer)) {
-      // blocks and roofs are drawing only: show the district cell (the saved shape) under the click
-      const d = window.PLAN.features.find((x) => x.properties.layer === 'district' && inCell(lngLat, x.geometry));
-      if (d) p = d.properties; else return;
-    }
     const keys = FIELDS[p.layer] || [];
     const rows = keys.filter((k) => p[k] !== undefined && p[k] !== null)
       .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td>${k === 'source' ? `<small>${esc(p[k])}</small>` : `<b>${fmtv(k, p[k])}</b>`}</td></tr>`).join('');
@@ -265,9 +292,14 @@
     const p = mode === 'plan';
     stays.style.display = box.style.display = p ? '' : 'none';
     layerVis();
-    const hidden = ['in', ['get', 'pm'], ['literal', [1, 2, 3]]]; // cleared land, new and kept district cells: the plan draws these
-    map.setFilter('bld-3d', p ? ['all', ['has', 'h'], ['!', hidden]] : ['has', 'h']);
-    map.setFilter('bld-flat', p ? ['all', ['!', ['has', 'h']], ['!', hidden]] : ['!', ['has', 'h']]);
+    posts();
+    if (!p) for (const l of ['flair-route-casing', 'flair-route', 'flair-glow']) vis(l, false);
+    // Plan view: buildings on cleared land (1, 4 = tidal marsh) are gone; buildings in district cells stay, D buildings at plan height
+    const hidden = ['in', ['get', 'pm'], ['literal', [1, 4]]];
+    const tall = ['any', ['has', 'h'], ['has', 'ph']];
+    map.setFilter('bld-3d', p ? ['all', tall, ['!', hidden]] : ['has', 'h']);
+    map.setFilter('bld-flat', p ? ['all', ['!', tall], ['!', hidden]] : ['!', ['has', 'h']]);
+    if (p) map.setPaintProperty('bld-3d', 'fill-extrusion-height', ['coalesce', ['get', 'ph'], ['get', 'h']]);
     const on = (k) => active.has(k) || (typeof animKey !== 'undefined' && animKey === k);
     for (const h of HZ.filter((x) => x.raster)) {
       // Plan view: zones as outline + hatching on top; the filled raster underneath is hidden
@@ -279,10 +311,12 @@
     // kept districts: their buildings stand for the district; they take its colour (the district cell is the scored shape)
     const keys = [...active].filter((k) => 'lqwcr'.includes(k));
     const cellHit = keys.length ? ['any', ...keys.map((k) => ['in', k, ['get', 'zones']])] : false;
-    map.setPaintProperty('plan-districts', 'fill-extrusion-color', cellHit ? ['case', cellHit, RED, DISTC] : DISTC);
+    const OUT = ['match', ['get', 'project'], 'D', C.roofRim, C.keptCell];
+    map.setPaintProperty('plan-cell-outline', 'line-color', cellHit ? ['case', cellHit, RED, OUT] : OUT);
+    // district buildings take the district's colour (the cell is the scored shape): raised = anthracite, unchanged = neutral
     for (const [l, prop] of [['bld-3d', 'fill-extrusion-color'], ['bld-flat', 'fill-color']]) {
       const cur = map.getPaintProperty(l, prop);
-      map.setPaintProperty(l, prop, ['case', ['==', ['get', 'pm'], 3], C.kept, cur]);
+      map.setPaintProperty(l, prop, ['case', ['==', ['get', 'up'], 1], C.raised, ['in', ['get', 'pm'], ['literal', [2, 3]]], C.kept, cur]);
     }
     // count: districts in a switched-on zone, old buildings outside every plan shape that turn red
     const dist = window.PLAN.features.filter((f) => f.properties.layer === 'district');
@@ -306,6 +340,217 @@
                        : el.dataset.today;
     }
   }
+  // ======================= Flair (docs/06-new-elements.md) =======================
+  // PLAN_FLAIR: boardwalks (roads in the marsh), fire-edge mosaic cells, sensors (concept), brake points on metro / light rail,
+  // the metro lines. PLAN_FLAIR_META: the counts and the warning-chain example, all computed in tools/build_plan_js.py.
+  // Illustrative only: pattern drawings (trees, orchard rows, goats), post height, animation timing.
+  const SRC = {
+    thieken: 'Thieken et al. 2023, NHESS 23, 973–990, https://nhess.copernicus.org/articles/23/973/2023/',
+    eew8: 'USGS 2018, https://www.usgs.gov/news/earthquake-early-warning-new-study-examines-safety-potentials-and-limits',
+    shake: 'USGS 2022, https://www.usgs.gov/news/featured-story/earthquake-detected-heres-how-you-can-prepare',
+    bart: 'BART, https://www.bart.gov/node/34141', usgs1906: 'USGS, https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/casualties.php',
+    gmf: 'Green Municipal Fund, https://greenmunicipalfund.ca/resources/factsheet-managing-wildfire-hazards-while-growing-community-canopies',
+    ifas: 'UF/IFAS FR249, https://edis.ifas.ufl.edu/publication/FR249',
+  };
+  const link = (s) => { const i = s.indexOf('http'); return i < 0 ? esc(s) : `${esc(s.slice(0, i))}<a href="${esc(s.slice(i))}" target="_blank" rel="noopener">source</a>`; };
+  function pattern(id, bg, draw, size = 32) {
+    if (map.hasImage(id)) return;
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, size, size); draw(g, size);
+    map.addImage(id, g.getImageData(0, 0, size, size), { pixelRatio: 2 });
+  }
+  function icon(id, draw, size = 40) {
+    if (map.hasImage(id)) return;
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size);
+    map.addImage(id, g.getImageData(0, 0, size, size), { pixelRatio: 2 });
+  }
+  const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  function flairLayers(add, below) {
+    // patterns: broadleaf canopy (dark green), orchard (trees in rows), grazed meadow (light green, goats as symbols)
+    pattern('pat-broadleaf', '#24572b', (g) => { for (const [x, y, r] of [[7, 8, 6], [22, 6, 5], [15, 20, 7], [29, 22, 5], [5, 27, 5]]) { dot(g, x, y, r, '#2f7a37'); dot(g, x - 1.5, y - 1.5, r * 0.45, '#3d9445'); } });
+    pattern('pat-orchard', '#b9dc8c', (g) => { for (let y = 4; y < 32; y += 8) for (let x = 4; x < 32; x += 8) dot(g, x, y, 2.3, '#4b7a2a'); });
+    pattern('pat-meadow', '#cfe8a6', (g) => { g.fillStyle = 'rgba(120,160,70,.35)'; for (let i = 0; i < 9; i++) g.fillRect((i * 11) % 32, (i * 7) % 32, 2, 1); });
+    icon('ic-goat', (g) => {
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#555'; g.lineWidth = 1.5;
+      g.beginPath(); g.ellipse(18, 22, 9, 5.5, 0, 0, Math.PI * 2); g.fill(); g.stroke();               // body
+      g.beginPath(); g.ellipse(29, 15, 4, 3.2, -0.5, 0, Math.PI * 2); g.fill(); g.stroke();            // head
+      g.beginPath(); g.moveTo(28, 12); g.lineTo(26, 7); g.moveTo(31, 12); g.lineTo(31, 7); g.stroke();  // horns
+      g.beginPath(); for (const x of [12, 16, 21, 24]) { g.moveTo(x, 26); g.lineTo(x, 32); } g.stroke(); // legs
+    });
+    icon('ic-brake', (g, s) => {
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#d500f9'; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(3, 3, s - 6, s - 6, 8); g.fill(); g.stroke();
+      g.fillStyle = '#d500f9'; g.fillRect(12, 11, 6, 18); g.fillRect(22, 11, 6, 18);                   // "pause" = trains slow
+    });
+    icon('ic-power', (g, s) => {
+      g.fillStyle = '#ffc400'; g.strokeStyle = '#222'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 3, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#222'; g.beginPath(); g.moveTo(22, 7); g.lineTo(12, 22); g.lineTo(19, 22); g.lineTo(16, 33); g.lineTo(28, 17); g.lineTo(21, 17); g.closePath(); g.fill();
+    });
+    map.addSource('flair', { type: 'geojson', data: window.PLAN_FLAIR, maxzoom: 16, buffer: 32 });
+    const L = (k) => ['==', ['get', 'layer'], k];
+    add({ id: 'flair-mosaic', type: 'fill', source: 'flair', filter: L('mosaic'),
+      paint: { 'fill-pattern': ['match', ['get', 'cover'], 'broadleaf', 'pat-broadleaf', 'orchard', 'pat-orchard', 'pat-meadow'], 'fill-opacity': 0.95 } }, below);
+    add({ id: 'flair-walk-shadow', type: 'line', source: 'flair', filter: L('boardwalk'), minzoom: 12.5,
+      paint: { 'line-color': '#000', 'line-opacity': 0.25, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 18, 9], 'line-translate': [1.5, 2] } }, below);
+    add({ id: 'flair-walk', type: 'line', source: 'flair', filter: L('boardwalk'), minzoom: 12.5,
+      paint: { 'line-color': '#b07a45', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 0.8, 18, 8] } }, below);
+    add({ id: 'flair-memory', type: 'line', source: 'buildings', minzoom: 14, filter: ['==', ['get', 'pm'], 4],
+      paint: { 'line-color': '#f5efe2', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.5, 18, 1.6], 'line-dasharray': [2, 1.5] } }, below);
+    map.addSource('flair-posts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    add({ id: 'flair-posts', type: 'fill-extrusion', source: 'flair-posts', minzoom: 15,
+      paint: { 'fill-extrusion-color': '#8a5a2b', 'fill-extrusion-height': 1.5, 'fill-extrusion-opacity': 1 } });
+    add({ id: 'flair-sensors', type: 'circle', source: 'flair', filter: L('sensor'),
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2, 16, 5], 'circle-color': '#ff9100', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1, 'circle-opacity': 0.9 } });
+    add({ id: 'flair-goats', type: 'symbol', source: 'flair', minzoom: 14.5, filter: ['all', L('mosaic'), ['==', ['get', 'cover'], 'meadow']],
+      layout: { 'icon-image': 'ic-goat', 'icon-size': ['interpolate', ['linear'], ['zoom'], 14.5, 0.55, 18, 1], 'icon-allow-overlap': true, 'symbol-placement': 'point' } });
+    // quake automation (Earthquake scenario, Today and Plan): metro / light rail, brake points, safe substations
+    add({ id: 'flair-metro', type: 'line', source: 'flair', filter: L('metro'), paint: { 'line-color': '#d500f9', 'line-width': 3, 'line-opacity': 0.85 } });
+    add({ id: 'flair-brakes', type: 'symbol', source: 'flair', filter: L('brake'),
+      layout: { 'icon-image': 'ic-brake', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.45, 15, 0.8], 'icon-allow-overlap': true } });
+    add({ id: 'flair-power', type: 'symbol', source: 'plan', filter: ['==', ['get', 'layer'], 'substation'],
+      layout: { 'icon-image': 'ic-power', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.45, 15, 0.8], 'icon-allow-overlap': true } });
+    // warning chain: route line and harbour glow
+    map.addSource('flair-route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    add({ id: 'flair-route-casing', type: 'line', source: 'flair-route', filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11, 'line-opacity': 0.9 } });
+    add({ id: 'flair-route', type: 'line', source: 'flair-route', filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff6d00', 'line-width': 6 } });
+    add({ id: 'flair-glow', type: 'circle', source: 'flair-route', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-opacity': ['get', 'o'], 'circle-blur': 0.4, 'circle-stroke-color': '#fff', 'circle-stroke-width': ['get', 'sw'] } });
+    for (const l of ['flair-mosaic', 'flair-walk', 'flair-sensors', 'flair-memory', 'flair-posts']) {
+      map.on('click', l, (e) => { if (!hitSolid(e)) flairPopup(l, e.lngLat); });
+      map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
+    }
+    map.on('moveend', posts);
+  }
+  // memory posts at the corners of removed marsh buildings: only near the camera (zoom >= 15), at most 6,000 posts
+  let postsKey = '';
+  function posts() {
+    if (!map.getSource('flair-posts')) return;
+    const on = mode === 'plan' && smartOn.has('nature') && map.getZoom() >= 15;
+    const b = map.getBounds(), key = on ? [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(4)).join() : '';
+    if (key === postsKey) return; postsKey = key;
+    const feats = [];
+    if (on) {
+      const w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth(), d = 0.0000035, dx = d / Math.cos(b.getCenter().lat * Math.PI / 180);
+      for (const f of buildings.features) {
+        if (f.properties.pm !== 4) continue;
+        const g = f.geometry, r = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0];
+        const [x0, y0] = r[0]; if (x0 < w || x0 > e || y0 < s || y0 > n) continue;
+        const m = r.length - 1, step = Math.max(1, Math.ceil(m / 8));
+        for (let k = 0; k < m; k += step) {
+          const [x, y] = r[k];
+          feats.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[x - dx, y - d], [x + dx, y - d], [x + dx, y + d], [x - dx, y + d], [x - dx, y - d]]] } });
+        }
+        if (feats.length > 6000) break;
+      }
+    }
+    map.getSource('flair-posts').setData({ type: 'FeatureCollection', features: feats });
+  }
+  function flairPopup(l, lngLat) {
+    let html = '';
+    if (l === 'flair-mosaic') {
+      const c = FM.mosaic_cells;
+      html = `<b>Fire-edge mosaic</b><table><tr><td>Area (km²)</td><td><b>${FM.fire_edge_km2}</b></td></tr><tr><td>New nature (ha)</td><td><b>${fmt(FM.fire_edge_ha_new_nature)}</b></td></tr>` +
+        `<tr><td>100 m cells: broadleaf / orchard / grazed meadow</td><td><b>${fmt(c.broadleaf)} / ${fmt(c.orchard)} / ${fmt(c.meadow)}</b></td></tr></table>` +
+        `<div class="plan-note">Broadleaf trees hold more moisture and burn less readily than conifers (${link(SRC.gmf)}). Grazed fields work as fire breaks (${link(SRC.ifas)}). No clearing: the zone stays green. ` +
+        `The wildfire zone stays fixed, so the mosaic does not lower the scored number. Area: data/konzept_zahlen.json. Which cover goes where is fixed per 300 m patch (drawing only).</div>`;
+    } else if (l === 'flair-walk' || l === 'flair-memory' || l === 'flair-posts') {
+      html = `<b>Boardwalks and memory posts</b><table><tr><td>Old streets in the marsh, now boardwalks (km)</td><td><b>${fmt(FM.boardwalk_km)}</b></td></tr>` +
+        `<tr><td>Removed buildings traced by posts</td><td><b>${fmt(FM.memory_buildings)}</b></td></tr></table>` +
+        `<div class="plan-note">The old streets become boardwalks; posts trace the blocks that once stood here. The city remembers where it moved from. ` +
+        `Length: data/konzept_zahlen.json (roads_f8fece2d.geojson, export_features 1edff7e1ba091604). Buildings: data/buildings.js with their centre in the tidal marsh. Post height 1.5 m is a drawing only.</div>`;
+    } else if (l === 'flair-sensors') {
+      html = `<b>Sensor (concept)</b><div class="plan-note">${fmt(FM.warn.sensors)} sensors on a 500 m grid (${fmt(FM.warn.sensors_marsh)} in the marsh, the rest on the slopes). Concept: no sensor network is modelled; the grid spacing is our drawing choice. Press "Play warning chain".</div>`;
+    }
+    if (html) new maplibregl.Popup({ maxWidth: '340px' }).setLngLat(lngLat).setHTML(html).addTo(map);
+  }
+
+  // --- warning chain: sensors pulse -> alert card -> route to the nearest safe harbour -> harbour lights up (~10 s) ---
+  let warnRun = 0;
+  function warnCard(html) {
+    let el = document.getElementById('warn-card');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'warn-card';
+      el.style.cssText = 'position:absolute;right:24px;top:90px;z-index:30;width:250px;padding:14px 16px;border-radius:22px;background:#14161c;color:#fff;' +
+        'border:6px solid #2a2d36;box-shadow:0 10px 40px rgba(0,0,0,.45);font:14px/1.4 system-ui,sans-serif;transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-10px)';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = html; requestAnimationFrame(() => { el.style.opacity = html ? 1 : 0; el.style.transform = html ? 'none' : 'translateY(-10px)'; });
+  }
+  window.playWarningChain = () => {
+    if (!ready || !FM) return;
+    const W = FM.warn, me = ++warnRun;
+    if (mode !== 'plan') setMode('plan');
+    smartOn.add('warn'); const cb = document.getElementById('s-warn'); if (cb) { cb.checked = true; cb.closest('.row').classList.add('on'); }
+    layerVis(); for (const l of ['flair-route-casing', 'flair-route', 'flair-glow']) vis(l, true);
+    map.flyTo({ center: [(W.from[0] + W.to[0]) / 2, (W.from[1] + W.to[1]) / 2], zoom: 15.4, pitch: 55, bearing: map.getBearing() + 15, duration: 1800 });
+    const src = map.getSource('flair-route'), t0 = performance.now(), T = 10000;
+    const pt = (c, r, col, o, sw = 0) => ({ type: 'Feature', properties: { r, c: col, o, sw }, geometry: { type: 'Point', coordinates: c } });
+    let shown = false;
+    const frame = (now) => {
+      if (me !== warnRun) return;
+      const t = (now - t0) / T, feats = [];
+      // 0-25 %: the marsh sensors pulse
+      const pulse = 0.5 + 0.5 * Math.sin(now / 140);
+      map.setPaintProperty('flair-sensors', 'circle-radius', t < 0.3 ? 4 + 6 * pulse : ['interpolate', ['linear'], ['zoom'], 11, 2, 16, 5]);
+      if (t < 0.3) feats.push(pt(W.from, 10 + 16 * pulse, '#ff9100', 0.35));
+      // 25 %: the alert card appears (own design, not an official alert)
+      if (t >= 0.25 && !shown) {
+        shown = true;
+        warnCard(`<div style="font-size:11px;letter-spacing:.12em;opacity:.7">SF UTOPIA ALERT · CONCEPT</div>` +
+          `<div style="font-weight:700;font-size:16px;margin:6px 0">Water rising at the shore sensors</div>` +
+          `<div>Go to: <b>Safe harbour #${W.harbour_no}</b>, ${fmt(W.dist_m)} m</div>` +
+          `<div style="font-size:11px;opacity:.6;margin-top:8px">Distance: ${esc(W.measure)}. Example start: the marsh cell with the most residents today (${fmt(W.from_residents_today)}).</div>`);
+      }
+      // 40-80 %: the route grows from the example place to the harbour
+      const g = Math.max(0, Math.min(1, (t - 0.4) / 0.4));
+      if (g > 0) {
+        const c = [W.from[0] + (W.to[0] - W.from[0]) * g, W.from[1] + (W.to[1] - W.from[1]) * g];
+        feats.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [W.from, c] } }, pt(c, 7, '#ffffff', 1, 2));
+      }
+      feats.push(pt(W.from, 6, '#ff9100', 1, 2));
+      // 80-100 %: the harbour lights up
+      if (t >= 0.8) feats.push(pt(W.to, 12 + 22 * (0.5 + 0.5 * Math.sin(now / 160)), '#00e676', 0.55, 0), pt(W.to, 8, '#00e676', 1, 2));
+      src.setData({ type: 'FeatureCollection', features: feats });
+      if (t < 1) return requestAnimationFrame(frame);
+      new maplibregl.Popup({ maxWidth: '360px' }).setLngLat(W.to).setHTML(`<b>Warning chain (concept)</b>` +
+        `<table><tr><td>Safe harbour</td><td><b>#${W.harbour_no}</b> (${fmt(W.harbour_footprint_m2)} m²)</td></tr><tr><td>Distance (straight line)</td><td><b>${fmt(W.dist_m)} m</b></td></tr></table>` +
+        `<div class="plan-note">The 2021 Ahr valley flood: warnings existed, but 29 % of the people surveyed in Rhineland-Palatinate (35 % in North Rhine-Westphalia) said they got none (${link(SRC.thieken)}). ` +
+        `The gap was the last mile. Every alert here comes with a destination.</div>`).addTo(map);
+      setTimeout(() => { if (me === warnRun) { warnCard(''); src.setData({ type: 'FeatureCollection', features: [pt(W.from, 6, '#ff9100', 1, 2), { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [W.from, W.to] } }, pt(W.to, 8, '#00e676', 1, 2)] }); } }, 4000);
+    };
+    requestAnimationFrame(frame);
+  };
+  if (FM) {
+    const b = document.createElement('button'); b.id = 'warn-play'; b.textContent = '▶ Play warning chain';
+    b.style.cssText = 'width:100%;margin:8px 0 2px;padding:9px;border-radius:8px;border:1px solid #ff9100;background:rgba(255,145,0,.12);color:inherit;font-weight:700;cursor:pointer';
+    b.onclick = () => window.playWarningChain();
+    document.getElementById('smart').after(b);
+  }
+
+  // --- quake automation: shown while the Earthquake + liquefaction scenario plays (live.js sends twin:scenario) ---
+  function quakeAuto(on) {
+    if (!map.getLayer('flair-brakes')) return;
+    for (const l of ['flair-metro', 'flair-brakes', 'flair-power']) vis(l, on);
+    let el = document.getElementById('quake-auto');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'quake-auto';
+      el.style.cssText = 'position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;max-width:560px;padding:12px 18px;border-radius:12px;' +
+        'background:rgba(20,10,30,.88);color:#fff;border:1px solid #d500f9;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 30px rgba(0,0,0,.4);transition:opacity .4s';
+      el.innerHTML = `<div style="font-weight:800;font-size:17px;color:#ea80fc">Early warning → valves close, trains brake</div>` +
+        `<div>Seconds are too short to evacuate, long enough for machines: valves shut, trains brake. After 1906 most of the damage came from fire.</div>` +
+        `<div style="font-size:11px;opacity:.75;margin-top:6px">In San Francisco only about 8 s of warning are possible before very strong shaking (${link(SRC.eew8)}). ` +
+        `Alerts can trigger automatic actions such as slowing trains and closing valves (${link(SRC.shake)}). BART trains slow automatically to 27 mph (${link(SRC.bart)}). ` +
+        `1906: $400 million damage from earthquake and fire, $80 million from the earthquake alone (${link(SRC.usgs1906)}). ` +
+        `Icons: ${fmt(FM.brake_icons)} points every 1 km on metro and light rail (railways_e44ba23d.geojson), ${fmt(FM.safe_substations)} substations on safe ground.</div>`;
+      document.body.appendChild(el);
+    }
+    el.style.display = on ? '' : 'none';
+  }
+  window.addEventListener('twin:scenario', (e) => quakeAuto(e.detail.key === 'q' && e.detail.phase === 'start'));
   window.planRefresh = refresh;
   window.markCleared = () => {}; // live.js calls this after a scenario; buildings are filtered by their plan role instead
   // the solar marsh shimmers in Plan view

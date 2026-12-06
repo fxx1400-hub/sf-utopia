@@ -9,7 +9,7 @@
 - **Loading:** the page shows "Loading 162,801 buildings…" until the buildings are drawn. The map itself is ready first; cutting the 162,801 buildings into map tiles takes the browser longer (in our headless test with software rendering 30–40 s, faster on a normal computer). Online, `data/buildings.js` comes gzip-compressed (8.6 MB).
 - **Switches:** a click anywhere on a hazard row (text, colour mark or the switch) turns the hazard on or off.
 - **Every hazard at its worst:** one switch per hazard, in the order of the organisers' slide: river flood, storm tide + sea level 2100, heat 2041–2060, earthquake + liquefaction, landslide, plus wildfire (scored in our city). "Trigger the worst case" switches all of them on.
-- **What still stands:** buildings in a switched-on zone turn red. In Plan view, buildings on land we return to nature are gone, the plan's districts (new and kept) stand as 3D blocks in their cells, and a district turns red if its cell touches a switched-on zone (none does). Switched-on zones are drawn as outline + hatching on top of the plan, so they stay visible over the nature colours.
+- **What still stands:** buildings in a switched-on zone turn red. In Plan view, buildings on land we return to nature are gone, the real buildings in the plan's district cells stay: in new districts (D) each is raised to max(today's height, cell floors × 3.2 m), never lower, so towers keep their height. A district cell's outline turns red if the cell touches a switched-on zone (none does). Switched-on zones are drawn as outline + hatching on top of the plan, so they stay visible over the nature colours.
 - **Click:** a building shows its id, height and zones. A plan element shows the numbers it carries in `data/plan.js`, with its receipt.
 
 ## Files and where they come from
@@ -69,15 +69,21 @@ This is a **number of buildings**, not the same measure as `check_city`. The sco
 | `window.PLAN_TRANSIT` | Transit band: 800 m around `subway` and `light_rail` lines of `railways_e44ba23d.geojson` (export_features `09280b262dec4755`), clipped to the city boundary. |
 | `window.PLAN_BALANCE` | Per hazard: people and built footprint today (`check_city` `61215bd196d80e46`) and in the plan (`read_sites` on the 369 saved shapes, final ref `01a4c78cefa7cece`), from `data/plan_balance.json`. |
 | `window.PLAN_META`, `window.PLAN_GLANCE` | Refs, counts, and the "At a glance" lines (values from `data/konzept_zahlen.json`). |
-| `window.PLAN_HIDE` | One digit per building of `data/buildings.js`: 0 outside every plan shape, 1 on cleared land, 2 in a new district (D) cell, 3 in a kept district cell. The page checks count, first and last id. |
+| `window.PLAN_HIDE` | One digit per building of `data/buildings.js`: 0 outside every plan shape, 1 on cleared land, 2 in a new district (D) cell, 3 in a kept district cell, 4 on cleared land in the tidal marsh (traced by memory posts). The page checks count, first and last id. |
+| `window.PLAN_HEIGHT` | One height per building with digit 2: max(`height_m`, cell floors × 3.2 m); a building without `height_m` gets cell floors × 3.2 m. 32,626 buildings, 30,469 of them taller than today. |
+| `window.PLAN_FLAIR`, `window.PLAN_FLAIR_META` | Boardwalks, fire-edge mosaic cells, sensors (concept), brake points on metro / light rail, and their counts; see [docs/06](../docs/06-new-elements.md). |
 
 What is drawn in Plan view:
 
 | `layer` | Drawn as | Click shows |
 |---|---|---|
-| `district`, project `D` (2,767 cells) | cell as a light ground fill; 3D block (`block`, 8 m inside the cell, so streets show between blocks), height = floors × 3.2 m; solar roof: anthracite panel (`roof`, 5 m inside the block) on a gold rim | residents, floors, built_m2 |
-| `district`, project `bestand` (1,798 cells) | the same, as a neutral grey 3D block without solar roof; the old buildings in these cells are hidden in Plan view | residents, floors, built_m2 |
-| `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) light green; under the hazard zones | residents_today, area_km2, new_nature_ha |
+| `district`, project `D` (2,767 cells) | faint flat outline of the cell (clickable); the real buildings of the cell at their plan height (`PLAN_HEIGHT`). Raised buildings: anthracite with a gold roof edge; buildings already tall enough: neutral grey, unchanged. No area is drawn over streets. | residents, floors, built_m2 (click next to a building) |
+| `district`, project `bestand` (1,798 cells) | faint flat outline; the real buildings unchanged (`height_m`, neutral grey; without `height_m` flat as in Today) | residents, floors, built_m2 |
+| `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) as three covers (see below); under the hazard zones | residents_today, area_km2, new_nature_ha |
+| `boardwalk` | the 877 km of roads in the marsh as narrow wooden boardwalks; outlines of the 20,694 removed marsh buildings, with 1.5 m posts at their corners near the camera (zoom ≥ 15, at most 6,000 posts) | length, number of buildings |
+| `mosaic` | fire-edge cells as broadleaf woodland (dark green), orchard (trees in rows) or grazed meadow (light green, goats from zoom 14.5); the cover is fixed per 300 m patch | area, cells per cover |
+| `sensor` | 287 sensors (concept) on a 500 m grid in the marsh and on the slopes; "Play warning chain" runs the alert example | – |
+| quake automation | while "Earthquake + liquefaction" plays (Today and Plan): metro / light rail lines, 106 brake points, 31 safe substations and the early-warning panel | – |
 | `solar` | solar marsh, blue, raised 0.5–2 m, shimmering | MW, GWh/year, call_id |
 | `wind` | Windmill Gate: 8 white columns up to the hub height of 100 m (the height of the wind data; own choice, call log) | wind power W/m², hub height, call_id |
 | `harbour` | 1,507 small green points from zoom 14, drawn on top so they stay visible in the worst case | footprint_m2, places at 3.5 m² |
@@ -86,7 +92,7 @@ What is drawn in Plan view:
 | hazard zones | in Plan view: outline + hatching in the hazard's colour, on top of all plan layers | – |
 
 - **Districts in a zone:** each district cell carries `zones`, the hazards whose 100 m cells (and 20 m wildfire cells) have their centre inside it with a share above 0. All 4,565 cells: none. This is our own check; the score comes from `read_sites` (all 0, table in the panel).
-- **Old buildings in Plan view:** only buildings outside every plan shape stay (1,206). Outside every plan shape, 102 buildings turn red with all hazards on; 101 have their centre outside the city boundary (piers, the county line), 1 stands inside the city on a cell that holds no plan shape (Presidio shore, coastal flood). The Ferry Building is one of them: it is in the coastal flood zone, which a dike does not change.
+- **Old buildings in Plan view:** buildings on cleared land are hidden; buildings in district cells and outside every plan shape (1,206) stay. Outside every plan shape, 102 buildings turn red with all hazards on; 101 have their centre outside the city boundary (piers, the county line), 1 stands inside the city on a cell that holds no plan shape (Presidio shore, coastal flood). The Ferry Building is one of them: it is in the coastal flood zone, which a dike does not change.
 - **Panel in Plan view:** "Everyone stays" adds up `residents` over all features and checks it against 831,816. "Smart & Sustainable" switches the transit band, safe harbours, energy (solar marsh, wind, substations) and nature. "Today vs plan, per hazard" and "At a glance" come from the two JSON files.
 - **Plan cells vs submitted shapes:** the twin draws the 4,565 district cells of `data/konzept_zahlen_plan.geojson`. The 369 shapes saved with `save_shapes` (`data/plan_shapes.geojson`) are the same cells merged; two shapes (plan-D-191, plan-D-192) were clipped to the city boundary.
 - `live.html` shows the same plan through `plan-layer.js`. In Plan view the scenario cards show the plan's numbers from `data/plan_balance.json` (0 people · 0 m² in zone), with today's numbers below. Felix' three scenarios, "Trigger the worst case" (plays them, then switches all six hazards on) and the drone view work in Today and Plan view.
@@ -112,6 +118,7 @@ Files: `live.html`, `live.css`, `live.js`; same data files as above.
   - an event log
 - **What is data:** the zones, the building count per zone (own count), the hotspot (the ~400 m cell with the most zone buildings, computed in the browser), and people and footprint in the zone (`check_city`, shown only when the scenario ends).
 - **What is illustrative:** the order and speed in which buildings light up, and the camera. PangeAI zones are static maps, not simulations of how an event unfolds.
+- **Also illustrative (Plan view):** the tree, orchard and goat patterns of the fire-edge mosaic and which cover goes where, the 1.5 m memory posts, the 500 m sensor grid (concept), the alert card text and the timing of the warning chain, the gold roof edge and roof panel of raised buildings.
   - Earthquake: a ring wave from the map centre (no epicentre is modelled) and a screen shake.
   - Landslide: whole 1 km cells switch in random order.
   - Wildfire: spreads outward from the densest wildfire cell, with a glow layer.

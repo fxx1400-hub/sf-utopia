@@ -17,6 +17,8 @@
         [0.04, `Shaking ≥ 0.1 g covers the whole city: ${fmt(831816)} residents (check_city).`, 'warn'],
         [0.08, 'Liquefaction check: susceptibility class 4–5 where shaking ≥ 0.1 g.', ''],
         [0.10, 'Wave on screen is illustrative and starts at the map centre; no epicentre is modelled.', 'src'],
+        [0.13, 'Early warning: in San Francisco only about 8 s before very strong shaking (USGS 2018). Too short to evacuate, long enough for machines.', 'warn'],
+        [0.16, 'Automatic actions: trains slow (BART: automatically to 27 mph), valves close (USGS ShakeAlert). After 1906 most of the damage came from fire (USGS: $80 million of $400 million from the earthquake alone).', 'src'],
       ] },
     { key: 'l', name: 'Landslide', icon: '⛰', color: '#c6ff00', order: 'cells', zoom: 12.9,
       lines: [
@@ -384,6 +386,7 @@
       update(); setStatus('SCENARIO · ' + s.name.toUpperCase());
       document.body.classList.add('playing');
       document.querySelectorAll('.scn').forEach((b) => b.classList.toggle('playing', b.id === 'scn-' + s.key));
+      window.dispatchEvent(new CustomEvent('twin:scenario', { detail: { key: s.key, phase: 'start' } })); // plan-layer.js: quake automation
 
       // feed
       feed.style.setProperty('--fc', s.color);
@@ -501,6 +504,7 @@
     cancelAnimationFrame(st.raf);
     cur = null;
     animKey = null;
+    window.dispatchEvent(new CustomEvent('twin:scenario', { detail: { key: st.s.key, phase: 'end' } }));
     active.add(st.s.key);
     map.removeFeatureState({ source: 'buildings' });
     if (plan) markCleared();
