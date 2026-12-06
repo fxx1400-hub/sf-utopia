@@ -34,7 +34,7 @@ A lighter version without the scenario feed: [`twin/index.html`](https://fxx1400
 | What you judge | Our result | Check it |
 |---|---|---|
 | Locks | 831,816 residents and 3 hazards above the threshold today; everyone stays: 831,816 of 831,816 in the 369 saved shapes | [`docs/01`](docs/01-baseline-san-francisco.md), [Submitted plan](#submitted-plan), [L7](data/call-log.csv?plain=1#L7) |
-| Hazard-proof (30) | 5 of 5 scored hazards at 0 residents and 0 m² | [today vs plan table](#submitted-plan), [`data/plan_balance.json`](data/plan_balance.json), [L170–L232](data/call-log.csv?plain=1#L170-L232) |
+| Hazard-proof (30) | 5 of 5 scored hazards at 0 residents and 0 m² (liquefaction: 17 shapes with 6,762 residents have no data, so 0 is a lower bound there) | [today vs plan table](#submitted-plan), [`data/plan_balance.json`](data/plan_balance.json), [L170–L232](data/call-log.csv?plain=1#L170-L232) |
 | Smart (15) | 81.4 % live within 800 m of metro or light rail (today 64.1 %) | [At a glance](#at-a-glance), [L58–59](data/call-log.csv?plain=1#L58-L59) |
 | Sustainable (15) | 5,366 ha of new nature, 0 ha of green land built over | [At a glance](#at-a-glance), [L119](data/call-log.csv?plain=1#L119), [L115](data/call-log.csv?plain=1#L115) |
 | Flair (40) | New elements, each with a hazard check: solar marsh, Windmill Gate, Cool Blocks, warning chain; solar + wind 851 GWh/yr | [`docs/06`](docs/06-new-elements.md), [Highlights](#highlights), [L143–144](data/call-log.csv?plain=1#L143-L144) |
@@ -136,7 +136,7 @@ Not used: refs `a4dceab039de29b0` and `69fd83cb373e95a2` (earlier, incomplete at
 
 ## How to check our numbers
 
-Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with its PangeAI receipt (`call_id`) or, for our own numbers, its source and calculation step. Receipts for the bonus model are in [`bonus/calls.md`](bonus/calls.md).
+Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with its PangeAI receipt (`call_id`) or, for our own numbers, its source and calculation step. Receipts for the bonus model are in [`bonus/calls.md`](bonus/calls.md). The Python packages for the scripts in [`tools/`](tools/) are listed in [`requirements.txt`](requirements.txt) (`pip install -r requirements.txt`).
 
 In our planned shapes (`save_shapes`), `built_m2` is the **building footprint**, the same measure as the GHSL baseline in `check_city` (confirmed by PangeAI, see [clarifications](docs/03-organizer-clarifications.md)). Floors and floor area are separate properties (`floors`, `floor_area_m2`).
 

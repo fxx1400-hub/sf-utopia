@@ -1,0 +1,8 @@
+# Python packages for the scripts in tools/
+numpy
+shapely
+tifffile
+rasterio
+pyshp
+pillow
+imagecodecs

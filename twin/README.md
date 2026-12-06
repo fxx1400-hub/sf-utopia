@@ -47,14 +47,16 @@ Built with [`../tools/build_twin.py`](../tools/build_twin.py) (`python -I tools/
 
 ## Buildings per zone (our own count, centre-point method)
 
-| Hazard | Buildings |
-|---|---|
-| Landslide | 78,532 |
-| Liquefaction | 20,020 |
-| Wildfire | 18,831 |
-| Storm tide + sea level | 1,305 |
-| River flood | 80 |
-| at least one zone (all switched on) | 102,808 |
+| Hazard | Buildings | Log |
+|---|---|---|
+| Landslide | 78,532 | [L292](../data/call-log.csv?plain=1#L292) |
+| Liquefaction | 20,020 | [L293](../data/call-log.csv?plain=1#L293) |
+| Wildfire | 18,831 | [L294](../data/call-log.csv?plain=1#L294) |
+| Storm tide + sea level | 1,305 | [L295](../data/call-log.csv?plain=1#L295) |
+| River flood | 80 | [L296](../data/call-log.csv?plain=1#L296) |
+| at least one zone (all switched on) | 102,808 | [L297](../data/call-log.csv?plain=1#L297) |
+
+The wildfire scenario's hotspot (487 buildings in one ~400 m cell) is [L298](../data/call-log.csv?plain=1#L298).
 
 This is a **number of buildings**, not the same measure as `check_city`. The score uses residents and built footprint in m² from `check_city`; the panel shows those.
 
