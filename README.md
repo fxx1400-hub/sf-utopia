@@ -76,7 +76,7 @@ Every hazard on, in the plan: the homes stand outside every scored zone.
 | New elements: why, hazard check, benefit | [`docs/06-new-elements.md`](docs/06-new-elements.md) | done |
 | Bonus model | [`bonus/`](bonus/), receipts in [`bonus/calls.md`](bonus/calls.md) | done |
 | Film (1 min) | [`film/`](film/), https://youtu.be/vyfMqz5YiTQ | done |
-| Sources and expert input | [`docs/`](docs/), call log | done |
+| Sources and expert input | [`docs/`](docs/), call log, [Expert input](#expert-input) | done |
 
 ## Bonus: our own model
 
@@ -173,6 +173,16 @@ How to read this:
 ### Smart: heat and the grid
 
 San Francisco's highest projected cooling demand is low: at most 0.5 hot days a year and 725 cooling degree days (2041–2060; `read_sites` `6c4e93c33164c8b9`, [L16](data/call-log.csv?plain=1#L16), [L70](data/call-log.csv?plain=1#L70)). The plan moves some residents into warmer cells (500,474 → 547,961 residents in the cells with the most cooling degree days, [L73–74](data/call-log.csv?plain=1#L73-L74)), so the resident-weighted cooling demand rises only slightly (680.6 → 685.1 cooling degree days a year, [L71–72](data/call-log.csv?plain=1#L71-L72)). Heat is therefore not the main risk for the city's grid; losing power after an earthquake or flood is. That is why the homes move next to the grid on safe ground: 73.2 % of residents live within 1 km of a substation on safe ground (today 41.6 %, [L111–112](data/call-log.csv?plain=1#L111-L112)). Rooftop solar (698 GWh/yr) sits on the new and kept districts on safe ground. Marsh solar and the wind turbines stand on cleared land inside hazard zones, by design and with nobody living there; the solar panels' lower edge is 3.0 m, above the 2.83 m worst-case water level ([L283](data/call-log.csv?plain=1#L283)).
+
+## Expert input
+
+At the start we interviewed a German architect (Felix's father). His input shaped the plan, not the scored numbers:
+
+- floor area per person as a rule of thumb (living space ≈ 75 % of gross floor area) → our 53 m² per person, marked as assumption, not an SF source ([L242](data/call-log.csv?plain=1#L242))
+- keep new homes to about 5–6 storeys: higher means more shade on the street and wider spacing (German practice, not SF law)
+- lay streets along the contour lines and avoid hollows and exposed hilltops
+- build stiff, prefer concrete; after a quake, burst gas lines cause the fires (as in 1906)
+- for floods: dikes, floodable ground floors, steel flood gates (New York practice)
 
 ## Where our plan hits the data's limits
 
