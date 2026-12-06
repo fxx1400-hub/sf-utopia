@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:10 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 02:36 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -41,6 +41,13 @@ Answers:
 1. **Earthquake is not scored on its own.** It is scored **through liquefaction**, and people can still be kept out of liquefaction zones. A hazard is only neutral if `check_city` flags it `city_wide` and there is nothing finer to compare (e.g. heat).
 2. **`built_m2` = building footprint**, the same measure as the GHSL baseline in `check_city`. Floors / floor area should go in as a separate property.
 
+## +10 bonus: vision model (asked by another team, 6 Dec 2026 02:20; answered by brittanyperera, PangeAI, 02:20–02:36)
+
+1. **Imagery:** any aerial photos (e.g. orthophotos) are fine, not only satellite data like Sentinel-2. What counts is that the analysis comes from imagery alone.
+2. **Checking:** PangeAI picks **10 finds at random from everything the model finds in the zone**; **1 point per correct find**. → Precision matters: every weak find lowers the expected score.
+3. **Repo:** they want to see in the GitHub repo **how the model was built**.
+4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
+
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
 - Earthquake risk is handled through liquefaction (92,572 residents today): clearing liquefaction zones is our earthquake answer in the score.
@@ -48,3 +55,4 @@ Answers:
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
 - Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
+- Vision bonus: if we attempt it, output only high-confidence finds (random sample of 10 → precision over recall) and document the pipeline in the repo. Aerial orthophotos of SF are allowed as input.
