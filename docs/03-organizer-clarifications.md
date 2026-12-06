@@ -101,14 +101,14 @@ Answers:
 4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
 
 ## Submission checklist (derived from the answers above)
-- [ ] Final plan saved with `save_shapes` – whole city, `residents` + `built_m2` on each home shape (+ `floors`, `floor_area_m2` as extra properties)
-- [ ] Sum of `residents` across all shapes = everyone housed (831,816)
-- [ ] Shapes ref(s) listed in the root `README.md`
-- [ ] GeoJSON of the shapes committed to the repo
-- [ ] Team / org name in the README (so PangeAI can find our calls)
-- [ ] Justification for new elements and defences (code or docs)
-- [ ] Vision model pipeline documented (if attempted)
-- [ ] Video recorded from the 3D twin, with PangeAI logo and intro
+- [x] Final plan saved with `save_shapes` – whole city, `residents` + `built_m2` on each home shape (+ `floors`, `floor_area_m2` as extra properties): final ref `01a4c78cefa7cece`, 369 shapes
+- [x] Sum of `residents` across all shapes = everyone housed (831,816)
+- [x] Shapes ref(s) listed in the root `README.md`
+- [x] GeoJSON of the shapes committed to the repo (`data/plan_shapes.geojson`)
+- [x] Team / org name in the README (so PangeAI can find our calls)
+- [x] Justification for new elements and defences (code or docs): `docs/06-new-elements.md`
+- [x] Vision model pipeline documented (if attempted): `bonus/`
+- [x] Video recorded from the 3D twin, with PangeAI logo and intro: `film/`, https://youtu.be/vyfMqz5YiTQ
 
 ## Implications for RSI City
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.

@@ -8,12 +8,14 @@ The rule for every element: **no homes in a hazard zone.** The plan's homes are 
 
 - **Why:** half of the top-solar land on the cleared marsh gets ground-mounted solar. That land must stay free of homes anyway, and panels need no permanent occupants.
 - **Hazard check:** it lies on cleared land, so it is in hazard zones by design. `read_sites` on the earlier 3.95 km² polygon (`1b2d54ad961d162c`) gave zone shares of liquefaction 0.81, flood_coast 0.21, landslide 0.19. The current 3.71 km² polygon is a part of it and was not read again ([docs/05](05-read-sites-konzept.md#not-read-again)). No homes on it, so it adds 0 residents to any zone.
+- **In the worst case:** the field stands in the liquefaction and coastal flood zones; nobody lives there, and the panels' lower edge (3.0 m) is above the 2.83 m worst-case water level ([L283](../data/call-log.csv?plain=1#L283)). How it is built does not change the score (organisers, Discord, [docs/03](03-organizer-clarifications.md)).
 - **Benefit:** 55.2 MW, 96 GWh/yr ([L137–138](../data/call-log.csv?plain=1#L137-L138)).
 
 ## Windmill Gate (8 wind turbines)
 
 - **Why:** the strongest wind in the city blows over the cleared west edge (top 10 % of cells: ≥ 244 W/m² at 100 m). Turbines go there, at least 500 m from homes and from each other.
 - **Hazard check:** `read_sites` `13181b4b44c5b939` ([L152](../data/call-log.csv?plain=1#L152)): all 8 sites inside the city boundary. Each one is in at least one scored zone (landslide at 7 of 8), by design on cleared land. No one lives at a turbine site.
+- **In the worst case:** the turbines stand in hazard zones (landslide at 7 of 8); nobody lives there, and a damaged turbine costs power, not homes. How they are built does not change the score (organisers, Discord, [docs/03](03-organizer-clarifications.md)). Rooftop solar (698 GWh/yr) stays on safe ground.
 - **Benefit:** mean 297 W/m² at the 8 sites, 57 GWh/yr ([L141–142](../data/call-log.csv?plain=1#L141-L142)). Solar + wind: 851 GWh/yr = 28.4 % of CleanPowerSF ([L143–144](../data/call-log.csv?plain=1#L143-L144)).
 
 ## Safe harbours
