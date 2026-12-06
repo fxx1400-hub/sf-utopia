@@ -129,6 +129,7 @@ Files: `live.html`, `live.css`, `live.js`; same data files as above.
 - Playback runs 15 s per scenario. "Skip" jumps to the end state.
 - **Look:** light base map in the style of Apple Maps (OpenFreeMap "positron", recoloured in the browser) with light liquid-glass panels.
 - **Drone close-up:** the drone view flies close to the most recent building hit near the hotspot (about street level) and shows its height from Overture. It is still a 3D model, not real footage.
+- **Drone view:** preloaded as soon as the buildings are drawn; during a scenario it holds a calm close-up of a few houses at the hotspot (closer for wildfire) and turns slowly, without following single buildings.
 - **Destruction in the drone view (illustrative):**
   - Earthquake: buildings shake, collapse to rubble, and a dust cloud rises; the camera shakes.
   - Wildfire: buildings glow orange, burn down to dark ruins, with flames and smoke.

@@ -165,7 +165,7 @@
     let frame = 0;
     const spin = () => {
       if (feed.classList.contains('open') && drone) {
-        if (!drone.isEasing()) drone.setBearing(drone.getBearing() + 0.18);
+        if (!drone.isEasing()) drone.setBearing(drone.getBearing() + 0.05);   // slow, calm orbit
         const now = performance.now();
         if (dq.length && (frame++ & 1) === 0) droneFx(now);      // building states at ~30 Hz
         moveSlides(now);
@@ -187,7 +187,9 @@
     drone.getSource('b').setData({ type: 'FeatureCollection', features: sub });
     lastSub = [s, subIdx];
     buildSlideCells(s, subIdx);
-    drone.jumpTo({ center: s.hot.lngLat, zoom: CLOSE_ZOOM, pitch: 60 });
+    drone.resize();
+    // calm close-up of a few houses at the hotspot (closer for wildfire); the camera stays there for the whole scenario
+    drone.jumpTo({ center: s.hot.lngLat, zoom: s.key === 'w' ? CLOSE_ZOOM + 0.7 : CLOSE_ZOOM + 0.3, pitch: 62 });
     refreshDronePaint();
     $('cam-pos').textContent = `${hy.toFixed(4)}°N ${Math.abs(hx).toFixed(4)}°W · hotspot ${fmt(s.hot.n)} bldg`;
   }
@@ -466,13 +468,7 @@
       map.setPaintProperty('fx-fire', 'heatmap-intensity', 0.75 + 0.35 * Math.random());
     }
 
-    // drone follows the latest building hit near the hotspot (close-up)
-    if (drone && st.lastDrone !== undefined && now - (st.lastTrack || 0) > TRACK_MS && st.lastDrone !== st.tracked) {
-      st.lastTrack = now; st.tracked = st.lastDrone;
-      const i = st.lastDrone, hgt = F[i].properties.h;
-      drone.easeTo({ center: [cx[i], cy[i]], zoom: CLOSE_ZOOM + (hgt > 40 ? -0.8 : 0.2), bearing: drone.getBearing() + 35, duration: TRACK_MS - 200 });
-      $('cam-pos').textContent = `${cy[i].toFixed(5)}°N ${Math.abs(cx[i]).toFixed(5)}°W · ${hgt !== undefined ? 'height ' + hgt + ' m' : 'no height data'}`;
-    }
+    // drone: no tracking; it holds the close-up of the hotspot set in droneTo (calm picture)
 
     // feed
     $('f-clock').textContent = clock(el); $('cam-clock').textContent = clock(el);
@@ -524,6 +520,12 @@
     }
     st.resolve();
   }
+
+  // preload the drone map once the buildings are drawn, so it is ready when the first scenario starts
+  (function preload() {
+    if (document.getElementById('bld-loading') || !map.getSource('buildings')) { setTimeout(preload, 500); return; }
+    ensureDrone().then(() => { const s0 = SCN[0]; if (s0 && s0.hot) drone.jumpTo({ center: s0.hot.lngLat, zoom: CLOSE_ZOOM + 0.3, pitch: 62 }); });
+  })();
 
   // test hook (used by the screenshot checks in ../tools)
   window.__twinDebug = { droneHit, getDrone: () => drone, cx, cy, F, droneIds: () => droneIds,
