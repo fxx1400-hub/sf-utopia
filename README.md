@@ -116,6 +116,10 @@ How to read this:
 - **Shade gets harder.** Safe ground has less tree cover than the city as a whole (7.8 % vs 16.9 %, [L75–76](data/call-log.csv?plain=1#L75-L76)), and more residents end up in the cells with the most cooling degree days. That is why the plan adds 535 ha of tree canopy in the new districts.
 - **Liquefaction data gap.** 978 cells (11,843 residents) have no liquefaction data. The plan does not clear them (`ohne_verfluessigungsdaten_raeumen = false`, [L45–46](data/call-log.csv?plain=1#L45-L46)).
 
+### Smart: heat and the grid
+
+San Francisco's highest projected cooling demand is low: at most 0.5 hot days a year and 725 cooling degree days (2041–2060; `read_sites` `6c4e93c33164c8b9`, [L16](data/call-log.csv?plain=1#L16), [L70](data/call-log.csv?plain=1#L70)). The plan moves some residents into warmer cells (500,474 → 547,961 residents in the cells with the most cooling degree days, [L73–74](data/call-log.csv?plain=1#L73-L74)), so the resident-weighted cooling demand rises only slightly (680.6 → 685.1 cooling degree days a year, [L71–72](data/call-log.csv?plain=1#L71-L72)). Heat is therefore not the main risk for the city's grid; losing power after an earthquake or flood is. That is why the plan keeps the grid on safe ground: 73.2 % of residents live within 1 km of a substation on safe ground (today 41.6 %, [L111–112](data/call-log.csv?plain=1#L111-L112)).
+
 ## Where our plan hits the data's limits
 
 We say openly where the data limits what a plan can prove.
