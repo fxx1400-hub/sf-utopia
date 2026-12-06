@@ -17,7 +17,7 @@
   <span class="live" id="status">SYSTEM NOMINAL</span>
 </div>
 <div id="breaking"><span class="b1">BREAKING</span><span class="b2">SCENARIO PLAYBACK</span><b id="breaking-text"></b></div>
-<div id="loading">Loading 162,801 buildings</div>
+<div id="loading">Loading 162,801 buildings…</div>
 <div id="panel">
   <h1>SF Utopia <span class="tag">LIVE TWIN</span></h1>
   <div class="sub">San Francisco vs the Earth · buildings in 3D (Overture) · hazards from PangeAI</div>
@@ -94,6 +94,7 @@
 <script src="data/hazards.js"></script>
 <script src="data/boundary.js"></script>
 <script src="data/buildings.js"></script>
+<script src="data/plan.js"></script>
 <script>
 // ---------------------------------------------------------------------------
 // Hazards, in the order of the organisers' slide "Every hazard at its worst".
@@ -162,6 +163,13 @@ for (const hz of HZ) {
     <span class="sw" style="background:${hz.color}"></span>
     <label for="t-${hz.key}">${hz.label}<small>${hz.detail}${n}</small></label>`;
   toggles.appendChild(row);
+  // a click anywhere on the row (also on the colour mark or the switch drawn by CSS) toggles the hazard
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('label') || e.target.tagName === 'INPUT') return;
+    const input = row.querySelector('input');
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   row.querySelector('input').addEventListener('change', (e) => {
     e.target.checked ? active.add(hz.key) : active.delete(hz.key);
     update();
@@ -224,47 +232,26 @@ map.on('load', () => {
       paint: { 'raster-opacity': 0.38, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } });
   }
 
-  // plan: cleared land (flat) under the buildings
-  map.addSource('plan', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addLayer({ id: 'plan-cleared', type: 'fill', source: 'plan', filter: ['==', ['get', 'kind'], 'cleared'],
-    layout: { visibility: 'none' }, paint: { 'fill-color': ['coalesce', ['get', 'color'], CLEARED], 'fill-opacity': 0.75 } });
-
   // buildings today
-  map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id' });
+  map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id', maxzoom: 15, buffer: 32 }); // maxzoom 15: fewer tile levels to cut, faster first view
   map.addLayer({ id: 'bld-flat', type: 'fill', source: 'buildings', filter: ['!', ['has', 'h']],
     paint: { 'fill-color': FLAT, 'fill-outline-color': '#b9bdc6' } });
   map.addLayer({ id: 'bld-3d', type: 'fill-extrusion', source: 'buildings', filter: ['has', 'h'],
     paint: { 'fill-extrusion-color': GREY, 'fill-extrusion-height': ['get', 'h'],
              'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } });
 
-  // plan: districts (3D) and point projects (shelters, solar, wind, sensors …)
-  map.addLayer({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan',
-    filter: ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'kind'], 'cleared']],
-    layout: { visibility: 'none' },
-    // colours of data/plan.js (same as index.html): D light grey, kept districts neutral, solar marsh blue, wind white, dike pale
-    paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], ['match', ['get', 'layer'], 'solar', '#40a9ff', 'wind', '#ffffff', 'dike', '#cfd8dc',
-               ['match', ['get', 'project'], 'D', '#dfe4ea', 'bestand', '#8f99a6', '#34c759']]], 'fill-extrusion-opacity': 0.85,
-             'fill-extrusion-height': ['coalesce', ['get', 'height_m'], 0] } });
-  map.addLayer({ id: 'plan-points', type: 'circle', source: 'plan', filter: ['==', ['geometry-type'], 'Point'],
-    layout: { visibility: 'none' },
-    paint: { 'circle-radius': ['match', ['get', 'layer'], 'harbour', 3, 'substation', 4.5, 7],
-             'circle-color': ['coalesce', ['get', 'color'], ['match', ['get', 'layer'], 'harbour', '#00c853', 'substation', '#ffd600', '#34c759']],
-             'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1, 'circle-blur': 0.15 } });
-
   for (const l of ['bld-3d', 'bld-flat']) map.on('click', l, buildingPopup);
-  for (const l of ['plan-districts', 'plan-points', 'plan-cleared']) map.on('click', l, (e) => projectPopup(e.features[0], e.lngLat));
-  for (const l of ['bld-3d', 'bld-flat', 'plan-districts', 'plan-points', 'plan-cleared']) {
+  for (const l of ['bld-3d', 'bld-flat']) {
     map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', l, () => map.getCanvas().style.cursor = '');
   }
   update();
   document.getElementById('loading').remove();
-  loadPlanFile();
 });
 
 // --- popups ---
 function buildingPopup(e) {
-  if (mode === 'plan' && map.queryRenderedFeatures(e.point, { layers: ['plan-districts', 'plan-points'] }).length) return;
+  if (window.planClickHit && window.planClickHit(e)) return; // a plan element is under the click (plan-layer.js)
   const p = e.features[0].properties;
   const zones = HZ.filter((h) => p[h.key] === 1).map((h) => h.label);
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
@@ -283,72 +270,6 @@ function projectPopup(f, lngLat) {
     `<b>${esc(p.name || 'Project')}</b>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}<table>${rows}</table>`).addTo(map);
 }
 
-// --- plan ---
-// Plan file format (data/plan.js):  window.PLAN = GeoJSON FeatureCollection; optional window.PLAN_BALANCE.
-//   kind: "district" (people live here; carries residents, built_m2, floors, height_m, call_id)
-//         "cleared"  (land returned to nature; buildings on it are hidden in Plan view)
-//         "project"  (anything else: shelters, solar, wind, sensors … as points or polygons)
-//   name, project ("A".."D", "Smart: power" …), note, color: optional.
-// PLAN_BALANCE (optional): { l: { residents, built_m2, call_id }, q: …, w: …, c: …, r: … } = plan numbers per hazard from read_sites.
-function inside(pt, ring) {
-  let c = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i], [xj, yj] = ring[j];
-    if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
-  }
-  return c;
-}
-function inPolygon(pt, poly) { return inside(pt, poly[0]) && !poly.slice(1).some((h) => inside(pt, h)); }
-function bbox(coords) {
-  let a = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const poly of coords) for (const [x, y] of poly[0]) { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }
-  return a;
-}
-function markCleared() {
-  cleared = new Uint8Array(buildings.features.length);
-  const areas = (plan.features || []).filter((f) => f.properties && f.properties.kind === 'cleared' && f.geometry)
-    .map((f) => { const c = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates; return { c, b: bbox(c) }; });
-  buildings.features.forEach((b, i) => {
-    const g = b.geometry, ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0];
-    let x = 0, y = 0; for (const [px, py] of ring) { x += px; y += py; }
-    const pt = [x / ring.length, y / ring.length];
-    for (const a of areas) {
-      if (pt[0] < a.b[0] || pt[0] > a.b[2] || pt[1] < a.b[1] || pt[1] > a.b[3]) continue;
-      if (a.c.some((poly) => inPolygon(pt, poly))) { cleared[i] = 1; break; }
-    }
-    map.setFeatureState({ source: 'buildings', id: b.properties.id }, { cleared: !!cleared[i] });
-  });
-}
-window.setPlan = (geojson) => {
-  plan = geojson;
-  map.getSource('plan').setData(geojson);
-  markCleared();
-  const btn = document.getElementById('m-plan');
-  btn.disabled = false; btn.title = '';
-  const list = document.getElementById('projects');
-  list.innerHTML = '';
-  for (const f of geojson.features.filter((x) => x.properties && x.properties.name)) {
-    const d = document.createElement('div');
-    d.textContent = (f.properties.project ? f.properties.project + ' · ' : '') + f.properties.name;
-    d.onclick = () => {
-      setMode('plan');
-      const c = f.geometry.type === 'Point' ? f.geometry.coordinates : (() => { const b = bbox(f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; })();
-      map.flyTo({ center: c, zoom: 15, pitch: 60, duration: 1500 });
-      map.once('moveend', () => projectPopup(f, c));
-    };
-    list.appendChild(d);
-  }
-  document.getElementById('projects-box').style.display = '';
-  setMode('plan');
-};
-function loadPlanFile() {
-  const s = document.createElement('script');
-  s.src = 'data/plan.js';
-  s.onload = () => { if (window.PLAN) window.setPlan(window.PLAN); };
-  s.onerror = () => {}; // no plan yet
-  document.body.appendChild(s);
-}
-
 // --- mode: Today / Plan ---
 function setMode(m) {
   mode = m;
@@ -357,7 +278,6 @@ function setMode(m) {
   document.getElementById('mode-hint').textContent = m === 'today'
     ? "Today's city. Switch on the hazards to see who is in harm's way."
     : 'Our plan. Switch on the hazards: show us what still stands.';
-  for (const l of ['plan-cleared', 'plan-districts', 'plan-points']) map.setLayoutProperty(l, 'visibility', m === 'plan' ? 'visible' : 'none');
   update();
 }
 document.getElementById('m-today').onclick = () => setMode('today');
@@ -374,7 +294,6 @@ function update() {
   }
   const keys = [...active].filter((k) => bitOf[k] !== undefined);
   const inZone = keys.length ? ['any', ...keys.map((k) => ['==', ['get', k], 1])] : false;
-  const isCleared = ['boolean', ['feature-state', 'cleared'], false];
   if (map.getLayer('bld-3d')) {
     let col = inZone ? ['case', inZone, RED, GREY] : GREY;
     let flat = inZone ? ['case', inZone, RED, FLAT] : FLAT;
@@ -383,11 +302,6 @@ function update() {
     const fl = ['boolean', ['feature-state', 'flash'], false], hit = ['boolean', ['feature-state', 'hit'], false];
     col = ['case', fl, FLASH, hit, RED, col];
     flat = ['case', fl, FLASH, hit, RED, flat];
-    if (mode === 'plan' && plan) {
-      col = ['case', isCleared, CLEARED, col];
-      flat = ['case', isCleared, CLEARED, flat];
-      h = ['case', isCleared, 0, h];
-    }
     map.setPaintProperty('bld-3d', 'fill-extrusion-color', col);
     map.setPaintProperty('bld-3d', 'fill-extrusion-height', h);
     map.setPaintProperty('bld-flat', 'fill-color', flat);
@@ -410,14 +324,10 @@ function update() {
       on.map((h) => `<tr><td>${h.label}</td><td>${fmt(h.residents)}</td><td>${fmt(h.built)}</td>` +
         (showPlan ? `<td>${B[h.key] ? fmt(B[h.key].residents) : '–'}</td>` : '') + '</tr>').join('') + '</table>';
     html += `<div class="note">Today: check_city, call_id ${CC}. Heat: read_sites, call_id 6c4e93c33164c8b9.` +
-      (showPlan ? ' Plan: read_sites on our saved districts (– = not checked yet).' : '') + '</div>';
-  }
-  if (mode === 'plan' && plan) {
-    const housed = plan.features.reduce((s, f) => s + (f.properties && typeof f.properties.residents === 'number' ? f.properties.residents : 0), 0);
-    const ok = housed === TOTAL_RESIDENTS;
-    html += `<div style="margin-top:8px"><b style="color:${ok ? '#2e7d32' : '#c00'}">Everyone stays: ${fmt(housed)} of ${fmt(TOTAL_RESIDENTS)}</b> residents housed in the plan</div>`;
+      (showPlan ? ' Plan: read_sites on our saved shapes (data/plan_balance.json).' : '') + '</div>';
   }
   document.getElementById('stats').innerHTML = html;
+  if (window.planRefresh) window.planRefresh(); // plan layers, Everyone stays, district count (plan-layer.js)
 }
 
 document.getElementById('worst').addEventListener('click', () => {
@@ -428,6 +338,7 @@ document.getElementById('worst').addEventListener('click', () => {
 });
 document.getElementById('reset').addEventListener('click', () => { active.clear(); update(); });
 </script>
+<script src="plan-layer.js"></script>
 <script src="live.js"></script>
 </body>
 </html>

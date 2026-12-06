@@ -110,13 +110,6 @@
   #projects div:hover { border-color: var(--green); }
   .legend div { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; color: var(--dim); }
   .legend .sw { transform: none; margin-top: 0; }
-  #glance div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line2); font-size: 13px; }
-  #glance div span:first-child { color: var(--dim); }
-  #glance div span:last-child { text-align: right; color: #fff; font-weight: 600; }
-  #stays { margin: 10px 0 2px; padding: 9px 12px; border: 1px solid rgba(0, 230, 118, .5); border-radius: 4px;
-    background: rgba(0, 230, 118, .08); font-family: "Orbitron", sans-serif; font-size: 13px; letter-spacing: .06em; color: #fff; }
-  #stays.bad { border-color: var(--red); background: rgba(255, 23, 68, .1); }
-  #balance td.zero { color: var(--green); }
 
   .maplibregl-popup-content { background: rgba(8, 14, 26, .94); color: var(--text); border: 1px solid var(--line);
     border-radius: 4px; font-size: 14px; max-width: 290px; box-shadow: 0 0 24px rgba(0, 229, 255, .15); }
@@ -147,7 +140,7 @@
   <span>PANGEAI DATA 2026-12-02b</span>
   <span class="live" id="status">SYSTEM NOMINAL</span>
 </div>
-<div id="loading">Loading 162,801 buildings</div>
+<div id="loading">Loading 162,801 buildings…</div>
 <div id="panel">
   <h1>SF Utopia – Digital Twin</h1>
   <div class="sub">San Francisco vs the Earth · buildings in 3D (Overture) · hazards from PangeAI</div>
@@ -157,7 +150,6 @@
     <button id="m-plan" disabled title="No plan loaded yet">Plan</button>
   </div>
   <div class="hint" id="mode-hint">Today's city. The plan layer is not loaded yet.</div>
-  <div id="stays" style="display:none"></div>
 
   <h2>Every hazard at its worst</h2>
   <div id="toggles"></div>
@@ -167,16 +159,6 @@
 
   <div id="stats"></div>
 
-  <div id="plan-box" style="display:none">
-    <h2>Smart &amp; Sustainable</h2>
-    <div id="smart"></div>
-    <h2>Today vs plan, per hazard</h2>
-    <div id="balance"></div>
-    <h2>At a glance</h2>
-    <div id="glance"></div>
-    <div class="note">Plan numbers: <code>data/konzept_zahlen.json</code> (tools/konzept_zahlen.py) and <code>data/plan_balance.json</code>. Receipts: <code>data/call-log.csv</code>. Why each new element is there: <code>docs/06-new-elements.md</code>.</div>
-  </div>
-
   <div id="projects-box" style="display:none">
     <h2>Projects</h2>
     <div id="projects"></div>
@@ -185,19 +167,10 @@
   <h2>Legend</h2>
   <div class="legend">
     <div><span class="sw" style="background:#ff1744;border:0;box-shadow:0 0 8px #ff1744"></span> Building in a hazard zone that is switched on</div>
-    <div><span class="sw" style="background:#5b7290;border:0"></span> Building (height from Overture)</div>
-    <div><span class="sw" style="background:#1c2533;border:1px dashed #5b7290"></span> Building without height data (shown flat)</div>
-    <div><span class="sw" style="background:#dfe4ea;border:0;box-shadow:inset 0 -3px 0 #2979ff"></span> Plan: new district (D), blue solar roof; height = floors × 3.2 m</div>
-    <div><span class="sw" style="background:#8f99a6;border:0"></span> Plan: kept district on safe ground; height = floors × 3.2 m</div>
-    <div><span class="sw" style="background:#1de9b6;border:0"></span> Plan: tidal marsh (A)</div>
-    <div><span class="sw" style="background:#1b5e20;border:0"></span> Plan: forest canopy (C)</div>
-    <div><span class="sw" style="background:#9ccc65;border:0"></span> Plan: fire-edge mosaic (B)</div>
-    <div><span class="sw" style="background:#40a9ff;border:0;box-shadow:0 0 8px #40a9ff"></span> Plan: solar marsh</div>
-    <div><span class="sw" style="background:#fff;border:0"></span> Plan: Windmill Gate, 8 turbines, 120 m</div>
-    <div><span class="sw" style="background:#69f0ae;border:0;border-radius:50%;box-shadow:0 0 8px #69f0ae"></span> Plan: safe harbour (stays visible in the worst case)</div>
-    <div><span class="sw" style="background:#ffd600;border:0;border-radius:50%"></span> Plan: substation on safe ground</div>
-    <div><span class="sw" style="background:#cfd8dc;border:0"></span> Plan: Ferry Building dike, 3.5 m</div>
-    <div><span class="sw" style="background:rgba(225,245,254,.35);border:1px solid #e1f5fe"></span> Plan: transit band, 800 m around metro and light rail</div>
+    <div><span class="sw" style="background:#c3ccd8;border:0"></span> Building (height from Overture)</div>
+    <div><span class="sw" style="background:#5a6678;border:1px dashed #c3ccd8"></span> Building without height data (shown flat)</div>
+    <div><span class="sw" style="background:#00e676;border:0;box-shadow:0 0 8px #00e676"></span> Plan: new or kept district</div>
+    <div><span class="sw" style="background:#1b8a4c;border:0"></span> Plan: cleared land returned to nature</div>
   </div>
   <div class="note">
     People and built footprint in each zone are PangeAI <code>check_city</code> numbers (call_id 61215bd196d80e46).
@@ -209,6 +182,7 @@
 <script src="data/hazards.js"></script>
 <script src="data/boundary.js"></script>
 <script src="data/buildings.js"></script>
+<script src="data/plan.js"></script>
 <script>
 // ---------------------------------------------------------------------------
 // Hazards, in the order of the organisers' slide "Every hazard at its worst".
@@ -225,18 +199,8 @@ const HZ = [
   { key: 'w', label: 'Wildfire', detail: 'Where homes meet wildland (2020) + burns 2017–2024', raster: 'w', residents: 86057, built: 3152002, color: '#ff6d00' },
 ];
 const TOTAL_RESIDENTS = 831816; // check_city, call_id 61215bd196d80e46
-const RED = '#ff1744', GREY = '#5b7290', FLAT = '#1c2533';
-const DIST_COLOR = ['match', ['get', 'project'], 'D', '#dfe4ea', '#8f99a6'];
-// plan layers; districts and the dike are always on in Plan view, the rest by switch of the "Smart & Sustainable" group
-const PLAN_ALWAYS = ['plan-districts', 'plan-roofs', 'plan-dike'];
-const SMART = [
-  { key: 'transit', label: 'Transit band', detail: '800 m around metro and light rail (railways export)', color: '#e1f5fe', layers: ['plan-transit', 'plan-transit-line'] },
-  { key: 'harbour', label: 'Safe harbours', detail: 'Large buildings on safe ground, 3.5 m² a person', color: '#69f0ae', layers: ['plan-harbours-glow', 'plan-harbours'] },
-  { key: 'energy', label: 'Energy', detail: 'Solar marsh, Windmill Gate, substations on safe ground', color: '#40a9ff', layers: ['plan-solar', 'plan-wind', 'plan-substations'] },
-  { key: 'nature', label: 'Nature', detail: 'Tidal marsh, forest canopy, fire-edge mosaic on cleared land', color: '#1de9b6', layers: ['plan-nature'] },
-];
-const smartOn = new Set(SMART.map((g) => g.key));
-const PLAN_CLICK = ['plan-districts', 'plan-roofs', 'plan-solar', 'plan-wind', 'plan-dike', 'plan-substations', 'plan-harbours', 'plan-nature', 'plan-transit'];
+const RED = '#ff1744', GREY = '#c3ccd8', FLAT = '#5a6678', CLEARED = '#1b8a4c';
+window.TWIN_DARK = true; // plan-layer.js picks colours for the dark map
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -287,6 +251,13 @@ for (const hz of HZ) {
     <span class="sw" style="background:${hz.color}"></span>
     <label for="t-${hz.key}">${hz.label}<small>${hz.detail}${n}</small></label>`;
   toggles.appendChild(row);
+  // a click anywhere on the row (also on the colour mark or the switch drawn by CSS) toggles the hazard
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('label') || e.target.tagName === 'INPUT') return;
+    const input = row.querySelector('input');
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   row.querySelector('input').addEventListener('change', (e) => {
     e.target.checked ? active.add(hz.key) : active.delete(hz.key);
     update();
@@ -302,7 +273,7 @@ const map = new maplibregl.Map({
 map.on('style.load', () => {
   map.setSky({ 'sky-color': '#05070d', 'horizon-color': '#0a2a3a', 'fog-color': '#05070d',
     'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.8, 'atmosphere-blend': 0 });
-  map.setLight({ anchor: 'viewport', color: '#bfe9ff', intensity: 0.35, position: [1.2, 210, 40] });
+  map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.45, position: [1.2, 210, 40] });
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-right');
@@ -327,75 +298,26 @@ map.on('load', () => {
       paint: { 'raster-opacity': 0.3, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } });
   }
 
-  // plan: nature on cleared land and the transit band, flat, under the buildings
-  map.addSource('plan', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addSource('transit', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addLayer({ id: 'plan-nature', type: 'fill', source: 'plan', filter: ['==', ['get', 'layer'], 'nature'],
-    layout: { visibility: 'none' }, paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.72 } },
-    'hz-' + HZ.find((h) => h.raster).key);  // under the hazard zones, so switched-on zones stay visible over nature
-  map.addLayer({ id: 'plan-transit', type: 'fill', source: 'transit', layout: { visibility: 'none' },
-    paint: { 'fill-color': '#e1f5fe', 'fill-opacity': 0.13 } });
-  map.addLayer({ id: 'plan-transit-line', type: 'line', source: 'transit', layout: { visibility: 'none' },
-    paint: { 'line-color': '#e1f5fe', 'line-width': 1.4, 'line-opacity': 0.55, 'line-dasharray': [3, 2] } });
-
   // buildings today
-  map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id' });
+  map.addSource('buildings', { type: 'geojson', data: buildings, promoteId: 'id', maxzoom: 15, buffer: 32 }); // maxzoom 15: fewer tile levels to cut, faster first view
   map.addLayer({ id: 'bld-flat', type: 'fill', source: 'buildings', filter: ['!', ['has', 'h']],
     paint: { 'fill-color': FLAT, 'fill-outline-color': '#3a4a60' } });
   map.addLayer({ id: 'bld-3d', type: 'fill-extrusion', source: 'buildings', filter: ['has', 'h'],
     paint: { 'fill-extrusion-color': GREY, 'fill-extrusion-height': ['get', 'h'],
              'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.9, 'fill-extrusion-vertical-gradient': true } });
 
-  // buildings the plan keeps (outside every plan shape); shown instead of all buildings in Plan view
-  map.addSource('buildings-kept', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  map.addLayer({ id: 'bld-kept-flat', type: 'fill', source: 'buildings-kept', filter: ['!', ['has', 'h']],
-    layout: { visibility: 'none' }, paint: { 'fill-color': FLAT, 'fill-outline-color': '#3a4a60' } });
-  map.addLayer({ id: 'bld-kept-3d', type: 'fill-extrusion', source: 'buildings-kept', filter: ['has', 'h'],
-    layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': GREY, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } });
-
-  // plan: solar marsh (slightly raised), districts (3D, floors x 3.2 m), solar roofs, dike, wind turbines
-  map.addLayer({ id: 'plan-solar', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'solar'],
-    layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': '#40a9ff', 'fill-extrusion-height': 2, 'fill-extrusion-base': 0.5, 'fill-extrusion-opacity': 0.8 } });
-  map.addLayer({ id: 'plan-districts', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'district'],
-    layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': DIST_COLOR, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-height': ['get', 'height_m'],
-             'fill-extrusion-vertical-gradient': true } });
-  map.addLayer({ id: 'plan-roofs', type: 'fill-extrusion', source: 'plan',
-    filter: ['all', ['==', ['get', 'layer'], 'district'], ['==', ['get', 'project'], 'D']], layout: { visibility: 'none' },
-    paint: { 'fill-extrusion-color': '#2979ff', 'fill-extrusion-opacity': 0.92,
-             'fill-extrusion-base': ['get', 'height_m'], 'fill-extrusion-height': ['+', ['get', 'height_m'], 0.8] } });
-  map.addLayer({ id: 'plan-dike', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'dike'],
-    layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': '#cfd8dc', 'fill-extrusion-height': 3.5, 'fill-extrusion-opacity': 0.95 } });
-  map.addLayer({ id: 'plan-wind', type: 'fill-extrusion', source: 'plan', filter: ['==', ['get', 'layer'], 'wind'],
-    layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': '#ffffff', 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': 0.95 } });
-  // plan: points on top of everything, so they stay visible in the worst case
-  map.addLayer({ id: 'plan-substations', type: 'circle', source: 'plan', filter: ['==', ['get', 'layer'], 'substation'],
-    layout: { visibility: 'none' },
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 15, 7], 'circle-color': '#ffd600',
-             'circle-stroke-color': '#05070d', 'circle-stroke-width': 1.5 } });
-  map.addLayer({ id: 'plan-harbours-glow', type: 'circle', source: 'plan', filter: ['==', ['get', 'layer'], 'harbour'],
-    layout: { visibility: 'none' },
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 15, 12], 'circle-color': '#69f0ae', 'circle-blur': 1, 'circle-opacity': 0.55 } });
-  map.addLayer({ id: 'plan-harbours', type: 'circle', source: 'plan', filter: ['==', ['get', 'layer'], 'harbour'],
-    layout: { visibility: 'none' },
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.8, 15, 4.5], 'circle-color': '#b9f6ca' } });
-
-  for (const l of ['bld-3d', 'bld-flat', 'bld-kept-3d', 'bld-kept-flat']) map.on('click', l, buildingPopup);
-  for (const l of PLAN_CLICK) map.on('click', l, (e) => projectPopup(e.features[0], e.lngLat));
-  for (const l of ['bld-3d', 'bld-flat', 'bld-kept-3d', 'bld-kept-flat', ...PLAN_CLICK]) {
+  for (const l of ['bld-3d', 'bld-flat']) map.on('click', l, buildingPopup);
+  for (const l of ['bld-3d', 'bld-flat']) {
     map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', l, () => map.getCanvas().style.cursor = '');
   }
   update();
   document.getElementById('loading').remove();
-  loadPlanFile();
 });
 
 // --- popups ---
 function buildingPopup(e) {
-  if (mode === 'plan' && map.queryRenderedFeatures(e.point, { layers: PLAN_CLICK.filter((l) => !['plan-nature', 'plan-transit'].includes(l)) }).length) return;
+  if (window.planClickHit && window.planClickHit(e)) return; // a plan element is under the click (plan-layer.js)
   const p = e.features[0].properties;
   const zones = HZ.filter((h) => p[h.key] === 1).map((h) => h.label);
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
@@ -403,139 +325,16 @@ function buildingPopup(e) {
     `Hazard zones: ${zones.length ? zones.join(', ') : 'none'}`).addTo(map);
 }
 
-// Every project shows the numbers it carries in data/plan.js. Nothing is added here that is not in the plan file.
-const LABELS = { project: 'Project', residents: 'Residents', built_m2: 'Built footprint (m²)', floors: 'Floors',
-  residents_today: 'Residents today', area_km2: 'Area (km²)', new_nature_ha: 'New nature (ha)', MW: 'Capacity (MW)',
-  GWh_per_year: 'Yield (GWh/year)', wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)',
-  footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²', radius_m: 'Radius (m)',
-  residents_within_today: 'Residents within, today', residents_within_plan: 'Residents within, plan',
-  call_id: 'Receipt (call_id)', source: 'Source / step' };
-const FIELDS = {
-  district: ['residents', 'floors', 'built_m2', 'source'], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
-  solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'height_m', 'call_id'],
-  harbour: ['footprint_m2', 'places_at_3_5_m2'], substation: ['call_id'], dike: ['height_m', 'residents', 'source'],
-  transit: ['radius_m', 'residents_within_today', 'residents_within_plan', 'source'],
-};
-const TITLE = { district: (p) => p.project === 'D' ? 'New district (D)' : 'Kept district', harbour: () => 'Safe harbour',
-  substation: () => 'Substation on safe ground' };
-const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
+// Every project shows the numbers it carries. Nothing is added here that is not in the plan file.
+const LABELS = { project: 'Project', kind: 'Type', residents: 'Residents', built_m2: 'Built footprint (m²)',
+  floors: 'Floors', floor_area_m2: 'Floor area (m²)', height_m: 'Height shown (m)', call_id: 'Receipt (call_id)', source: 'Source / step' };
 function projectPopup(f, lngLat) {
   const p = f.properties;
-  const keys = FIELDS[p.layer] || Object.keys(p).filter((k) => !['name', 'color', 'note', 'kind', 'layer', 'list', 'zones'].includes(k));
-  const rows = keys.filter((k) => p[k] !== undefined)
-    .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td>${k === 'source' ? `<small>${esc(p[k])}</small>` : `<b>${fmtv(k, p[k])}</b>`}</td></tr>`).join('');
-  const zones = p.layer === 'district' ? `<div class="note">Hazard zones touched (own check on the 100 m and 20 m grids): ${p.zones ? esc(p.zones) : 'none'}</div>` : '';
-  const title = p.name || (TITLE[p.layer] ? TITLE[p.layer](p) : 'Project');
+  const rows = Object.keys(p).filter((k) => !['name', 'color', 'note'].includes(k))
+    .map((k) => `<tr><td>${esc(LABELS[k] || k)}</td><td><b>${typeof p[k] === 'number' ? fmt(p[k]) : esc(p[k])}</b></td></tr>`).join('');
   new maplibregl.Popup().setLngLat(lngLat).setHTML(
-    `<b>${esc(title)}</b>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}<table>${rows}</table>${zones}`).addTo(map);
+    `<b>${esc(p.name || 'Project')}</b>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}<table>${rows}</table>`).addTo(map);
 }
-
-// --- plan ---
-// Plan file (data/plan.js, built by tools/build_plan_js.py):
-//   window.PLAN          GeoJSON FeatureCollection. kind: district | cleared | project; layer: district, nature, solar, wind,
-//                        harbour, substation, dike. Districts carry residents, floors, built_m2, height_m (= floors x 3.2 m)
-//                        and zones (hazard keys the cell touches on the 100 m / 20 m grids, own check).
-//   window.PLAN_TRANSIT  800 m band around metro and light rail.
-//   window.PLAN_BALANCE  per hazard: today (check_city) and plan (read_sites on the submitted shapes).
-//   window.PLAN_META, window.PLAN_GLANCE  refs, counts and the "At a glance" lines from data/konzept_zahlen.json.
-//   window.PLAN_HIDE     one digit per building in data/buildings.js order: 0 kept, 1 on cleared land, 2 in a district cell.
-//                        In Plan view only the kept buildings are drawn; the districts stand in for the others.
-function smartRows() {
-  const box = document.getElementById('smart');
-  box.innerHTML = '';
-  for (const g of SMART) {
-    const row = document.createElement('div');
-    row.className = 'row' + (smartOn.has(g.key) ? ' on' : '');
-    row.id = 'srow-' + g.key;
-    row.style.setProperty('--c', g.color);
-    row.innerHTML = `<input type="checkbox" id="s-${g.key}" ${smartOn.has(g.key) ? 'checked' : ''}>
-      <span class="sw" style="background:${g.color}"></span><label for="s-${g.key}">${g.label}<small>${g.detail}</small></label>`;
-    row.querySelector('input').addEventListener('change', (e) => {
-      e.target.checked ? smartOn.add(g.key) : smartOn.delete(g.key);
-      row.classList.toggle('on', e.target.checked);
-      planLayers();
-    });
-    box.appendChild(row);
-  }
-}
-function planLayers() {
-  const vis = (l, on) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none');
-  const p = !!(mode === 'plan' && plan);
-  for (const l of PLAN_ALWAYS) vis(l, p);
-  for (const g of SMART) for (const l of g.layers) vis(l, p && smartOn.has(g.key));
-  vis('bld-3d', !p); vis('bld-flat', !p); vis('bld-kept-3d', p); vis('bld-kept-flat', p);
-}
-function balanceTable() {
-  const B = window.PLAN_BALANCE || {}, M = window.PLAN_META || {};
-  const z = (v) => `<td class="${v === 0 ? 'zero' : ''}">${fmt(v)}</td>`;
-  const rows = HZ.map((h) => {
-    const b = B[h.key];
-    if (!b) return '';
-    return `<tr><td>${h.label}</td><td>${fmt(b.today_residents)}</td>${z(b.residents)}<td>${fmt(b.today_built_m2)}</td>${z(b.built_m2)}</tr>`;
-  }).join('');
-  const q = B.quake;
-  document.getElementById('balance').innerHTML =
-    `<table><tr><th>Hazard</th><th>People today</th><th>People plan</th><th>m² today</th><th>m² plan</th></tr>${rows}</table>` +
-    `<div class="note">Today: <code>check_city</code> ${esc(M.today_call_id)}. Plan: <code>read_sites</code> on our ${fmt(M.shapes)} saved shapes ` +
-    `(final ref <code>${esc(M.final_ref)}</code>; ${M.save_shapes_calls} save_shapes and ${M.read_sites_calls} read_sites calls, all in data/call-log.csv). ` +
-    `People plan = our residents × share of the shape in the zone. m² = built footprint. ` +
-    (q ? `Earthquake shaking (≥ 0.1 g) covers the whole city today and in the plan (${fmt(q.residents)} residents); it is scored through liquefaction. ` : '') +
-    (B.q && B.q.not_modelled ? `Liquefaction: ${B.q.not_modelled} shapes have no liquefaction data, so their 0 is a lower bound.` : '') + `</div>`;
-  document.getElementById('glance').innerHTML = (window.PLAN_GLANCE || [])
-    .map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
-}
-window.setPlan = (geojson) => {
-  plan = geojson;
-  map.getSource('plan').setData(geojson);
-  if (window.PLAN_TRANSIT) map.getSource('transit').setData(window.PLAN_TRANSIT);
-  const H = window.PLAN_HIDE;
-  const n = buildings.features.length;
-  const ok = H && H.count === n && H.mask.length === n && buildings.features[0].properties.id === H.first &&
-    buildings.features[n - 1].properties.id === H.last;
-  if (!ok) console.error('PLAN_HIDE does not match data/buildings.js; all buildings are kept in Plan view');
-  const kept = [];
-  buildings.features.forEach((b, i) => { cleared[i] = ok ? +H.mask[i] : 0; if (!cleared[i]) kept.push(b); });
-  map.getSource('buildings-kept').setData({ type: 'FeatureCollection', features: kept });
-  const btn = document.getElementById('m-plan');
-  btn.disabled = false; btn.title = '';
-  const list = document.getElementById('projects');
-  list.innerHTML = '';
-  for (const f of geojson.features.filter((x) => x.properties && x.properties.list)) {
-    const d = document.createElement('div');
-    d.textContent = f.properties.name.replace(' · turbine 1', ' (8 turbines)');
-    d.onclick = () => {
-      setMode('plan');
-      const c = f.geometry.type === 'Point' ? f.geometry.coordinates : (() => { const b = bbox(f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; })();
-      const big = ['nature', 'solar'].includes(f.properties.layer);
-      map.flyTo({ center: c, zoom: big ? 13.2 : 15.5, pitch: 60, duration: 1500 });
-      map.once('moveend', () => projectPopup(f, c));
-    };
-    list.appendChild(d);
-  }
-  document.getElementById('projects-box').style.display = '';
-  smartRows();
-  balanceTable();
-  setMode('plan');
-};
-function bbox(coords) {
-  let a = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const poly of coords) for (const [x, y] of poly[0]) { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }
-  return a;
-}
-function loadPlanFile() {
-  const s = document.createElement('script');
-  s.src = 'data/plan.js';
-  s.onload = () => { if (window.PLAN) window.setPlan(window.PLAN); };
-  s.onerror = () => {}; // no plan yet
-  document.body.appendChild(s);
-}
-// the solar marsh shimmers in Plan view
-let shimmerT = 0;
-setInterval(() => {
-  if (mode !== 'plan' || !plan || !smartOn.has('energy') || !map.getLayer('plan-solar')) return;
-  shimmerT += 0.25;
-  map.setPaintProperty('plan-solar', 'fill-extrusion-color', `hsl(${208 + 8 * Math.sin(shimmerT)}, 100%, ${60 + 10 * Math.sin(shimmerT * 1.3)}%)`);
-}, 250);
 
 // --- mode: Today / Plan ---
 function setMode(m) {
@@ -545,9 +344,6 @@ function setMode(m) {
   document.getElementById('mode-hint').textContent = m === 'today'
     ? "Today's city. Switch on the hazards to see who is in harm's way."
     : 'Our plan. Switch on the hazards: show us what still stands.';
-  document.getElementById('plan-box').style.display = m === 'plan' && plan ? '' : 'none';
-  document.getElementById('stays').style.display = m === 'plan' && plan ? '' : 'none';
-  planLayers();
   update();
 }
 document.getElementById('m-today').onclick = () => setMode('today');
@@ -565,20 +361,12 @@ function update() {
   const keys = [...active].filter((k) => bitOf[k] !== undefined);
   const inZone = keys.length ? ['any', ...keys.map((k) => ['==', ['get', k], 1])] : false;
   if (map.getLayer('bld-3d')) {
-    const col = inZone ? ['case', inZone, RED, GREY] : GREY;
-    const flat = inZone ? ['case', inZone, RED, FLAT] : FLAT;
-    for (const [a, b] of [['bld-3d', 'bld-flat'], ['bld-kept-3d', 'bld-kept-flat']]) {
-      map.setPaintProperty(a, 'fill-extrusion-color', col);
-      map.setPaintProperty(b, 'fill-color', flat);
-    }
-  }
-  // plan districts turn red if their cell touches a switched-on zone (own check, stored in "zones")
-  let distRed = 0;
-  if (map.getLayer('plan-districts')) {
-    const zk = keys.filter((k) => 'lqwcr'.includes(k));
-    const hit = zk.length ? ['any', ...zk.map((k) => ['in', k, ['get', 'zones']])] : false;
-    map.setPaintProperty('plan-districts', 'fill-extrusion-color', hit ? ['case', hit, RED, DIST_COLOR] : DIST_COLOR);
-    if (plan && zk.length) distRed = plan.features.filter((f) => f.properties.layer === 'district' && zk.some((k) => f.properties.zones.includes(k))).length;
+    let col = inZone ? ['case', inZone, RED, GREY] : GREY;
+    let flat = inZone ? ['case', inZone, RED, FLAT] : FLAT;
+    let h = ['get', 'h'];
+    map.setPaintProperty('bld-3d', 'fill-extrusion-color', col);
+    map.setPaintProperty('bld-3d', 'fill-extrusion-height', h);
+    map.setPaintProperty('bld-flat', 'fill-color', flat);
   }
 
   // red building count (own count), without buildings on cleared land in Plan view
@@ -589,30 +377,19 @@ function update() {
   const all = HZ.every((h) => active.has(h.key));
   document.body.classList.toggle('alert', all);
   document.getElementById('status').textContent = all ? 'WORST CASE ACTIVE' : active.size ? `${active.size} HAZARD${active.size > 1 ? 'S' : ''} ACTIVE` : 'SYSTEM NOMINAL';
-  const planView = mode === 'plan' && plan;
-  const M = window.PLAN_META || {};
-  let html = planView
-    ? `<div class="big"><b>${fmt(distRed)}</b><span>of ${fmt(M.district_cells)} plan districts (homes)<br>in switched-on zones</span></div>` +
-      (keys.length ? `<div class="note">Old buildings shown red: ${fmt(n)}. They stand outside every plan shape, where nobody lives in the plan. ` +
-        `With all zones on: ${fmt(M.buildings_left_red_outside_plan)}, of which ${fmt(M.of_these_outside_city)} have their centre outside the city boundary (piers, the county line).</div>` : '')
-    : `<div class="big"><b>${fmt(n)}</b><span>of ${fmt(S.total)} buildings<br>in switched-on zones</span></div>`;
+  let html = `<div class="big"><b>${fmt(n)}</b><span>of ${fmt(S.total)} buildings<br>in switched-on zones</span></div>`;
   const on = HZ.filter((h) => active.has(h.key));
   if (on.length) {
     const B = window.PLAN_BALANCE || {};
-    const showPlan = planView;
+    const showPlan = mode === 'plan' && plan;
     html += `<table style="margin-top:6px"><tr><th>Hazard</th><th>People today</th><th>Footprint today (m²)</th>${showPlan ? '<th>People plan</th>' : ''}</tr>` +
       on.map((h) => `<tr><td>${h.label}</td><td>${fmt(h.residents)}</td><td>${fmt(h.built)}</td>` +
         (showPlan ? `<td>${B[h.key] ? fmt(B[h.key].residents) : '–'}</td>` : '') + '</tr>').join('') + '</table>';
     html += `<div class="note">Today: check_city, call_id ${CC}. Heat: read_sites, call_id 6c4e93c33164c8b9.` +
-      (showPlan ? ` Plan: read_sites on our ${fmt(M.shapes)} saved shapes (ref ${esc(M.final_ref)}).` : '') + '</div>';
+      (showPlan ? ' Plan: read_sites on our saved shapes (data/plan_balance.json).' : '') + '</div>';
   }
   document.getElementById('stats').innerHTML = html;
-  if (planView) {
-    const housed = plan.features.reduce((s, f) => s + (f.properties && typeof f.properties.residents === 'number' ? f.properties.residents : 0), 0);
-    const st = document.getElementById('stays');
-    st.classList.toggle('bad', housed !== TOTAL_RESIDENTS);
-    st.textContent = `Everyone stays: ${fmt(housed)} of ${fmt(TOTAL_RESIDENTS)}`;
-  }
+  if (window.planRefresh) window.planRefresh(); // plan layers, Everyone stays, district count (plan-layer.js)
 }
 
 document.getElementById('worst').addEventListener('click', () => {
@@ -622,5 +399,6 @@ document.getElementById('worst').addEventListener('click', () => {
 });
 document.getElementById('reset').addEventListener('click', () => { active.clear(); update(); });
 </script>
+<script src="plan-layer.js"></script>
 </body>
 </html>
