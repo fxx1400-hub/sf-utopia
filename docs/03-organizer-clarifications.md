@@ -110,7 +110,7 @@ Answers:
 - [ ] Vision model pipeline documented (if attempted)
 - [ ] Video recorded from the 3D twin, with PangeAI logo and intro
 
-## Implications for SF Utopia
+## Implications for RSI City
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
 - Earthquake risk is handled through liquefaction (92,572 residents today): clearing liquefaction zones is our earthquake answer in the score.
 - In `save_shapes`, `built_m2` is the footprint; we add `floors` and `floor_area_m2` as extra properties. Compact, taller buildings (up to ~6 floors) lower footprint in hazard zones while housing the same people.

@@ -613,7 +613,7 @@
       // 25 %: the alert card appears (own design, not an official alert)
       if (t >= 0.25 && !shown) {
         shown = true;
-        warnCard(`<div style="font-size:11px;letter-spacing:.12em;opacity:.7">SF UTOPIA ALERT · CONCEPT</div>` +
+        warnCard(`<div style="font-size:11px;letter-spacing:.12em;opacity:.7">RSI CITY ALERT · CONCEPT</div>` +
           `<div style="font-weight:700;font-size:16px;margin:6px 0">Water rising at the shore sensors</div>` +
           `<div>Go to: <b>Safe harbour #${W.harbour_no}</b>, ${fmt(W.dist_m)} m</div>` +
           `<div style="font-size:11px;opacity:.6;margin-top:8px">Distance: ${esc(W.measure)}. Example start: the marsh cell with the most residents today (${fmt(W.from_residents_today)}).</div>`);

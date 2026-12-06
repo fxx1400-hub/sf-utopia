@@ -1,4 +1,4 @@
-// SF Utopia – Live Twin: scenario playback with a live feed.
+// RSI City – Live Twin: scenario playback with a live feed.
 // Uses the globals of live.html (map, buildings, HZ, active, update, fmt, S, bitOf, animKey, plan, markCleared).
 // Zones, building counts and totals are data. The ORDER in which buildings light up, the camera and the timing are
 // illustrative only: PangeAI zones are static maps, not simulations of how an event unfolds.

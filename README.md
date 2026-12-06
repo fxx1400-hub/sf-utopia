@@ -1,6 +1,6 @@
-# SF Utopia: San Francisco vs the Earth
+# RSI City — San Francisco vs the Earth
 
-Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, TUM.ai Summit).
+Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, TUM.ai Summit). RSI City was formerly called SF Utopia.
 
 **Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
 
