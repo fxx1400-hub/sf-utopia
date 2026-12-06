@@ -2,6 +2,8 @@
 
 Entry for **Build Hard or Die Trying: Utopia vs the Earth** (PangeAI hackathon, TUM.ai Summit).
 
+**Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
+
 We take San Francisco, keep its icons, and move people out of harm's way: every resident stays in the city, but far fewer of them live where the worst-case Earth hits.
 
 > Work in progress.
@@ -28,6 +30,39 @@ We take San Francisco, keep its icons, and move people out of harm's way: every 
 ## Bonus: our own model
 
 In [`bonus/`](bonus/) a random-forest classifier spots what already stands in San Francisco's hazard zones from a single Sentinel-2 true-colour scene (10 m, 2025-12-29) alone: built-up land and green/park areas, plus beaches/bare ground. Its finds are intersected with the toolkit's flood_coast, wildfire, liquefaction and landslide zones, and every find point was re-checked with `read_sites`. The curated spot-check file is [`bonus/outputs/finds_top.geojson`](bonus/outputs/finds_top.geojson); method, test metrics, our own visual check and all call_ids are in [`bonus/README.md`](bonus/README.md). The bonus receipts (call_ids) are logged in [`bonus/calls.md`](bonus/calls.md).
+
+## Submitted plan
+
+**Team:** Felix Hagleitner's Organization (solo team Felix Hagleitner)
+
+The plan we submitted with `save_shapes` is in [`data/plan_shapes.geojson`](data/plan_shapes.geojson): exactly the 369 home shapes we sent (districts from `data/konzept_zahlen_plan.geojson`, merged per project and grid cell). Each shape carries `residents`, `built_m2` (building footprint), `floors` and `floor_area_m2`. Projects (marsh solar, wind turbines, safe harbours, substations) and cleared land are not part of it.
+
+**Final ref: `01a4c78cefa7cece`** · **residents in all saved shapes: 831,816** (= everyone living in San Francisco today).
+
+| Call | Features | call_id | ref |
+|---|---|---|---|
+| save_shapes | 1–50 | `d430e20f81cbee43` | `45d7347fc91a9cd3` |
+| save_shapes (append) | 51–100 | `a53219d6885e2e63` | `3180e736585d0e4c` |
+| save_shapes (append) | 101–150 | `4565836fd53a66e0` | `58d6ffb180818536` |
+| save_shapes (append) | 151–200 | `adbc2f64b33349f9` | `4ae055e110d130a6` |
+| save_shapes (append) | 201–250 | `dba4f36ef379e7fa` | `8f0e98502ebb9db9` |
+| save_shapes (append) | 251–300 | `fcce8df8b270e566` | `916083f00246737c` |
+| save_shapes (append) | 301–350 | `d7da591d380086b0` | `33cab0bf25f0cc94` |
+| save_shapes (append) | 351–369 | `705f6521781488b2` | **`01a4c78cefa7cece`** |
+
+Today vs plan per hazard (from [`data/plan_balance.json`](data/plan_balance.json); today = `check_city` call_id `61215bd196d80e46`, plan = `read_sites` on the final ref, residents × share of each shape in the zone; all `read_sites` call_ids are in the JSON):
+
+| Hazard | Residents today | Residents plan | Built footprint today (m²) | Built footprint plan (m²) |
+|---|---|---|---|---|
+| River flood | 40 | 0 | 30,746 | 0 |
+| Coastal flood | 2,034 | 0 | 732,337 | 0 |
+| Liquefaction | 92,572 | 0 (17 shapes with 6,762 residents have no data) | 4,792,112 | 0 |
+| Landslide | 318,356 | 0 | 13,366,160 | 0 |
+| Wildfire | 86,057 | 0 | 3,152,002 | 0 |
+| Hot days | 0 | 0 | 0 | 0 |
+| Earthquake (`quake_pga` ≥ 0.1 g, whole city) | 831,816 | 831,816 | 33,676,465 | 13,795,934 |
+
+Earthquake shaking covers the whole city in both cases; PangeAI scores earthquake through liquefaction (see below). The plan's built footprint counts only the new home shapes.
 
 ## How to check our numbers
 

@@ -1,0 +1,212 @@
+{
+  "description": "Residents and built footprint (m2) per hazard zone: San Francisco today vs our submitted plan.",
+  "today": {
+    "source": "check_city",
+    "call_id": "61215bd196d80e46",
+    "residents_total": 831816,
+    "hazards": {
+      "flood_river": {
+        "residents": 40,
+        "built_m2": 30746
+      },
+      "flood_coast": {
+        "residents": 2034,
+        "built_m2": 732337
+      },
+      "liquefaction": {
+        "residents": 92572,
+        "built_m2": 4792112
+      },
+      "landslide": {
+        "residents": 318356,
+        "built_m2": 13366160
+      },
+      "wildfire": {
+        "residents": 86057,
+        "built_m2": 3152002
+      },
+      "quake_pga": {
+        "residents": 831816,
+        "built_m2": 33676465
+      },
+      "hot_days": {
+        "residents": 0,
+        "built_m2": 0
+      }
+    }
+  },
+  "plan": {
+    "source": "save_shapes + read_sites",
+    "final_ref": "01a4c78cefa7cece",
+    "shapes": 369,
+    "residents_total": 831816,
+    "built_m2_total": 13795934,
+    "save_shapes_calls": [
+      {
+        "batch": "batch_00",
+        "features": "1-50",
+        "call_id": "d430e20f81cbee43",
+        "ref": "45d7347fc91a9cd3"
+      },
+      {
+        "batch": "batch_01",
+        "features": "51-100",
+        "call_id": "a53219d6885e2e63",
+        "ref": "3180e736585d0e4c"
+      },
+      {
+        "batch": "batch_02",
+        "features": "101-150",
+        "call_id": "4565836fd53a66e0",
+        "ref": "58d6ffb180818536"
+      },
+      {
+        "batch": "batch_03",
+        "features": "151-200",
+        "call_id": "adbc2f64b33349f9",
+        "ref": "4ae055e110d130a6",
+        "note": "plan-D-191 and plan-D-192 clipped to the city boundary"
+      },
+      {
+        "batch": "batch_04",
+        "features": "201-250",
+        "call_id": "dba4f36ef379e7fa",
+        "ref": "8f0e98502ebb9db9"
+      },
+      {
+        "batch": "batch_05",
+        "features": "251-300",
+        "call_id": "fcce8df8b270e566",
+        "ref": "916083f00246737c"
+      },
+      {
+        "batch": "batch_06",
+        "features": "301-350",
+        "call_id": "d7da591d380086b0",
+        "ref": "33cab0bf25f0cc94"
+      },
+      {
+        "batch": "batch_07",
+        "features": "351-369",
+        "call_id": "705f6521781488b2",
+        "ref": "01a4c78cefa7cece",
+        "note": "final ref"
+      }
+    ],
+    "read_sites_call_ids": [
+      "ce18b5a48aa36632",
+      "74d9e7e8a3bf9a84",
+      "7d3302042d48c30d",
+      "1946349a366ffaae",
+      "da00384b0cb1de54",
+      "39ebe725f16fc20e",
+      "a261a9e754ec003d",
+      "9d373115205672f0",
+      "a329c07c2adf4441",
+      "c011d24fa4de1113",
+      "9d0e534b4f4c30a7",
+      "a338592129912899",
+      "7edae7bbca1dcfe5",
+      "1f854aa055382610",
+      "2be59cc2baab6251",
+      "b902c3fe8d6845ae",
+      "e79594bf76aeb9a5",
+      "609228b0854fbe94",
+      "ba5759d7a1d19f05",
+      "22b3b256b039543e",
+      "9f64481df716e6ab",
+      "f508ace850f60785",
+      "c153f5416679050c",
+      "630458155950a614",
+      "cff87340c13b8705",
+      "19346abbeb981c7f",
+      "ebf9864fbe37c3db",
+      "77c6b03779e7ff2e",
+      "f5c5735ecaad5df4",
+      "f35fced49fe5e1aa",
+      "5105fb4d186941f7",
+      "f3b87a2a43d2ca46",
+      "3df1ddd8751bf3b2",
+      "8b8544796e7f6c6d",
+      "3be6873aecacd4ef",
+      "9e14b7aa3333556c",
+      "88c238a964215baa",
+      "6db411d649731e4c",
+      "9cc3fab58345d94a",
+      "3e22ad06819da24c",
+      "11fae5d7d129233e",
+      "ac0900e2166bd244",
+      "a21786c4b7b663fa",
+      "d8c2114879e44a99",
+      "be1dd85789c18f3e",
+      "81f6a95d7de6675c",
+      "c52860d49730cc28",
+      "d9349ad221d2294e",
+      "fb5dedfbdc42a406",
+      "0661e5acbfc0d5f2",
+      "53d2d4392d1b7e47",
+      "b69ca2decc9cbc4c",
+      "6a731160f18f1541",
+      "a30ee3eab3a6ce85",
+      "e6858b77a801624d",
+      "4fe0951d28616e06",
+      "43cc03463f1808ac",
+      "b94fc9490c15e0f3",
+      "eccfdcd5b21ef5af",
+      "511a0bf1695c6060",
+      "171adcc2bdac35f7",
+      "8331796bc00c1ea3",
+      "d9f0e20bf0491290"
+    ],
+    "method": "Per shape: residents x zone_share and built_m2 x zone_share from read_sites exposure, summed over all 369 shapes (organizers, docs/03-organizer-clarifications.md: plan exposure uses our residents attribute scaled by the share of each shape inside the zone). Rows for plan-D-191 and plan-D-192 come from read_sites call 3df1ddd8751bf3b2 on the final ref; all other rows from reads of the earlier ref b5004541117ea9ef, whose geometry for these 367 shapes is identical.",
+    "hazards": {
+      "flood_river": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 0
+      },
+      "flood_coast": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 0
+      },
+      "liquefaction": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 17
+      },
+      "landslide": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 0
+      },
+      "wildfire": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 0
+      },
+      "quake_pga": {
+        "residents": 831816,
+        "built_m2": 13795934,
+        "shapes_in_zone": 369,
+        "shapes_not_modelled": 0
+      },
+      "hot_days": {
+        "residents": 0,
+        "built_m2": 0,
+        "shapes_in_zone": 0,
+        "shapes_not_modelled": 0
+      }
+    },
+    "notes": [
+      "liquefaction: 17 shapes (6,762 residents) have no liquefaction data (modelled = false), so 0 is a lower bound for them: plan-D-000, plan-D-001, plan-D-002, plan-D-003, plan-D-004, plan-D-005, plan-bestand-197, plan-bestand-222, plan-bestand-231, plan-bestand-361, plan-bestand-362, plan-bestand-363, plan-bestand-364, plan-bestand-365, plan-bestand-366, plan-bestand-367, plan-bestand-368",
+      "quake_pga (>= 0.1 g, 5 km cells) covers the whole city today and in the plan; PangeAI scores earthquake through liquefaction.",
+      "Earlier ref b5004541117ea9ef showed plan-D-191 (coastal flood) and plan-D-192 (coastal flood, liquefaction) > 0 after these two districts changed; both were clipped and re-saved, final ref 01a4c78cefa7cece shows 0."
+    ]
+  }
+}
