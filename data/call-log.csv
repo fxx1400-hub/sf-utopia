@@ -1,12 +1,21 @@
 date,call_id,tool,question,result,used_for,source_or_step
-2026-12-06,,own data,City boundary San Francisco (land only incl. Treasure Island and Yerba Buena Island),"121.4 km2; excludes Alcatraz, Farallon Islands, part of Angel Island, small bay area (~1 km2 total, practically uninhabited)",City boundary,"US Census Bureau cartographic boundary file 2023, cb_2023_us_county_500k, GEOID 06075 (San Francisco County); shoreline-clipped; official land area 121.0 km2; matches 99.95% of the PangeAI boundary for San Francisco"
-2026-12-06,TODO,save_shapes,Save SF land boundary,ref 1300ada288c22594; 121.4 km2,City boundary ref for all later calls,PangeAI
-2026-12-06,61215bd196d80e46,check_city,Check SF boundary against the locks,"Residents 2025: 831,816; 3 hazards above threshold (liquefaction, landslide, wildfire); lock passed",Baseline (today) for Hazard-proof,PangeAI
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: earthquake (quake_pga),"831,816 (100%)",Baseline,"PangeAI; share = residents in zone / all residents (own step)"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: landslide,"318,356 (38.3%)",Baseline,"PangeAI; share = own step"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: liquefaction,"92,572 (11.1%); no data for 1.8% of residents",Baseline,"PangeAI; share = own step"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: wildfire,"86,057 (10.3%)",Baseline,"PangeAI; share = own step"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: coastal flood (storm tide 1.80 m + sea level 2100 1.03 m = 2.83 m),"2,034 (0.24%)",Baseline,"PangeAI; share = own step"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: river flood,"40 (<0.01%)",Baseline,"PangeAI; share = own step"
-2026-12-06,61215bd196d80e46,check_city,Residents in zone: hot days,0 (0%),Baseline,PangeAI
+2026-12-06,e4ed8844b6adfe00,list_layers,All data layers,40 layers (35 live); data_version 2026-12-02b,Setup,PangeAI
+2026-12-06,a453cb4bd9b84973,list_layers (hazard),Zone rule for each hazard,quake_pga in zone at >= 0.1 g (475-year PGA on rock); quake enters the lock only via liquefaction (class 4 or 5 and >= 0.1 g),Zone rules,PangeAI
+2026-12-06,1659ebf012102cc5,find_place,PangeAI boundary for San Francisco,ref f279439ff5347ad0; 601 km2 incl. bay and ocean - not used as land boundary,Comparison boundary,PangeAI
+2026-12-06,,own data,City boundary San Francisco (land only incl. Treasure Island and Yerba Buena Island),"121.4 km2; kept mainland (118.90 km2) and Treasure/Yerba Buena Island (2.69 km2); dropped Farallon Islands (0.86), Alcatraz (0.11), small bay area (0.10), sliver of Angel Island (0.02)",City boundary (data/sf-boundary.geojson),"US Census Bureau cartographic boundary file 2023, cb_2023_us_county_500k, GEOID 06075; Census land 120.95 km2, water 479.70 km2; script tools/extract_boundary.py; 132 vertices, valid, not simplified; NAD83 vs WGS84 ~1 m, not reprojected"
+2026-12-06,14b31253187638bf,save_shapes,Save SF land boundary,ref 1300ada288c22594; 121.4 km2,City boundary ref for all later calls,PangeAI
+2026-12-06,61215bd196d80e46,check_city,Check SF boundary against the locks,"Residents 2025: 831,816; 3 of 6 hazards above threshold (liquefaction, landslide, wildfire); locks passed; own boundary covers 99.95% of PangeAI boundary",Baseline (today) for Hazard-proof,PangeAI
+2026-12-06,61215bd196d80e46,check_city,Earthquake (quake_pga >= 0.1 g),"831,816 residents (100%); built footprint 33,676,465 m2 (100%)",Baseline,"PangeAI; share = residents in zone / 831,816 (own step)"
+2026-12-06,61215bd196d80e46,check_city,Landslide,"318,356 residents (38.3%); built footprint 13,366,160 m2",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Liquefaction,"92,572 residents (11.1%); built footprint 4,792,112 m2; no data for 1.8% of residents",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Wildfire,"86,057 residents (10.3%); built footprint 3,152,002 m2",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Coastal flood (2.83 m = storm tide 1.80 m + sea level 2100 1.03 m),"2,034 residents (0.24%); built footprint 732,337 m2",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,River flood,"40 residents (<0.01%); built footprint 30,746 m2",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Hot days,0 residents (0%); 0 m2,Baseline,PangeAI
 2026-12-06,61215bd196d80e46,check_city,Green cover and biomass carbon today,"2,896 ha green; ~146,000 t biomass carbon",Baseline for Sustainable,PangeAI
+2026-12-06,6c4e93c33164c8b9,read_sites,Hot days and cooling degree days at 4 points (2041-2060),"0.5 hot days/yr, 725 CDD (Downtown, Mission, Outer Sunset); 0.1 hot days/yr, 617 CDD (Bayview)",Heat context,PangeAI
+2026-12-06,62342ea5a7acf8e3,export_features,Buildings part 1 (22 km2),"26,262 buildings",Building count (all in quake zone),PangeAI (Overture 2026-11-18.0)
+2026-12-06,d1842d2b6d7c2d81,export_features,Buildings part 2 (19 km2),"18,426 buildings",Building count,PangeAI (Overture 2026-11-18.0)
+2026-12-06,6f0d350095c10313,export_features,Buildings part 3 (44 km2),"65,680 buildings",Building count,PangeAI (Overture 2026-11-18.0)
+2026-12-06,0fadbafeb0b5de58,export_features,Buildings part 4 (37 km2),"52,433 buildings",Building count,PangeAI (Overture 2026-11-18.0)
+2026-12-06,,own step,Total buildings in San Francisco,"162,801 buildings",Building count,Sum of the 4 export_features parts above
