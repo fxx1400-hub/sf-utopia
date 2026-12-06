@@ -1,7 +1,17 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 6 Dec 2026, 00:03–00:42.
-Answers by Marek Miltner (organizer) and brittanyperera (PangeAI).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 00:42 (CET).
+Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
+
+## Links
+- Brief and toolkit: https://show.pangeai.com/hackathon-brief/
+- Kick-off slides: https://show.pangeai.com/utopia-vs-the-earth/
+
+## Tools and access
+- No credit system: usage of PangeAI / Geoffrey is **unlimited** during the hackathon.
+- The free plan has all Pro features for hackathon attendees, even if the app doesn't show it.
+- There are **8 MCP tools built specifically for the hackathon**. They are only available via the MCP, not in the PangeAI app (details in the brief).
+- The PangeAI team is available for questions during the full 24 h, including help with connecting the tools.
 
 ## Scope
 - The goal is to **improve the resilience of existing cities/places**, not to invent a city from scratch on an empty site.
