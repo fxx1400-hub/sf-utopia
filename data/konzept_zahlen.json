@@ -1,0 +1,194 @@
+{
+ "kontrolle": {
+  "einwohner": 831816,
+  "zellen_ohne_verfluessigungsdaten": 978,
+  "einw_ohne_verfluessigungsdaten": 11843,
+  "davon_auf_sicherem_boden": 5162,
+  "zonen_einwohner": {
+   "landslide": 318356,
+   "liquefaction": 92572,
+   "wildfire": 86057,
+   "coast": 2034,
+   "river": 40
+  },
+  "sicher_einwohner": 371784,
+  "umzug": 460032,
+  "sicher_flaeche_km2": 38.94,
+  "sicher_bebaut_km2": 34.48
+ },
+ "plan": {
+  "einwohner": 831816,
+  "in_zonen": {
+   "landslide": 0,
+   "liquefaction": 0,
+   "wildfire": 0,
+   "coast": 0,
+   "river": 0
+  },
+  "aufnahme_zellen": 2767,
+  "aufnahme_flaeche_km2": 21.83,
+  "fuellgrad_freie_kapazitaet_bahnnah": 0.791,
+  "geschosse_aufnahmezellen_median": 4.16,
+  "geschosse_aufnahmezellen_max": 4.99
+ },
+ "verkehr": {
+  "heute_800m_ubahn_stadtbahn": 0.6414,
+  "plan_800m_ubahn_stadtbahn": 0.8141,
+  "heute_800m_alle_bahn": 0.7002,
+  "plan_800m_alle_bahn": 0.8575,
+  "heute_400m_ubahn_stadtbahn": 0.4067,
+  "plan_400m_ubahn_stadtbahn": 0.5248,
+  "umziehende_800m_ubahn_stadtbahn": 1.0,
+  "strassen_wege_km": {
+   "sicher": 1665,
+   "marsch": 877,
+   "wald": 1651,
+   "brandrand": 286,
+   "ausserhalb": 59
+  }
+ },
+ "schatten": {
+  "kuehlgradtage_max": 725.2,
+  "kuehlgradtage_einw_gewichtet_heute": 680.6,
+  "kuehlgradtage_einw_gewichtet_plan": 685.1,
+  "einw_heisseste_stufe_heute": 500474,
+  "einw_heisseste_stufe_plan": 547961,
+  "baumanteil_stadt": 0.1685,
+  "baumanteil_sicher": 0.0782,
+  "baumanteil_aufnahmezellen": 0.0645,
+  "plan_einw_heiss_und_baum_unter_5pct": 421298,
+  "neue_baumkrone_bis_30pct_aufnahmezellen_ha": 535
+ },
+ "schutzraeume": {
+  "kandidaten_gebaeude": 1507,
+  "kandidaten_grundflaeche_m2": 3658158,
+  "bedarf_m2_bei_3_5": 2911356,
+  "plan_einw_500m_anteil": 0.9428,
+  "plan_einw_ueber_500m": 47545,
+  "davon_in_neuen_vierteln": 45014,
+  "flucht_geraeumt_zu_sicher_m": {
+   "median": 442,
+   "p95": 1498,
+   "max": 2036
+  }
+ },
+ "strom": {
+  "pvout_min_max": [
+   4.358,
+   4.769
+  ],
+  "pvout_top10_schwelle": 4.746,
+  "dach_grundflaeche_plan_km2": 14.32,
+  "dach_mw": 414,
+  "dach_gwh_jahr": 698,
+  "marsch_top_solar_km2": 3.95,
+  "marsch_top_solar_pvout_mittel": 4.758,
+  "marsch_mw": 58.8,
+  "marsch_gwh_jahr": 102,
+  "top_solar_zellen": 1589,
+  "davon_marsch": 501,
+  "davon_sicher": 712,
+  "wind_top10_schwelle_w_m2": 244,
+  "wind_stadt_median_w_m2": 187,
+  "wind_standorte": [
+   [
+    -122.50281,
+    37.78539,
+    323
+   ],
+   [
+    -122.51089,
+    37.78449,
+    323
+   ],
+   [
+    -122.5055,
+    37.7809,
+    323
+   ],
+   [
+    -122.51448,
+    37.7782,
+    293
+   ],
+   [
+    -122.51179,
+    37.76562,
+    291
+   ],
+   [
+    -122.49921,
+    37.70813,
+    290
+   ],
+   [
+    -122.49292,
+    37.70813,
+    290
+   ],
+   [
+    -122.50281,
+    37.71172,
+    289
+   ]
+  ],
+  "wind_mittel_w_m2": 303,
+  "wind_gwh_jahr_annahme": 58,
+  "solar_wind_gwh_summe": 859,
+  "anteil_cleanpowersf": 0.286,
+  "umspannwerke": 86,
+  "umspannwerke_sicher": 31,
+  "umspannwerke_in_zonenzellen": 55,
+  "plan_einw_1km_sicheres_umspannwerk": 0.7315,
+  "heute_einw_1km_sicheres_umspannwerk": 0.4164
+ },
+ "sustainable": {
+  "gruen_heute_ha": 2953,
+  "gruen_in_aufnahmezellen_ha": 176,
+  "gruen_bebaut_im_plan_ha": 0,
+  "neue_natur_ha": {
+   "wald": 3242,
+   "marsch": 1688,
+   "brandrand": 436
+  },
+  "neue_natur_summe_ha": 5366,
+  "biomasse_heute_t_c": 146241,
+  "biomasse_in_geraeumten_zonen_t_c": 123185,
+  "neue_bindung_t_c_jahr": 11266,
+  "neue_bindung_t_co2_jahr": 41307,
+  "aufnahmezellen_in_schutzgebieten": 0,
+  "flaechen_km2": {
+   "marsch": 30.04,
+   "wald": 46.0,
+   "brandrand": 9.21
+  },
+  "einwohner_heute": {
+   "marsch": 102729,
+   "wald": 311729,
+   "brandrand": 45574
+  }
+ },
+ "annahmen": {
+  "m2_bgf_pro_person": 53,
+  "ueberbauung": 0.4,
+  "geschosse_neue_viertel": 5,
+  "bahn_radius_m": 800,
+  "schutzraum_radius_m": 500,
+  "schutzraum_min_grundflaeche_m2": 1000,
+  "schutzraum_m2_pro_person": 3.5,
+  "dach_anteil_nutzbar": 0.26,
+  "dach_kw_pro_m2": 0.1111111111111111,
+  "marsch_solar_anteil": 0.5,
+  "solarpark_m2_pro_mw": 33588.938,
+  "wind_abstand_wohnen_m": 500,
+  "wind_abstand_anlagen_m": 500,
+  "wind_anlagen": 8,
+  "wind_rotor_d_m": 100,
+  "wind_nutzungsgrad": 0.35,
+  "kronendach_ziel": 0.3,
+  "wald_t_c_pro_ha_jahr": 2.7,
+  "marsch_t_c_pro_ha_jahr": 0.79,
+  "cleanpowersf_gwh": 3000,
+  "ohne_verfluessigungsdaten_raeumen": false
+ }
+}

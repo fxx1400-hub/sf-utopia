@@ -32,6 +32,45 @@ Every number we use is listed in [`data/call-log.csv`](data/call-log.csv) with i
 
 In our planned shapes (`save_shapes`), `built_m2` is the **building footprint**, the same measure as the GHSL baseline in `check_city` (confirmed by PangeAI, see [clarifications](docs/03-organizer-clarifications.md)). Floors and floor area are separate properties (`floors`, `floor_area_m2`).
 
+## Smart and sustainable
+
+All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run on the PangeAI exports (`python -I tools/konzept_zahlen.py <exports> data/konzept_zahlen.json`). Results are in [`data/konzept_zahlen.json`](data/konzept_zahlen.json). The plan shapes for `save_shapes` and the twin are in [`data/konzept_zahlen_plan.geojson`](data/konzept_zahlen_plan.geojson). Each number links to its rows in the call log (call_ids, step, assumption keys). **assumption** marks a number that depends on a value we chose or took from an outside source. These values are listed under `annahmen` in `konzept_zahlen.json`, and with their source in the log.
+
+### At a glance
+
+| Topic | Today | Plan | Log |
+|---|---|---|---|
+| Residents in the city (everyone stays) | 831,816 | 831,816 | [L7](data/call-log.csv?plain=1#L7), [L47](data/call-log.csv?plain=1#L47) |
+| Residents in cells touching a hazard zone (moved to safe ground) | 460,032 | 0 | [L43](data/call-log.csv?plain=1#L43), [L48–52](data/call-log.csv?plain=1#L48-L52) |
+| Landslide zone: residents in the zone | 318,356 | 0 (**assumption**: zone fixed, see below) | [L9](data/call-log.csv?plain=1#L9), [L48](data/call-log.csv?plain=1#L48) |
+| Liquefaction zone: residents in the zone | 92,572 | 0 | [L10](data/call-log.csv?plain=1#L10), [L49](data/call-log.csv?plain=1#L49) |
+| Wildfire zone: residents in the zone | 86,057 | 0 | [L11](data/call-log.csv?plain=1#L11), [L50](data/call-log.csv?plain=1#L50) |
+| Coastal flood zone: residents in the zone | 2,034 | 0 | [L12](data/call-log.csv?plain=1#L12), [L51](data/call-log.csv?plain=1#L51) |
+| River flood zone: residents in the zone | 40 | 0 | [L13](data/call-log.csv?plain=1#L13), [L52](data/call-log.csv?plain=1#L52) |
+| New homes: floors needed in receiving districts (median / max) | – | 4.16 / 4.99 (**assumption**: 53 m² floor area per person, 40 % site coverage, up to 5 floors) | [L56–57](data/call-log.csv?plain=1#L56-L57) |
+| **Smart: transport** – residents within 800 m of subway or light rail | 64.1 % | 81.4 % (**assumption**: new homes only within 800 m) | [L58–59](data/call-log.csv?plain=1#L58-L59) |
+| **Smart: shelters** – plan residents within 500 m of a shelter candidate (building on safe ground, footprint ≥ 1,000 m²) | – | 94.3 % | [L83](data/call-log.csv?plain=1#L83) |
+| Shelter candidates: footprint vs space needed | – | 3,658,158 m² in 1,507 buildings vs 2,911,356 m² needed (**assumption**: 3.5 m² per person, Sphere 2018) | [L80–82](data/call-log.csv?plain=1#L80-L82), [L42](data/call-log.csv?plain=1#L42) |
+| Escape distance from cleared land to safe ground (median / 95th percentile, straight line) | – | 442 m / 1,498 m | [L86–87](data/call-log.csv?plain=1#L86-L87) |
+| **Smart: shade** – residents in the cells with the most cooling degree days | 500,474 | 547,961 (more than today) | [L73–74](data/call-log.csv?plain=1#L73-L74) |
+| New tree canopy to reach 30 % in receiving districts | – | 535 ha (**assumption**: 3-30-300 rule, Konijnendijk 2023) | [L79](data/call-log.csv?plain=1#L79), [L41](data/call-log.csv?plain=1#L41) |
+| **Smart: power** – rooftop solar | – | 414 MW, 698 GWh/yr (**assumption**: 26 % of roof area usable, NREL Gagnon 2016; 5 MW per 45,000 m², Sunset Reservoir) | [L92–93](data/call-log.csv?plain=1#L92-L93), [L35–36](data/call-log.csv?plain=1#L35-L36) |
+| Solar on the marsh (half of the 3.95 km² top-solar marsh) | – | 58.8 MW, 102 GWh/yr (**assumption**: 50 % covered; 8.3 acres/MW, NREL Ong 2013) | [L94](data/call-log.csv?plain=1#L94), [L96–97](data/call-log.csv?plain=1#L96-L97), [L37](data/call-log.csv?plain=1#L37) |
+| Wind: 8 turbines on cleared land | – | 58 GWh/yr (**assumption**: 100 m rotor, 35 % efficiency, 500 m spacing) | [L103](data/call-log.csv?plain=1#L103), [L105](data/call-log.csv?plain=1#L105) |
+| Solar + wind, total | – | 859 GWh/yr = 28.6 % of CleanPowerSF (**assumption**: about 3,000 GWh/yr, CPUC filing) | [L106–107](data/call-log.csv?plain=1#L106-L107), [L38](data/call-log.csv?plain=1#L38) |
+| Residents within 1 km of a substation on safe ground | 41.6 % | 73.2 % | [L111–112](data/call-log.csv?plain=1#L111-L112) |
+| **Sustainable** – new nature (built-up land returned to forest, marsh and fire-edge mosaic) | – | 5,366 ha | [L119](data/call-log.csv?plain=1#L119) |
+| New carbon uptake on that land | – | 11,266 t C/yr = 41,307 t CO₂/yr (**assumption**: forest 2.7 t C/ha/yr, Project Drawdown; marsh 0.79 t C/ha/yr, Callaway et al. 2012) | [L122–123](data/call-log.csv?plain=1#L122-L123), [L39–40](data/call-log.csv?plain=1#L39-L40) |
+| Green land built over | – | 0 ha (by design: new floor area only on built-up land) | [L115](data/call-log.csv?plain=1#L115) |
+| Receiving districts inside protected areas | – | 0 cells | [L124](data/call-log.csv?plain=1#L124) |
+
+How to read this:
+
+- **460,032 are residents in cells touching a hazard zone**, not residents in a hazard zone. A 100 m cell counts as soon as any share of it lies in one of the five scored zones, and then the whole cell is cleared. Residents *in* each zone are the `check_city` numbers (call_id `61215bd196d80e46`): 318,356 landslide, 92,572 liquefaction, 86,057 wildfire, 2,034 coastal flood, 40 river flood. These overlap and are weighted by each cell's share in the zone, so they do not add up to 460,032.
+- **The landslide zone is treated as fixed (assumption).** The landslide zone comes in coarse 1 km cells. We take it as the toolkit draws it, because the brief and the organisers on Discord say "zones are fixed from the data" (see [clarifications](docs/03-organizer-clarifications.md)). The plan value of 0 holds for the zone as drawn.
+- **Shade gets harder.** Safe ground has less tree cover than the city as a whole (7.8 % vs 16.9 %, [L75–76](data/call-log.csv?plain=1#L75-L76)), and more residents end up in the cells with the most cooling degree days. That is why the plan adds 535 ha of tree canopy in the new districts.
+- **Liquefaction data gap.** 978 cells (11,843 residents) have no liquefaction data. The plan does not clear them (`ohne_verfluessigungsdaten_raeumen = false`, [L45–46](data/call-log.csv?plain=1#L45-L46)).
+
 ## Where our plan hits the data's limits
 
 We say openly where the data limits what a plan can prove.
