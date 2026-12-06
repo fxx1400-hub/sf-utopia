@@ -36,7 +36,7 @@ The rule for every element: **no homes in a hazard zone.** The plan's homes are 
 
 ## Transit band
 
-- **Why:** everyone who moves gets a new home within 800 m of metro or light rail (about 10 minutes on foot). That is the rule that decides where the new districts go.
+- **Why:** everyone who moves gets a new home within 800 m of metro or light rail: just under half a mile, the California transit-zone standard (SB 79). That is the rule that decides where the new districts go.
 - **Hazard check:** the band is a map layer, not a building. The homes inside it are the plan's district cells; `read_sites` puts 0 of them in every scored zone (`data/plan_balance.json`).
 - **Benefit:** residents within 800 m of metro or light rail: 64.1 % today, 81.4 % in the plan ([L58–59](../data/call-log.csv?plain=1#L58-L59)).
 

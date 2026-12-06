@@ -125,7 +125,7 @@ for f in src:
         assert [x, y, p['wind_power_w_m2']] == S['wind_standorte'][n - 1], (p, S['wind_standorte'][n - 1])
         mast = to_deg(to_m(Point(x, y)).buffer(5, quad_segs=4))
         out.append({'type': 'Feature', 'properties': {'kind': 'project', 'layer': 'wind', 'project': 'Energy',
-                    'name': f'Windmill Gate · turbine {n}', 'wind_power_W_m2': p['wind_power_w_m2'], 'height_m': 120,
+                    'name': f'Windmill Gate · turbine {n}', 'wind_power_W_m2': p['wind_power_w_m2'], 'height_m': 100, 'hub_height_m': 100,  # hub height = height of the wind data (wind_power_100m), own choice, log
                     'call_id': p['call_id'], 'list': 1 if n == 1 else 0}, 'geometry': geo(mast, 7)})
     elif p['project'] == 'Sicherer Hafen':
         assert abs(p['places_3_5m2'] - p['footprint_m2'] / A['schutzraum_m2_pro_person']) < 1, p  # footprint is rounded in the file

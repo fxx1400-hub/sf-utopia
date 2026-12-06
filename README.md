@@ -79,7 +79,7 @@ In our planned shapes (`save_shapes`), `built_m2` is the **building footprint**,
 
 ## Smart and sustainable
 
-All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run on the PangeAI exports (`python -I tools/konzept_zahlen.py <exports> data/konzept_zahlen.json data/sf-boundary.geojson`). Results are in [`data/konzept_zahlen.json`](data/konzept_zahlen.json). The plan shapes for `save_shapes` and the twin are in [`data/konzept_zahlen_plan.geojson`](data/konzept_zahlen_plan.geojson). Each number links to its rows in the call log (call_ids, step, assumption keys). **assumption** marks a number that depends on a value we chose or took from an outside source. These values are listed under `annahmen` in `konzept_zahlen.json`, and with their source in the log.
+All numbers come from [`tools/konzept_zahlen.py`](tools/konzept_zahlen.py), run on the PangeAI exports (`python -I tools/konzept_zahlen.py data/exports data/konzept_zahlen.json data/sf-boundary.geojson`). Results are in [`data/konzept_zahlen.json`](data/konzept_zahlen.json). The plan shapes for `save_shapes` and the twin are in [`data/konzept_zahlen_plan.geojson`](data/konzept_zahlen_plan.geojson). Each number links to its rows in the call log (call_ids, step, assumption keys). **assumption** marks a number that depends on a value we chose or took from an outside source. These values are listed under `annahmen` in `konzept_zahlen.json`, and with their source in the log.
 
 ### At a glance
 

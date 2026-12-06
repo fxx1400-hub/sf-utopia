@@ -81,7 +81,7 @@
       [sw(C.keptBlock), 'Plan: kept district on safe ground; height = floors × 3.2 m (blocks stand 8 m inside their cell)'],
       [sw(NATURE['Tidal marsh']), 'Plan: tidal marsh (A)'], [sw(NATURE['Forest canopy']), 'Plan: forest canopy (C)'],
       [sw(NATURE['Fire-edge mosaic']), 'Plan: fire-edge mosaic (B)'], [sw(C.solar), 'Plan: solar marsh'],
-      [sw(C.wind, 'outline:1px solid #999'), 'Plan: Windmill Gate, 8 turbines, 120 m'],
+      [sw(C.wind, 'outline:1px solid #999'), 'Plan: Windmill Gate, 8 turbines, hub height 100 m'],
       [sw(C.harbour, 'border-radius:50%'), 'Plan: safe harbour (from zoom 14; stays visible in the worst case)'],
       [sw(C.substation, 'border-radius:50%'), 'Plan: substation on safe ground'], [sw(C.dike), 'Plan: Ferry Building dike, 3.5 m'],
       [sw('transparent', `outline:1px dashed ${C.transit}`), 'Plan: transit band, 800 m around metro and light rail'],
@@ -211,11 +211,11 @@
   // --- popups: only the numbers the element carries in data/plan.js ---
   const LABELS = { residents: 'Residents', built_m2: 'Built footprint (m²)', floors: 'Floors', residents_today: 'Residents today',
     area_km2: 'Area (km²)', new_nature_ha: 'New nature (ha)', MW: 'Capacity (MW)', GWh_per_year: 'Yield (GWh/year)',
-    wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)', footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²',
+    wind_power_W_m2: 'Wind power at 100 m (W/m²)', height_m: 'Height (m)', hub_height_m: 'Hub height (m, = height of the wind data)', footprint_m2: 'Footprint (m²)', places_at_3_5_m2: 'Places at 3.5 m²',
     radius_m: 'Radius (m)', residents_within_today: 'Residents within, today', residents_within_plan: 'Residents within, plan',
     call_id: 'Receipt (call_id)', source: 'Source / step' };
   const FIELDS = { district: ['residents', 'floors', 'built_m2', 'source'], roof: [], block: [], nature: ['residents_today', 'area_km2', 'new_nature_ha', 'source'],
-    solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
+    solar: ['MW', 'GWh_per_year', 'call_id'], wind: ['wind_power_W_m2', 'hub_height_m', 'call_id'], harbour: ['footprint_m2', 'places_at_3_5_m2'],
     substation: ['call_id'], dike: ['height_m', 'residents', 'source'], transit: ['radius_m', 'residents_within_today', 'residents_within_plan', 'source'] };
   const fmtv = (k, v) => typeof v !== 'number' ? esc(v) : k.startsWith('residents_within') ? (v * 100).toFixed(1) + ' %' : fmt(v);
   const inRing = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };

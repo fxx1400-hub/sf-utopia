@@ -7,7 +7,7 @@ Script: [`tools/safe_ground.py`](../tools/safe_ground.py). All numbers below are
 
 ## Safe ground
 
-Safe = no share in **any** scored zone (landslide, liquefaction - which also carries earthquake -, wildfire, coastal flood, river flood), slope under 15 degrees.
+Safe ground = no share in **any** scored zone (landslide, liquefaction - which also carries earthquake -, wildfire, coastal flood, river flood). Safe built-up land is the built-up part of safe ground with a slope under 15 degrees (own choice, see the call log); the 15-degree limit applies to the 34.4 km2 of safe built-up land, not to the 39.0 km2 of safe ground.
 
 | | Value |
 |---|---:|

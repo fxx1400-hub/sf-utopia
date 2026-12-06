@@ -60,7 +60,7 @@ This is a **number of buildings**, not the same measure as `check_city`. The sco
 
 ## Plan layer (`data/plan.js`, `plan-layer.js`)
 
-`data/plan.js` is built with `../tools/build_plan_js.py` (`python -I tools/build_plan_js.py <exports> twin/data/plan.js`, run from the repo root). Every number is read from `../data/konzept_zahlen_plan.geojson`, `../data/konzept_zahlen.json` and `../data/plan_balance.json`; the script stops if they disagree (residents, areas, wind sites, safe harbours, substations, no element on a home cell).
+`data/plan.js` is built with `../tools/build_plan_js.py` (`python -I tools/build_plan_js.py data/exports twin/data/plan.js`, run from the repo root). Every number is read from `../data/konzept_zahlen_plan.geojson`, `../data/konzept_zahlen.json` and `../data/plan_balance.json`; the script stops if they disagree (residents, areas, wind sites, safe harbours, substations, no element on a home cell).
 `plan-layer.js` draws it. Both pages load it (`index.html` and `live.html`), so the plan looks the same in both; Felix' scenarios and the drone view in `live.js` are unchanged.
 
 | Global | Content |
@@ -79,7 +79,7 @@ What is drawn in Plan view:
 | `district`, project `bestand` (1,798 cells) | the same, as a neutral grey 3D block without solar roof; the old buildings in these cells are hidden in Plan view | residents, floors, built_m2 |
 | `nature` | tidal marsh (A) turquoise, forest canopy (C) dark green, fire-edge mosaic (B) light green; under the hazard zones | residents_today, area_km2, new_nature_ha |
 | `solar` | solar marsh, blue, raised 0.5–2 m, shimmering | MW, GWh/year, call_id |
-| `wind` | Windmill Gate: 8 white columns, 120 m | wind power W/m², call_id |
+| `wind` | Windmill Gate: 8 white columns up to the hub height of 100 m (the height of the wind data; own choice, call log) | wind power W/m², hub height, call_id |
 | `harbour` | 1,507 small green points from zoom 14, drawn on top so they stay visible in the worst case | footprint_m2, places at 3.5 m² |
 | `substation` | 31 yellow points | call_id |
 | `dike` | ring 12–16 m around the Ferry Building, 3.5 m high, no homes | the worst-case water level note |
