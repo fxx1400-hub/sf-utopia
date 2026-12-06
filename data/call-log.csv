@@ -1,1 +1,12 @@
 date,call_id,tool,question,result,used_for,source_or_step
+2026-12-06,,own data,City boundary San Francisco (land only incl. Treasure Island and Yerba Buena Island),"121.4 km2; excludes Alcatraz, Farallon Islands, part of Angel Island, small bay area (~1 km2 total, practically uninhabited)",City boundary,"US Census Bureau cartographic boundary file 2023, cb_2023_us_county_500k, GEOID 06075 (San Francisco County); shoreline-clipped; official land area 121.0 km2; matches 99.95% of the PangeAI boundary for San Francisco"
+2026-12-06,TODO,save_shapes,Save SF land boundary,ref 1300ada288c22594; 121.4 km2,City boundary ref for all later calls,PangeAI
+2026-12-06,61215bd196d80e46,check_city,Check SF boundary against the locks,"Residents 2025: 831,816; 3 hazards above threshold (liquefaction, landslide, wildfire); lock passed",Baseline (today) for Hazard-proof,PangeAI
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: earthquake (quake_pga),"831,816 (100%)",Baseline,"PangeAI; share = residents in zone / all residents (own step)"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: landslide,"318,356 (38.3%)",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: liquefaction,"92,572 (11.1%); no data for 1.8% of residents",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: wildfire,"86,057 (10.3%)",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: coastal flood (storm tide 1.80 m + sea level 2100 1.03 m = 2.83 m),"2,034 (0.24%)",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: river flood,"40 (<0.01%)",Baseline,"PangeAI; share = own step"
+2026-12-06,61215bd196d80e46,check_city,Residents in zone: hot days,0 (0%),Baseline,PangeAI
+2026-12-06,61215bd196d80e46,check_city,Green cover and biomass carbon today,"2,896 ha green; ~146,000 t biomass carbon",Baseline for Sustainable,PangeAI
