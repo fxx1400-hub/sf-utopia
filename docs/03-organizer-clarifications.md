@@ -1,6 +1,6 @@
 # Organizer clarifications – #challenge-pangea-ai
 
-Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 03:22 (CET).
+Source: TUM.ai SF Hackathon Discord, channel `#challenge-pangea-ai`, 5 Dec 2026 22:18 – 6 Dec 2026 03:54 (CET).
 Answers by Marek Miltner (organizer), brittanyperera, Tomáš Bedrník and Jan Kraus (PangeAI).
 
 ## Links
@@ -61,15 +61,26 @@ Answers:
 3. **Hazard-proof is scored hazard by hazard:** points for each hazard where **fewer people and buildings** are in the zone than today; **no points** where it stays the same.
 4. **Penalty:** if our changes **increase exposure to any hazard elsewhere**, that also lowers the score.
 
+## Fixed hazard zones, defences and flair (asked by another team, 6 Dec 2026 03:44; answered by brittanyperera, PangeAI, 03:52–03:54)
+
+Question: can we swap tiles or influence which tiles a flood affects? And how / with which tools can we "improve" a tile (flair)?
+
+Answers:
+1. **No tiles to swap.** Flood zones are **fixed from the data**. What we control is **where people and buildings go** – keep them out of the zones.
+2. **Defences (e.g. flood barriers) don't change the re-run numbers**, because the zones are fixed. But we can **make the case with data**, e.g. show a barrier is taller than the worst-case water level in the toolkit, or a defence that changes where water goes. This is guidance only; creativity is welcome.
+3. **Flair is not an upgrade mechanic.** It is our own spin on the challenge: creativity, going beyond the bare minimum, presentation, out-of-the-box ideas.
+
+## Video style (asked by another team, 6 Dec 2026 03:13; answered by brittanyperera, PangeAI, 03:44)
+
+- **Free to change the video's look** (e.g. full-screen city rendering instead of the small centered window).
+- **Required:** the **PangeAI logo and intro** must stay in.
+
 ## +10 bonus: vision model (asked by another team, 6 Dec 2026 02:20; answered by brittanyperera, PangeAI, 02:20–02:36)
 
 1. **Imagery:** any aerial photos (e.g. orthophotos) are fine, not only satellite data like Sentinel-2. What counts is that the analysis comes from imagery alone.
 2. **Checking:** PangeAI picks **10 finds at random from everything the model finds in the zone**; **1 point per correct find**. → Precision matters: every weak find lowers the expected score.
 3. **Repo:** they want to see in the GitHub repo **how the model was built**.
 4. **Partial work counts:** a working vision model is hard in the time frame, so an attempt is better than none. **No points are deducted** for an imperfect model; there may be points just for building and testing one.
-
-## Open questions (no answer yet)
-- **Video style** (asked by another team, 03:13): how far may we change the video's look, e.g. full-screen city rendering instead of the small centered window? PangeAI is checking with their designer (03:22).
 
 ## Implications for SF Utopia
 - Baseline San Francisco passes the lock (3 hazards: landslide, liquefaction, wildfire – see [01-baseline-san-francisco.md](01-baseline-san-francisco.md)). The plan is free to move people out of these zones entirely.
@@ -79,8 +90,11 @@ Answers:
 - `save_shapes` must cover the **whole city**; the sum of `residents` across all shapes must still house everyone (831,816 today). Emptied zones are simply not saved.
 - Hazard-proof = **one score per hazard**: reduce people *and* buildings in every baseline hazard zone (landslide, liquefaction, wildfire, coastal flood, river flood). Unchanged = 0 points for that hazard.
 - **Relocation check:** people moved out of one zone must not land in another hazard zone (e.g. landslide → liquefaction or coastal flood), or the score drops.
-- Wildfire is scored only by who lives inside the fixed WUI + burn zone → moving residents out is what counts; firebreaks are an optional extra argument in the docs, weighed against vegetation loss.
+- **All hazard zones are fixed** (flood, wildfire, …). The score moves only through where people and buildings are. Defences (seawalls, firebreaks, slope stabilisation) are an extra argument in the docs, backed with data (e.g. barrier height vs. worst-case 2.83 m storm tide), not a score lever.
+- Wildfire: firebreaks are optional and must be weighed against vegetation loss (Sustainable score, biodiversity).
 - All baseline hazards are to be treated at worst case, including those below the lock threshold (coastal flood, river flood).
 - Earthquake, liquefaction and landslide give little or no warning → passive resilience (siting, foundations, structure), not evacuation.
 - Where warning time exists (e.g. wildfire, coastal storm tide), document the early-warning chain and the lockdown/evacuation playbook in the repo.
+- **Flair** = creativity and presentation beyond the minimum → this is where SF-specific ideas (landmarks, new street grid, expert input from the architect interview) pay off.
+- **Video:** free styling (e.g. full-screen rendering), but keep the PangeAI logo and intro.
 - Vision bonus: if we attempt it, output only high-confidence finds (random sample of 10 → precision over recall) and document the pipeline in the repo. Aerial orthophotos of SF are allowed as input.
