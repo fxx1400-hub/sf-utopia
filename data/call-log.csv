@@ -14,8 +14,13 @@ date,call_id,tool,question,result,used_for,source_or_step
 2026-12-06,61215bd196d80e46,check_city,Hot days,0 residents (0%); 0 m2,Baseline,PangeAI
 2026-12-06,61215bd196d80e46,check_city,Green cover and biomass carbon today,"2,896 ha green; ~146,000 t biomass carbon",Baseline for Sustainable,PangeAI
 2026-12-06,6c4e93c33164c8b9,read_sites,Hot days and cooling degree days at 4 points (2041-2060),"0.5 hot days/yr, 725 CDD (Downtown, Mission, Outer Sunset); 0.1 hot days/yr, 617 CDD (Bayview)",Heat context,PangeAI
-2026-12-06,62342ea5a7acf8e3,export_features,Buildings part 1 (22 km2),"26,262 buildings",Building count (all in quake zone),PangeAI (Overture 2026-11-18.0)
-2026-12-06,d1842d2b6d7c2d81,export_features,Buildings part 2 (19 km2),"18,426 buildings",Building count,PangeAI (Overture 2026-11-18.0)
-2026-12-06,6f0d350095c10313,export_features,Buildings part 3 (44 km2),"65,680 buildings",Building count,PangeAI (Overture 2026-11-18.0)
-2026-12-06,0fadbafeb0b5de58,export_features,Buildings part 4 (37 km2),"52,433 buildings",Building count,PangeAI (Overture 2026-11-18.0)
-2026-12-06,,own step,Total buildings in San Francisco,"162,801 buildings",Building count,Sum of the 4 export_features parts above
+2026-12-06,62342ea5a7acf8e3,export_features,Buildings part 1 (22 km2; shapes_ref e8c2158dddd611aa),"26,262 buildings; file buildings_9bb4b887.geojson",Building count (all in quake zone); twin,PangeAI (Overture 2026-11-18.0)
+2026-12-06,d1842d2b6d7c2d81,export_features,Buildings part 2 (19 km2; shapes_ref b84942ef70653103),"18,426 buildings; file buildings_539cac13.geojson",Building count; twin,PangeAI (Overture 2026-11-18.0)
+2026-12-06,6f0d350095c10313,export_features,Buildings part 3 (44 km2; shapes_ref 137a2b469eb6d146),"65,680 buildings; file buildings_4aba326b.geojson",Building count; twin,PangeAI (Overture 2026-11-18.0)
+2026-12-06,0fadbafeb0b5de58,export_features,Buildings part 4 (37 km2; shapes_ref 4ae5cf33d6c479da),"52,433 buildings; file buildings_b3850dbd.geojson",Building count; twin,PangeAI (Overture 2026-11-18.0)
+2026-12-06,,own step,Total buildings in San Francisco,"162,801 buildings; height for 156,677 (96.2%), median 7 m",Building count,Sum of the 4 export_features parts above
+2026-12-06,0142b4843f63cc58,export_grid,"100 m grid, 37 bands: landslide, liquefaction, wildfire (classes + in_zone), population, built_surface, slope, elevation, land_cover","174 x 139 cells; file grid_100m_3f421a52.tif; population x in_zone reproduces check_city exactly",Safe-ground analysis; twin layers,PangeAI
+2026-12-06,2e405853ac9f0788,export_grid,"20 m grid, wildfire (classes + in_zone)","868 x 692 cells; file grid_20m_8a612021.tif",Wildfire detail; twin layer,PangeAI
+2026-12-06,0142b4843f63cc58,own step,Safe ground (no share in landslide/liquefaction/wildfire zones),"45.3 km2; 375,148 residents today; 456,668 residents in cells touched by a zone",Planning,tools/safe_ground.py on grid_100m_3f421a52.tif
+2026-12-06,0142b4843f63cc58,own step,Safe built-up land (slope < 15 deg),"36.8 km2; all 831,816 residents there = 226 persons/ha",Planning,tools/safe_ground.py; ESA WorldCover built-up share x cell area
+2026-12-06,0142b4843f63cc58,own step,Capacity on safe built-up land at 53 m2 GFA/person and 40% site coverage,"4 floors: 1,111,665; 5 floors: 1,389,581; 6 floors: 1,667,497",Planning,tools/safe_ground.py; 53 m2/person = 40 m2 living area / 0.75 (expert input)
